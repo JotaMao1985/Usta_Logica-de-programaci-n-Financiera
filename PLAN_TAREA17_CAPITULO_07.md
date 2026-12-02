@@ -178,6 +178,9 @@ Una rama por fase, cada una sobre la anterior. Nada se fusiona a `main` hasta el
   retirada, `CONFIG` y `curriculum`; medida de H7. ⏸ Punto de control 1.
 - **Fase 2 — Los tres artefactos**, locales del capítulo, con datos ejecutados. Sonda a
   320 y 375 px. ⏸ Punto de control 2.
+  *Hecha el 2026-12-02 salvo el VBA: los tres bloques que alimentan los artefactos están
+  ejecutados en Python y R; en Excel, pendientes de que el docente apruebe el control de
+  pantalla para pegar el módulo.*
 - **Fases 3 a 9 — Una sección por fase**, con motivación, texto citado, código ejecutado
   en los cuatro lenguajes (VBA en Excel), ejercicios probados hasta el veredicto, notas
   del vault y registro de afirmaciones. ⏸ Según la decisión 9.

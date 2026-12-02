@@ -581,6 +581,68 @@
     "language": "en"
   },
   {
+    "id": "microsoft2017asignarmatriz",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "No se puede asignar una matriz",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2017",
+          6,
+          8
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/can-t-assign-to-an-array",
+    "language": "es"
+  },
+  {
+    "id": "microsoft2017demasiadas",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Demasiadas dimensiones",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2017",
+          6,
+          8
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/too-many-dimensions",
+    "language": "es"
+  },
+  {
     "id": "microsoft2017desbordamiento",
     "type": "webpage",
     "author": [
@@ -612,6 +674,161 @@
     "language": "es"
   },
   {
+    "id": "microsoft2017foreachcoleccion",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "For Each solo puede iterar sobre un objeto de la colección o una matriz",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2017",
+          6,
+          8
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/for-each-can-only-iterate-over-a-collection-object-or-an-array",
+    "language": "es"
+  },
+  {
+    "id": "microsoft2017foreachvariant",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "La variable de control For Each en las matrices debe ser Variant",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2017",
+          6,
+          8
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/for-each-control-variable-on-arrays-must-be-variant",
+    "language": "es"
+  },
+  {
+    "id": "microsoft2017matrizfijada",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Esta matriz se ha fijado o está bloqueada temporalmente (error 10)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2017",
+          6,
+          8
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/this-array-is-fixed-or-temporarily-locked-error-10",
+    "language": "es"
+  },
+  {
+    "id": "microsoft2017tipoelementos",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "No se pueden cambiar los tipos de datos de los elementos matriz",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2017",
+          6,
+          8
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/can-t-change-data-types-of-array-elements",
+    "language": "es"
+  },
+  {
+    "id": "microsoft2017yadimensionada",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "La matriz ya se ha dimensionado",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2017",
+          6,
+          8
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/array-already-dimensioned",
+    "language": "es"
+  },
+  {
     "id": "microsoft2018and",
     "type": "webpage",
     "author": [
@@ -640,6 +857,37 @@
       ]
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/and-operator",
+    "language": "es"
+  },
+  {
+    "id": "microsoft2018array",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Función Array (Visual Basic para Aplicaciones)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          11
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/array-function",
     "language": "es"
   },
   {
@@ -767,6 +1015,37 @@
     "language": "es"
   },
   {
+    "id": "microsoft2018declararmatrices",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Declaración de matrices (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          21
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays",
+    "language": "es"
+  },
+  {
     "id": "microsoft2018depuracion",
     "type": "webpage",
     "author": [
@@ -829,6 +1108,37 @@
     "language": "es"
   },
   {
+    "id": "microsoft2018erase",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Erase statement (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          3
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/erase-statement",
+    "language": "en"
+  },
+  {
     "id": "microsoft2018err",
     "type": "webpage",
     "author": [
@@ -889,6 +1199,37 @@
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/object-browser",
     "language": "es"
+  },
+  {
+    "id": "microsoft2018foreach",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "For Each...Next statement (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          3
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/for-eachnext-statement",
+    "language": "en"
   },
   {
     "id": "microsoft2018fornext",
@@ -1077,6 +1418,99 @@
     "language": "en"
   },
   {
+    "id": "microsoft2018isarray",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Función IsArray (Visual Basic para Aplicaciones)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          13
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/isarray-function",
+    "language": "es"
+  },
+  {
+    "id": "microsoft2018join",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Función Join (Visual Basic para Aplicaciones)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          13
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/join-function",
+    "language": "es"
+  },
+  {
+    "id": "microsoft2018lbound",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "LBound function (Visual Basic for Applications)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          13
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function",
+    "language": "en"
+  },
+  {
     "id": "microsoft2018locales",
     "type": "webpage",
     "author": [
@@ -1168,6 +1602,37 @@
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/on-error-statement",
     "language": "es"
+  },
+  {
+    "id": "microsoft2018optionbase",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Option Base statement (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          3
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement",
+    "language": "en"
   },
   {
     "id": "microsoft2018optionexplicit",
@@ -1294,6 +1759,37 @@
     "language": "es"
   },
   {
+    "id": "microsoft2018resumenmatrices",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Resumen de la palabra clave Arrays",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          11,
+          29
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/arrays-keyword-summary",
+    "language": "es"
+  },
+  {
     "id": "microsoft2018seguimiento",
     "type": "webpage",
     "author": [
@@ -1356,6 +1852,37 @@
     "language": "en"
   },
   {
+    "id": "microsoft2018split",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Función Split (Visual Basic para Aplicaciones)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          13
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/split-function",
+    "language": "es"
+  },
+  {
     "id": "microsoft2018sub",
     "type": "webpage",
     "author": [
@@ -1415,6 +1942,68 @@
       ]
     },
     "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/data-type-summary",
+    "language": "en"
+  },
+  {
+    "id": "microsoft2018ubound",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Función UBound (Visual Basic para Aplicaciones)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          13
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function",
+    "language": "es"
+  },
+  {
+    "id": "microsoft2018usingarrays",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Using arrays (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          26
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays",
     "language": "en"
   },
   {
@@ -1573,6 +2162,37 @@
     "language": "es"
   },
   {
+    "id": "microsoft2019currentregion",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Propiedad Range.CurrentRegion (Excel)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2019",
+          5,
+          10
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/api/excel.range.currentregion",
+    "language": "es"
+  },
+  {
     "id": "microsoft2019dim",
     "type": "webpage",
     "author": [
@@ -1602,6 +2222,68 @@
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/dim-statement",
     "language": "es"
+  },
+  {
+    "id": "microsoft2019dimensiones",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Número de dimensiones incorrecto",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2019",
+          6,
+          8
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions",
+    "language": "es"
+  },
+  {
+    "id": "microsoft2019invalidredim",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Invalid ReDim",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2019",
+          6,
+          8
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/invalid-redim",
+    "language": "en"
   },
   {
     "id": "microsoft2019item",
@@ -1697,6 +2379,130 @@
     "language": "es"
   },
   {
+    "id": "microsoft2019redim",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "ReDim statement (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2019",
+          6,
+          27
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/redim-statement",
+    "language": "en"
+  },
+  {
+    "id": "microsoft2019resize",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Range.Resize property (Excel)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2019",
+          5,
+          11
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/api/excel.range.resize",
+    "language": "en"
+  },
+  {
+    "id": "microsoft2019subindice",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Subscript out of range (Error 9)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2019",
+          8,
+          14
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9",
+    "language": "en"
+  },
+  {
+    "id": "microsoft2019usarforeach",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Usar instrucciones For Each...Next (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2019",
+          4,
+          30
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/using-for-eachnext-statements",
+    "language": "es"
+  },
+  {
     "id": "microsoft2019value",
     "type": "webpage",
     "author": [
@@ -1725,6 +2531,37 @@
       ]
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/api/excel.range.value",
+    "language": "es"
+  },
+  {
+    "id": "microsoft2019value2",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Propiedad Range.Value2 (Excel)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2019",
+          5,
+          11
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/api/excel.range.value2",
     "language": "es"
   },
   {
@@ -1787,6 +2624,37 @@
       ]
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/api/excel.worksheet",
+    "language": "es"
+  },
+  {
+    "id": "microsoft2022foreachtipo",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Es posible que For Each no se pueda usar en una matriz de tipo definido por el usuario o cadenas de longitud fija",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2022",
+          2,
+          6
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/for-each-may-not-be-used-on-array-of-user-defined-type-or-fixed-length-strings",
     "language": "es"
   },
   {
@@ -2218,6 +3086,37 @@
     "language": "es"
   },
   {
+    "id": "psf2026controlflujo",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Python Software Foundation"
+      }
+    ],
+    "title": "4. Más herramientas para control de flujo",
+    "container-title": "Documentación de Python 3.15.2",
+    "issued": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://docs.python.org/es/3/tutorial/controlflow.html",
+    "language": "es"
+  },
+  {
     "id": "psf2026decimal",
     "type": "webpage",
     "author": [
@@ -2249,6 +3148,68 @@
     "language": "es"
   },
   {
+    "id": "psf2026estructuras",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Python Software Foundation"
+      }
+    ],
+    "title": "5. Estructuras de datos",
+    "container-title": "Documentación de Python 3.15.2",
+    "issued": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://docs.python.org/es/3/tutorial/datastructures.html",
+    "language": "es"
+  },
+  {
+    "id": "psf2026excepciones",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Python Software Foundation"
+      }
+    ],
+    "title": "Built-in Exceptions",
+    "container-title": "Documentación de Python 3.15.2",
+    "issued": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://docs.python.org/es/3/builtins/exceptions.html",
+    "language": "es"
+  },
+  {
     "id": "psf2026expresiones",
     "type": "webpage",
     "author": [
@@ -2277,6 +3238,37 @@
       ]
     },
     "URL": "https://docs.python.org/es/3/reference/expressions.html",
+    "language": "es"
+  },
+  {
+    "id": "psf2026faq",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Python Software Foundation"
+      }
+    ],
+    "title": "Preguntas frecuentes de programación",
+    "container-title": "Documentación de Python 3.15.2",
+    "issued": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://docs.python.org/es/3/faq/programming.html",
     "language": "es"
   },
   {
@@ -2342,6 +3334,37 @@
     "language": "es"
   },
   {
+    "id": "psf2026introduccion",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Python Software Foundation"
+      }
+    ],
+    "title": "3. Una introducción informal a Python",
+    "container-title": "Documentación de Python 3.15.2",
+    "issued": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://docs.python.org/es/3/tutorial/introduction.html",
+    "language": "es"
+  },
+  {
     "id": "psf2026match",
     "type": "webpage",
     "author": [
@@ -2404,6 +3427,125 @@
     "language": "es"
   },
   {
+    "id": "psf2026tipos",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Python Software Foundation"
+      }
+    ],
+    "title": "Built-in Types",
+    "container-title": "Documentación de Python 3.15.2",
+    "issued": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://docs.python.org/es/3/builtins/stdtypes.html",
+    "language": "es"
+  },
+  {
+    "id": "rcoreteam-arith",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "R Core Team"
+      }
+    ],
+    "title": "Arithmetic Operators",
+    "container-title": "R Documentation, package base version 4.6.2",
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://search.r-project.org/R/refmans/base/html/Arithmetic.html",
+    "language": "en"
+  },
+  {
+    "id": "rcoreteam-control",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "R Core Team"
+      }
+    ],
+    "title": "Control Flow",
+    "container-title": "R Documentation, package base version 4.6.2",
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://search.r-project.org/R/refmans/base/html/Control.html",
+    "language": "en"
+  },
+  {
+    "id": "rcoreteam-dim",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "R Core Team"
+      }
+    ],
+    "title": "Dimensions of an Object",
+    "container-title": "R Documentation, package base version 4.6.2",
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://search.r-project.org/R/refmans/base/html/dim.html",
+    "language": "en"
+  },
+  {
+    "id": "rcoreteam-extract",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "R Core Team"
+      }
+    ],
+    "title": "Extract or Replace Parts of an Object",
+    "container-title": "R Documentation, package base version 4.6.2",
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://search.r-project.org/R/refmans/base/html/Extract.html",
+    "language": "en"
+  },
+  {
     "id": "rcoreteam-hexmode",
     "type": "webpage",
     "author": [
@@ -2423,6 +3565,28 @@
       ]
     },
     "URL": "https://stat.ethz.ch/R-manual/R-devel/library/base/html/hexmode.html",
+    "language": "en"
+  },
+  {
+    "id": "rcoreteam-length",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "R Core Team"
+      }
+    ],
+    "title": "Length of an Object",
+    "container-title": "R Documentation, package base version 4.6.2",
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://search.r-project.org/R/refmans/base/html/length.html",
     "language": "en"
   },
   {
@@ -2448,6 +3612,50 @@
     "language": "en"
   },
   {
+    "id": "rcoreteam-matrix",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "R Core Team"
+      }
+    ],
+    "title": "Matrices",
+    "container-title": "R Documentation, package base version 4.6.2",
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://search.r-project.org/R/refmans/base/html/matrix.html",
+    "language": "en"
+  },
+  {
+    "id": "rcoreteam-nrow",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "R Core Team"
+      }
+    ],
+    "title": "The Number of Rows/Columns of an Array",
+    "container-title": "R Documentation, package base version 4.6.2",
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://search.r-project.org/R/refmans/base/html/nrow.html",
+    "language": "en"
+  },
+  {
     "id": "rcoreteam-opciones",
     "type": "webpage",
     "author": [
@@ -2470,6 +3678,28 @@
     "language": "en"
   },
   {
+    "id": "rcoreteam-seq",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "R Core Team"
+      }
+    ],
+    "title": "Sequence Generation",
+    "container-title": "R Documentation, package base version 4.6.2",
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://search.r-project.org/R/refmans/base/html/seq.html",
+    "language": "en"
+  },
+  {
     "id": "rcoreteam-sintaxis",
     "type": "webpage",
     "author": [
@@ -2489,6 +3719,58 @@
       ]
     },
     "URL": "https://stat.ethz.ch/R-manual/R-devel/library/base/html/Syntax.html",
+    "language": "en"
+  },
+  {
+    "id": "rcoreteam-sum",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "R Core Team"
+      }
+    ],
+    "title": "Sum of Vector Elements",
+    "container-title": "R Documentation, package base version 4.6.2",
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://search.r-project.org/R/refmans/base/html/sum.html",
+    "language": "en"
+  },
+  {
+    "id": "rcoreteam2026introduccion",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "R Core Team"
+      }
+    ],
+    "title": "An Introduction to R (version 4.6.2)",
+    "issued": {
+      "date-parts": [
+        [
+          "2026",
+          10,
+          29
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          1
+        ]
+      ]
+    },
+    "URL": "https://cran.r-project.org/doc/manuals/r-release/R-intro.html",
     "language": "en"
   },
   {

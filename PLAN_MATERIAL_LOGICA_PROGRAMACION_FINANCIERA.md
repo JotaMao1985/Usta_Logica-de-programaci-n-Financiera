@@ -5243,3 +5243,30 @@ el iPhone.
   no cambiaron, así que no se volvió a Excel.
 - **Comprobado:** `verificar.py --con-salidas --con-pandoc` en verde para los seis
   capítulos; sondas `file`, `375` y `320` del capítulo 6.
+
+### Tarea 17 · Capítulo 7, fases 1 y 2: fuentes en Zotero y los tres artefactos · 2026-12-02
+
+- **Fase 1 (2026-12-01):** plan aprobado con las diez opciones recomendadas; esqueleto de
+  `07_LPF_Arrays.html`; decisión D09 cerrada (pseudocódigo desde 1, VBA con `(1 To n)`);
+  50 páginas de Microsoft, Python y R leídas, con 227 pasajes cotejados contra el HTML.
+- **Zotero (tanda 15):** 44 referencias nuevas —28 de Microsoft (9 en versión inglesa,
+  donde la traducción automática desfigura la sintaxis), 6 de Python y 10 de R—; las otras
+  6 páginas leídas ya estaban. `referencias.json` pasó de 90 a 134 entradas. Las ayudas de
+  R no llevan fecha y se citan sin año, con la versión del paquete.
+- **Fase 2:** `VisualizadorArray`, `IndicesInteractivo` y `MatrizPortafolio`, locales del
+  capítulo; LP-CORE no se tocó. Ninguno calcula lo que muestra: las cifras se copian de la
+  salida de tres bloques en cuatro lenguajes (`FLUJO_ACUMULA`, `INDICES_LIMITES`,
+  `COVARIANZAS`). Los artefactos están puestos en las secciones 3, 2 y 7, todavía vacías.
+- **`IndicesInteractivo` cambió respecto del plan maestro:** no compara `Option Base 0` y
+  `1`, sino `(1 To n)` con `(0 To n-1)`, Python y R (decisión 2 del plan del capítulo).
+- **Comprobado:** regla 9, seis bloques de Python y R; los tres artefactos conducidos por
+  DOM en los cuatro lenguajes; sondas `file`, `375` y `320`. A 320 px la matriz cabe sin
+  desplazarse; las tiras de casillas se desplazan y llevan la casilla activa al centro.
+- **Pendiente: el VBA de los tres bloques no se ha ejecutado.** El arnés (`658a42bf97`,
+  15 líneas declaradas) quedó preparado, pero pegar el módulo pide control de pantalla y
+  las dos solicitudes vencieron sin respuesta. En segundo plano el editor de VBA no
+  recibe ni el pegado ni el tecleo; insertar el módulo por el menú sí funcionó.
+- **Provisional, para decidir con la sección 2:** el pseudocódigo escribe un arreglo con
+  sus valores como `[a, b, c]` y una matriz como `m[fila, columna]`; el VBA de
+  `COVARIANZAS` llena la matriz con varias asignaciones por línea, separadas por `:`.
+- **El verificador sigue en 12 fallos**, todos por secciones sin escribir.

@@ -2787,6 +2787,702 @@
         };
 
         /* ============================================================
+           ARTEFACTOS DEL CAPÍTULO — fase 2 del plan de la Tarea 17
+           (2026-12-02). Los tres son locales: no van a LP-CORE.
+
+           Ninguno calcula las cifras que muestra. Los valores, los
+           acumulados y la matriz se copian de la salida de los bloques
+           FLUJO_ACUMULA, INDICES_LIMITES y COVARIANZAS, que están más
+           abajo y que auditan `ejecutar_salidas.py` (Python y R) y
+           `ejecutar_vba.py` (Excel). Lo único que se deriva aquí es el
+           número con que cada lenguaje pide una posición: posición − 1 +
+           el índice del primer elemento.
+        ============================================================ */
+
+        // Cómo pide cada lenguaje un elemento. `base` es el índice del primero.
+        // Pseudocódigo desde 1 y VBA con (1 To n): decisión D09 (2026-12-01).
+        const ACCESO = {
+            pseudo: { base: 1, abre: '[', cierra: ']', sep: ', ' },
+            python: { base: 0, abre: '[', cierra: ']', sep: '][' },
+            r: { base: 1, abre: '[', cierra: ']', sep: ', ' },
+            vba: { base: 1, abre: '(', cierra: ')', sep: ', ' },
+        };
+        const acceso = (lang, nombre, ...posiciones) => {
+            const a = ACCESO[lang];
+            return nombre + a.abre + posiciones.map(p => p - 1 + a.base).join(a.sep) + a.cierra;
+        };
+        // Espacio duro en los miles y signo menos tipográfico, como en la prosa.
+        const enMiles = (n) => (n < 0 ? '−' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        const conComa = (x, decimales = 2) => (x < 0 ? '−' : '') + Math.abs(x).toFixed(decimales).replace('.', ',');
+        const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo'];
+
+        /* ------------------------------------------------------------
+           VisualizadorArray — un recorrido, casilla por casilla.
+
+           Arriba de cada casilla va su índice en el lenguaje elegido; la
+           casilla que se está leyendo se resalta y las ya leídas quedan
+           marcadas. Debajo, la variable del ciclo y los acumuladores, con
+           el que cambió en esta vuelta resaltado.
+
+           `pasos` lleva una vuelta por elemento: `pos` es la posición
+           (de 1 a n, sin importar el lenguaje) y `estado` lo que valen
+           las variables al terminar la vuelta, copiado de la ejecución.
+        ------------------------------------------------------------ */
+        const VisualizadorArray = ({ titulo = 'Recorrido de un arreglo', enunciado, nombre, valores, indice = 'i', variables = [], pasos, nota }) => {
+            const [lang, cambiarLang] = useLenguajeActivo(LANG_ORDEN, 'pseudo');
+            const [hechos, setHechos] = useState(0);
+            const tira = useRef(null);
+            const total = pasos.length;
+            const a = ACCESO[lang];
+
+            const estadoTras = (k) => {
+                let e = Object.fromEntries(variables.map(v => [v.clave, v.inicial]));
+                pasos.slice(0, k).forEach(p => { e = { ...e, ...(p.estado || {}) }; });
+                return e;
+            };
+            const estado = estadoTras(hechos);
+            const antes = estadoTras(Math.max(0, hechos - 1));
+            const actual = hechos > 0 ? pasos[hechos - 1] : null;
+            const pos = actual ? actual.pos : null;
+            const leidas = new Set(pasos.slice(0, hechos).map(p => p.pos));
+            const cambio = (v) => hechos > 0 && antes[v.clave] !== estado[v.clave];
+            const ver = (x) => (x === undefined || x === null ? '—' : typeof x === 'number' ? enMiles(x) : x);
+
+            const ir = (n) => setHechos(Math.max(0, Math.min(total, n)));
+            const teclado = (e) => {
+                if (e.key === 'ArrowRight') { e.preventDefault(); ir(hechos + 1); }
+                else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(hechos - 1); }
+                else if (e.key === 'Home') { e.preventDefault(); ir(0); }
+                else if (e.key === 'End') { e.preventDefault(); ir(total); }
+            };
+
+            // En un teléfono la tira no cabe entera: se lleva la casilla activa al centro.
+            useEffect(() => {
+                const c = tira.current;
+                const el = c && c.querySelector('[data-activa]');
+                if (el) c.scrollLeft = el.offsetLeft - (c.clientWidth - el.offsetWidth) / 2;
+                else if (c) c.scrollLeft = 0;
+            }, [pos, lang]);
+
+            return (
+                <div className="my-6 rounded-2xl border-2 border-primary/20 bg-white p-4 sm:p-5 shadow-sm not-prose">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <span className="lp-gradient text-white p-2 rounded-lg"><i className="fas fa-th"></i></span>
+                        <h4 className="text-base font-bold text-primary" style={{ margin: 0 }}>{titulo}</h4>
+                        <span className="ml-auto text-[0.65rem] uppercase tracking-wider font-bold text-white bg-teal rounded px-2 py-0.5">Visualizador</span>
+                    </div>
+                    {enunciado && <div className="text-[0.95rem] text-gray-700 mb-3">{enunciado}</div>}
+
+                    <SelectorLenguaje disponibles={LANG_ORDEN} activo={lang} onCambiar={cambiarLang} />
+
+                    <div tabIndex={0} onKeyDown={teclado} role="group"
+                        aria-label={`${titulo}. Con la flecha derecha se avanza una vuelta; con la izquierda se retrocede.`}
+                        className="rounded-xl outline-none focus:ring-2 focus:ring-secondary/60">
+                        <div ref={tira} className="relative overflow-x-auto pb-2">
+                            <div className="flex gap-1.5 min-w-max p-1">
+                                {valores.map((v, k) => {
+                                    const p = k + 1;
+                                    const activa = p === pos;
+                                    const leida = leidas.has(p);
+                                    const cls = activa ? 'border-amber-500 bg-amber-50 text-gray-900 font-bold'
+                                        : leida ? 'border-teal bg-cyan-50 text-gray-700' : 'border-gray-300 bg-white text-gray-800';
+                                    return (
+                                        <div key={k} className="text-center" {...(activa ? { 'data-activa': '', 'aria-current': 'step' } : {})}>
+                                            <div className="text-xs text-gray-600 mb-0.5" style={{ fontFamily: "'Fira Code', monospace" }}>
+                                                <span className="sr-only">Índice </span>{p - 1 + a.base}
+                                            </div>
+                                            <div className={`rounded-lg border-2 px-2 py-2 whitespace-nowrap ${cls}`}
+                                                style={{ fontFamily: "'Fira Code', monospace", fontSize: '0.8rem' }}>
+                                                {enMiles(v)}
+                                                {activa && <span className="sr-only"> (se está leyendo)</span>}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2 mt-1">
+                            <div className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm">
+                                <span className="text-gray-600" style={{ fontFamily: "'Fira Code', monospace" }}>{indice}</span>
+                                <span className="mx-1.5 text-gray-400" aria-hidden="true">=</span>
+                                <span className="sr-only"> vale </span>
+                                <span className="font-semibold text-gray-900" style={{ fontFamily: "'Fira Code', monospace" }}>{pos === null ? '—' : pos - 1 + a.base}</span>
+                            </div>
+                            {variables.map(v => (
+                                <div key={v.clave} className="rounded-lg border px-3 py-1.5 text-sm"
+                                    style={cambio(v) ? { background: '#CCFBF1', borderColor: '#0E7490' } : { borderColor: '#D1D5DB' }}>
+                                    <span className="text-gray-600" style={{ fontFamily: "'Fira Code', monospace" }}>{v.nombre || v.clave}</span>
+                                    <span className="mx-1.5 text-gray-400" aria-hidden="true">=</span>
+                                    <span className="sr-only"> vale </span>
+                                    <span className="font-semibold text-gray-900 whitespace-nowrap" style={{ fontFamily: "'Fira Code', monospace" }}>{ver(estado[v.clave])}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <p className="text-sm text-gray-700 mt-3 mb-2" role="status" aria-live="polite">
+                        <strong>Vuelta {hechos} de {total}.</strong>{' '}
+                        {actual ? (
+                            <>
+                                Se lee <span className="inline-code">{acceso(lang, nombre, pos)}</span>, que
+                                vale <span className="whitespace-nowrap">{enMiles(valores[pos - 1])}</span>.
+                                {variables.filter(cambio).map(v => (
+                                    <span key={v.clave}> <span className="inline-code">{v.nombre || v.clave}</span> pasa
+                                        de <span className="whitespace-nowrap">{ver(antes[v.clave])}</span> a <span className="whitespace-nowrap">{ver(estado[v.clave])}</span>.</span>
+                                ))}
+                                {actual.nota ? <> {porLenguaje(actual.nota, lang)}</> : null}
+                            </>
+                        ) : 'El ciclo no ha empezado: ninguna casilla se ha leído.'}
+                    </p>
+
+                    <div className="flex flex-wrap gap-2">
+                        <button type="button" onClick={() => ir(hechos + 1)} disabled={hechos >= total}
+                            className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold disabled:opacity-40">
+                            <i className="fas fa-forward-step mr-2" aria-hidden="true"></i>Siguiente vuelta
+                        </button>
+                        <button type="button" onClick={() => ir(hechos - 1)} disabled={hechos === 0}
+                            className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-semibold disabled:opacity-40">
+                            Vuelta anterior
+                        </button>
+                        <button type="button" onClick={() => ir(0)} disabled={hechos === 0}
+                            className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-semibold disabled:opacity-40">
+                            Reiniciar
+                        </button>
+                    </div>
+                    {nota && <div className="text-sm text-gray-700 mt-3">{nota}</div>}
+                </div>
+            );
+        };
+
+        /* ------------------------------------------------------------
+           IndicesInteractivo — el mismo arreglo, contado desde 1 y desde 0.
+
+           El plan maestro lo pedía con `Option Base 0` y `Option Base 1`.
+           Por la decisión 2 del plan del capítulo (2026-12-01) ninguna
+           rutina del curso usa `Option Base`: aquí se comparan las dos
+           declaraciones con `To`, y Python y R.
+
+           Encima de cada casilla va el índice si se cuenta desde 1; debajo,
+           si se cuenta desde 0. Al elegir una casilla, la tabla dice cómo
+           se pide ese elemento en cada caso.
+        ------------------------------------------------------------ */
+        const IndicesInteractivo = ({ titulo = 'El mismo arreglo, contado desde 1 y desde 0', enunciado, nombre, valores, nota }) => {
+            const n = valores.length;
+            const [sel, setSel] = useState(Math.min(3, n));
+            const casos = [
+                { id: 'pseudo', rotulo: 'Pseudocódigo', lang: 'pseudo', base: 1 },
+                { id: 'r', rotulo: 'R', lang: 'r', base: 1 },
+                { id: 'vba1', rotulo: `VBA, (1 To ${n})`, lang: 'vba', base: 1 },
+                { id: 'vba0', rotulo: `VBA, (0 To ${n - 1})`, lang: 'vba', base: 0 },
+                { id: 'python', rotulo: 'Python', lang: 'python', base: 0 },
+            ];
+            const pedir = (c) => nombre + ACCESO[c.lang].abre + (sel - 1 + c.base) + ACCESO[c.lang].cierra;
+            const tono = (base) => (base === 1 ? '#3D008D' : '#0E7490');
+
+            return (
+                <div className="my-6 rounded-2xl border-2 border-primary/20 bg-white p-4 sm:p-5 shadow-sm not-prose">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <span className="lp-gradient text-white p-2 rounded-lg"><i className="fas fa-list-ol"></i></span>
+                        <h4 className="text-base font-bold text-primary" style={{ margin: 0 }}>{titulo}</h4>
+                        <span className="ml-auto text-[0.65rem] uppercase tracking-wider font-bold text-white bg-teal rounded px-2 py-0.5">Interactivo</span>
+                    </div>
+                    {enunciado && <div className="text-[0.95rem] text-gray-700 mb-3">{enunciado}</div>}
+
+                    <div className="overflow-x-auto pb-2">
+                        <div className="flex gap-1.5 min-w-max p-1" role="group" aria-label={`Los ${n} valores de ${nombre}. Elija uno.`}>
+                            {valores.map((v, k) => {
+                                const p = k + 1;
+                                const activa = p === sel;
+                                return (
+                                    <div key={k} className="text-center">
+                                        <div className="text-xs font-semibold mb-0.5" style={{ fontFamily: "'Fira Code', monospace", color: tono(1) }} aria-hidden="true">{p}</div>
+                                        <button type="button" onClick={() => setSel(p)} aria-pressed={activa}
+                                            aria-label={`${ORDINALES[k] || p + '.º'} valor, ${enMiles(v)}: índice ${p} contando desde 1, índice ${k} contando desde 0`}
+                                            className={`rounded-lg border-2 px-2 py-2 whitespace-nowrap outline-none focus:ring-2 focus:ring-secondary/60 ${activa ? 'border-amber-500 bg-amber-50 text-gray-900 font-bold' : 'border-gray-300 bg-white text-gray-800'}`}
+                                            style={{ fontFamily: "'Fira Code', monospace", fontSize: '0.8rem' }}>
+                                            {enMiles(v)}
+                                        </button>
+                                        <div className="text-xs font-semibold mt-0.5" style={{ fontFamily: "'Fira Code', monospace", color: tono(0) }} aria-hidden="true">{k}</div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                    <p className="text-xs text-gray-600 mb-3">
+                        Encima de cada casilla, su índice <strong style={{ color: tono(1) }}>si se cuenta desde 1</strong>;
+                        debajo, <strong style={{ color: tono(0) }}>si se cuenta desde 0</strong>. Toque una casilla.
+                    </p>
+
+                    <div role="status" aria-live="polite">
+                        <p className="text-sm text-gray-700 mb-2">
+                            El <strong>{ORDINALES[sel - 1] || sel + '.º'} valor</strong>, <span className="whitespace-nowrap">{enMiles(valores[sel - 1])}</span>, se
+                            pide así:
+                        </p>
+                        <div className="overflow-x-auto rounded-lg border border-gray-200">
+                            {/* fuente-ok: la tabla aplica «posición − 1 + primer índice» a la casilla elegida; los extremos los ejecuta INDICES_LIMITES, que la sección muestra junto al componente */}
+                            <table className="w-full text-sm" style={{ margin: 0 }}>
+                                <thead>
+                                    <tr className="text-left text-xs text-gray-600 bg-gray-50">
+                                        <th scope="col" className="px-3 py-1.5 font-semibold">Dónde, y de qué índice a cuál</th>
+                                        <th scope="col" className="px-3 py-1.5 font-semibold">Se escribe</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {casos.map(c => (
+                                        <tr key={c.id} className="border-t border-gray-100">
+                                            <th scope="row" className="px-3 py-1.5 text-left font-medium text-gray-800">
+                                                <span className="block whitespace-nowrap">{c.rotulo}</span>
+                                                <span className="block text-xs font-semibold whitespace-nowrap" style={{ color: tono(c.base) }}>de {c.base} a {c.base + n - 1}</span>
+                                            </th>
+                                            <td className="px-3 py-1.5 whitespace-nowrap text-gray-900 align-middle" style={{ fontFamily: "'Fira Code', monospace", fontSize: '0.8rem' }}>{pedir(c)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {nota && <div className="text-sm text-gray-700 mt-3">{nota}</div>}
+                </div>
+            );
+        };
+
+        /* ------------------------------------------------------------
+           MatrizPortafolio — una matriz que se lee por fila y por columna.
+
+           `matriz` es la salida de COVARIANZAS, a dos decimales. Al elegir
+           una celda se dice de qué fila y de qué columna es, a qué par de
+           activos corresponde, cómo se pide en cada lenguaje y cuál es su
+           celda espejo. Que las dos guarden el mismo número no se afirma:
+           se compara en los datos.
+
+           La lectura financiera (qué par conviene) no va aquí: es la
+           decisión 6 del plan y se redacta en la sección 7.
+        ------------------------------------------------------------ */
+        const MatrizPortafolio = ({ titulo = 'Una matriz se lee por fila y por columna', enunciado, nombre = 'covar', activos, matriz, nota }) => {
+            const [fila, setFila] = useState(2);
+            const [col, setCol] = useState(3);
+            const valor = matriz[fila - 1][col - 1];
+            const espejo = matriz[col - 1][fila - 1];
+            const diagonal = fila === col;
+            const A = activos[fila - 1], B = activos[col - 1];
+
+            return (
+                <div className="my-6 rounded-2xl border-2 border-primary/20 bg-white p-4 sm:p-5 shadow-sm not-prose">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <span className="lp-gradient text-white p-2 rounded-lg"><i className="fas fa-border-all"></i></span>
+                        <h4 className="text-base font-bold text-primary" style={{ margin: 0 }}>{titulo}</h4>
+                        <span className="ml-auto text-[0.65rem] uppercase tracking-wider font-bold text-white bg-teal rounded px-2 py-0.5">Interactivo</span>
+                    </div>
+                    {enunciado && <div className="text-[0.95rem] text-gray-700 mb-3">{enunciado}</div>}
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div>
+                            <div className="overflow-x-auto">
+                                {/* fuente-ok: la matriz es la salida de COVARIANZAS; su <Fuente> llega en `nota`, debajo del componente */}
+                                <table className="text-sm" style={{ margin: 0, borderCollapse: 'separate', borderSpacing: '2px' }}>
+                                    <caption className="sr-only">Matriz {nombre}: una fila y una columna por activo. Elija una celda.</caption>
+                                    <thead>
+                                        <tr>
+                                            <td></td>
+                                            {activos.map((x, j) => (
+                                                <th key={x.letra} scope="col" className="px-1 py-1 text-xs font-bold text-center"
+                                                    style={{ color: j + 1 === col ? '#3D008D' : '#4B5563' }}>
+                                                    <abbr title={x.nombre} style={{ textDecoration: 'none' }}>{x.letra}</abbr>
+                                                </th>
+                                            ))}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {matriz.map((f, i) => (
+                                            <tr key={i}>
+                                                <th scope="row" className="px-1 py-1 text-xs font-bold text-center"
+                                                    style={{ color: i + 1 === fila ? '#3D008D' : '#4B5563' }}>
+                                                    <abbr title={activos[i].nombre} style={{ textDecoration: 'none' }}>{activos[i].letra}</abbr>
+                                                </th>
+                                                {f.map((x, j) => {
+                                                    const elegida = i + 1 === fila && j + 1 === col;
+                                                    const esEspejo = !diagonal && i + 1 === col && j + 1 === fila;
+                                                    // contraste-ok: #FFFFFF va sobre el #3D008D de la celda elegida, 13,27:1 calculado
+                                                    const estilo = elegida ? { background: '#3D008D', color: '#FFFFFF', borderColor: '#3D008D' }
+                                                        : esEspejo ? { background: '#CCFBF1', color: '#111827', borderColor: '#0E7490' }
+                                                            : { background: i === j ? '#F3F4F6' : '#FFFFFF', color: '#1F2937', borderColor: '#D1D5DB' };
+                                                    return (
+                                                        <td key={j} style={{ padding: 0 }}>
+                                                            <button type="button" onClick={() => { setFila(i + 1); setCol(j + 1); }} aria-pressed={elegida}
+                                                                aria-label={`Fila ${i + 1}, ${activos[i].nombre}; columna ${j + 1}, ${activos[j].nombre}: ${conComa(x)}${esEspejo ? ' (celda espejo de la elegida)' : ''}`}
+                                                                className="w-full rounded-md border-2 px-1 py-2 text-right whitespace-nowrap outline-none focus:ring-2 focus:ring-secondary/60"
+                                                                style={{ ...estilo, fontFamily: "'Fira Code', monospace", fontSize: '0.75rem', fontWeight: elegida ? 700 : 400 }}>
+                                                                {conComa(x)}
+                                                            </button>
+                                                        </td>
+                                                    );
+                                                })}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p className="text-xs text-gray-600 mt-2">
+                                {activos.map((x, k) => <span key={x.letra} className="whitespace-nowrap">{k > 0 ? ' · ' : ''}<strong>{x.letra}</strong> {x.nombre}</span>)}.
+                                Las filas se leen de arriba abajo y las columnas de izquierda a derecha, en el mismo orden.
+                            </p>
+                        </div>
+
+                        <div role="status" aria-live="polite">
+                            <p className="text-sm text-gray-700 mb-2">
+                                <strong>Fila {fila}</strong> ({A.nombre}), <strong>columna {col}</strong> ({B.nombre}): la celda
+                                guarda <span className="whitespace-nowrap font-semibold">{conComa(valor)}</span>.
+                            </p>
+                            <p className="text-sm text-gray-700 mb-3">
+                                {diagonal
+                                    ? <>Fila y columna son el mismo activo: la celda está en la diagonal, y el cálculo cruza las rentabilidades de {A.nombre} consigo mismas.</>
+                                    : <>El cálculo cruza las rentabilidades de {A.nombre} con las de {B.nombre}. La celda espejo, fila {col} y
+                                        columna {fila}, guarda {espejo === valor ? 'el mismo número' : <>otro número, <span className="whitespace-nowrap">{conComa(espejo)}</span></>}.</>}
+                            </p>
+                            <div className="overflow-x-auto rounded-lg border border-gray-200">
+                                {/* fuente-ok: la tabla aplica «posición − 1 + primer índice» a la fila y la columna elegidas */}
+                                <table className="w-full text-sm" style={{ margin: 0 }}>
+                                    <caption className="sr-only">Cómo se pide la celda elegida en cada lenguaje</caption>
+                                    <tbody>
+                                        {LANG_ORDEN.map(l => (
+                                            <tr key={l} className="border-t border-gray-100 first:border-t-0">
+                                                <th scope="row" className="px-3 py-1.5 text-left font-medium text-gray-800 whitespace-nowrap">{LANG_META[l].corto}</th>
+                                                <td className="px-3 py-1.5 whitespace-nowrap text-gray-900" style={{ fontFamily: "'Fira Code', monospace", fontSize: '0.8rem' }}>{acceso(l, nombre, fila, col)}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    {nota && <div className="text-sm text-gray-700 mt-3">{nota}</div>}
+                </div>
+            );
+        };
+
+        /* ============================================================
+           DATOS DE LOS ARTEFACTOS — todos inventados y ejecutados.
+           Cada bloque declara su salida; lo que los componentes muestran
+           se copia de ahí. Estado al 2026-12-02: Python y R, ejecutados
+           (regla 9); el VBA de los tres bloques está POR EJECUTAR en Excel
+           y sus `'>` son lo que se espera, no lo que se vio. La sintaxis del pseudocódigo para escribir un
+           arreglo con sus valores (`[a, b, c]`) es provisional: se fija
+           con la sección 2.
+        ============================================================ */
+
+        // Sección 3 · recorrer y acumular. Alimenta el VisualizadorArray.
+        const FLUJO_ACUMULA = {
+            pseudo: `Inicio
+    // Flujo de caja de cinco meses: cuanto se lleva acumulado en cada mes
+    flujo <- [-800000, 350000, 420000, 380000, 510000]
+    total <- 0
+
+    Para i <- 1 Hasta 5 Hacer
+        total <- total + flujo[i]
+        Escribir flujo[i], " ", total
+    FinPara
+    //> -800000 -800000
+    //> 350000 -450000
+    //> 420000 -30000
+    //> 380000 350000
+    //> 510000 860000
+Fin`,
+            python: `# Flujo de caja de cinco meses: cuanto se lleva acumulado en cada mes
+flujo = [-800000, 350000, 420000, 380000, 510000]
+total = 0
+
+for i in range(len(flujo)):
+    total = total + flujo[i]
+    print(flujo[i], total)
+#> -800000 -800000
+#> 350000 -450000
+#> 420000 -30000
+#> 380000 350000
+#> 510000 860000`,
+            r: `# Flujo de caja de cinco meses: cuanto se lleva acumulado en cada mes
+flujo <- c(-800000, 350000, 420000, 380000, 510000)
+total <- 0
+
+for (i in seq_along(flujo)) {
+  total <- total + flujo[i]
+  cat(sprintf("%d %d\\n", flujo[i], total))
+}
+#> -800000 -800000
+#> 350000 -450000
+#> 420000 -30000
+#> 380000 350000
+#> 510000 860000`,
+            vba: `Option Explicit
+
+Sub FlujoAcumulado()
+    ' Flujo de caja de cinco meses: cuanto se lleva acumulado en cada mes
+    Dim flujo(1 To 5) As Currency, total As Currency, i As Integer
+
+    flujo(1) = -800000
+    flujo(2) = 350000
+    flujo(3) = 420000
+    flujo(4) = 380000
+    flujo(5) = 510000
+    total = 0
+
+    For i = LBound(flujo) To UBound(flujo)
+        total = total + flujo(i)
+        Debug.Print flujo(i) & " " & total
+    Next i
+    '> -800000 -800000
+    '> 350000 -450000
+    '> 420000 -30000
+    '> 380000 350000
+    '> 510000 860000
+End Sub`,
+        };
+        // Copiado de la salida de FLUJO_ACUMULA: valor leído y acumulado de cada vuelta.
+        const FLUJO_VALORES = [-800000, 350000, 420000, 380000, 510000];
+        const FLUJO_PASOS = [-800000, -450000, -30000, 350000, 860000].map((total, k) => ({ pos: k + 1, estado: { total } }));
+
+        // Sección 2 · índices y límites. Alimenta el IndicesInteractivo.
+        const INDICES_LIMITES = {
+            pseudo: `Inicio
+    // Cinco cuotas de un acuerdo de pago, de la primera a la ultima
+    cuotas <- [310000, 295000, 280000, 265000, 250000]
+
+    Escribir "Primera: ", cuotas[1]
+    //> Primera: 310000
+    Escribir "Tercera: ", cuotas[3]
+    //> Tercera: 280000
+    Escribir "Ultima: ", cuotas[5]
+    //> Ultima: 250000
+Fin`,
+            python: `# Cinco cuotas de un acuerdo de pago, de la primera a la ultima
+cuotas = [310000, 295000, 280000, 265000, 250000]
+
+print("Primera:", cuotas[0])
+#> Primera: 310000
+print("Tercera:", cuotas[2])
+#> Tercera: 280000
+print("Ultima:", cuotas[4])
+#> Ultima: 250000`,
+            r: `# Cinco cuotas de un acuerdo de pago, de la primera a la ultima
+cuotas <- c(310000, 295000, 280000, 265000, 250000)
+
+cat("Primera:", cuotas[1], "\\n")
+#> Primera: 310000
+cat("Tercera:", cuotas[3], "\\n")
+#> Tercera: 280000
+cat("Ultima:", cuotas[5], "\\n")
+#> Ultima: 250000`,
+            vba: `Option Explicit
+
+Sub LimitesDeUnArreglo()
+    ' Cinco cuotas de un acuerdo de pago, de la primera a la ultima
+    Dim cuotas(1 To 5) As Currency, desdeCero(0 To 4) As Currency
+    Dim i As Integer
+
+    cuotas(1) = 310000
+    cuotas(2) = 295000
+    cuotas(3) = 280000
+    cuotas(4) = 265000
+    cuotas(5) = 250000
+
+    ' Las mismas cinco, en un arreglo que cuenta desde cero
+    For i = 1 To 5
+        desdeCero(i - 1) = cuotas(i)
+    Next i
+
+    Debug.Print "Primera: " & cuotas(1)
+    '> Primera: 310000
+    Debug.Print "Tercera: " & cuotas(3)
+    '> Tercera: 280000
+    Debug.Print "Ultima: " & cuotas(5)
+    '> Ultima: 250000
+    Debug.Print "(1 To 5) va de " & LBound(cuotas) & " a " & UBound(cuotas)
+    '> (1 To 5) va de 1 a 5
+    Debug.Print "(0 To 4) va de " & LBound(desdeCero) & " a " & UBound(desdeCero)
+    '> (0 To 4) va de 0 a 4
+    Debug.Print "La tercera, desde cero: " & desdeCero(2)
+    '> La tercera, desde cero: 280000
+End Sub`,
+        };
+        const CUOTAS_VALORES = [310000, 295000, 280000, 265000, 250000];
+
+        // Sección 7 · una matriz calculada con ciclos anidados. Alimenta la MatrizPortafolio.
+        const COVARIANZAS = {
+            pseudo: `Inicio
+    // Rentabilidad mensual, en porcentaje: una fila por mes, una columna por activo
+    rent <- [[ 1.2,  0.9, -0.6,  0.6],
+             [-0.8, -0.5,  1.1,  0.2],
+             [ 2.1,  1.8, -1.5,  0.9],
+             [ 0.5,  0.2,  0.3, -0.3],
+             [-1.4, -1.0,  1.9,  0.4],
+             [ 1.6,  1.0, -0.4,  1.1]]
+    meses   <- 6
+    activos <- 4
+    media <- [0, 0, 0, 0]
+    covar <- [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+
+    // La media de cada columna
+    Para a <- 1 Hasta activos Hacer
+        suma <- 0
+        Para m <- 1 Hasta meses Hacer
+            suma <- suma + rent[m, a]
+        FinPara
+        media[a] <- suma / meses
+    FinPara
+
+    // Una celda por cada par de activos
+    Para a <- 1 Hasta activos Hacer
+        Para b <- 1 Hasta activos Hacer
+            suma <- 0
+            Para m <- 1 Hasta meses Hacer
+                suma <- suma + (rent[m, a] - media[a]) * (rent[m, b] - media[b])
+            FinPara
+            covar[a, b] <- suma / (meses - 1)
+        FinPara
+    FinPara
+
+    // Cada fila, con dos decimales
+    Para a <- 1 Hasta activos Hacer
+        Escribir covar[a, 1], " ", covar[a, 2], " ", covar[a, 3], " ", covar[a, 4]
+    FinPara
+    //>   1.91   1.42  -1.67   0.39
+    //>   1.42   1.08  -1.27   0.31
+    //>  -1.67  -1.27   1.51  -0.33
+    //>   0.39   0.31  -0.33   0.25
+Fin`,
+            python: `# Rentabilidad mensual, en porcentaje: una fila por mes, una columna por activo
+rent = [[ 1.2,  0.9, -0.6,  0.6],
+        [-0.8, -0.5,  1.1,  0.2],
+        [ 2.1,  1.8, -1.5,  0.9],
+        [ 0.5,  0.2,  0.3, -0.3],
+        [-1.4, -1.0,  1.9,  0.4],
+        [ 1.6,  1.0, -0.4,  1.1]]
+meses   = len(rent)
+activos = len(rent[0])
+media = [0, 0, 0, 0]
+covar = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+
+# La media de cada columna
+for a in range(activos):
+    suma = 0
+    for m in range(meses):
+        suma = suma + rent[m][a]
+    media[a] = suma / meses
+
+# Una celda por cada par de activos
+for a in range(activos):
+    for b in range(activos):
+        suma = 0
+        for m in range(meses):
+            suma = suma + (rent[m][a] - media[a]) * (rent[m][b] - media[b])
+        covar[a][b] = suma / (meses - 1)
+
+# Cada fila, con dos decimales
+for a in range(activos):
+    print(f"{covar[a][0]:6.2f} {covar[a][1]:6.2f} {covar[a][2]:6.2f} {covar[a][3]:6.2f}")
+#>   1.91   1.42  -1.67   0.39
+#>   1.42   1.08  -1.27   0.31
+#>  -1.67  -1.27   1.51  -0.33
+#>   0.39   0.31  -0.33   0.25`,
+            r: `# Rentabilidad mensual, en porcentaje: una fila por mes, una columna por activo
+rent <- matrix(c( 1.2,  0.9, -0.6,  0.6,
+                 -0.8, -0.5,  1.1,  0.2,
+                  2.1,  1.8, -1.5,  0.9,
+                  0.5,  0.2,  0.3, -0.3,
+                 -1.4, -1.0,  1.9,  0.4,
+                  1.6,  1.0, -0.4,  1.1), nrow = 6, byrow = TRUE)
+meses   <- nrow(rent)
+activos <- ncol(rent)
+media <- numeric(activos)
+covar <- matrix(0, nrow = activos, ncol = activos)
+
+# La media de cada columna
+for (a in 1:activos) {
+  suma <- 0
+  for (m in 1:meses) {
+    suma <- suma + rent[m, a]
+  }
+  media[a] <- suma / meses
+}
+
+# Una celda por cada par de activos
+for (a in 1:activos) {
+  for (b in 1:activos) {
+    suma <- 0
+    for (m in 1:meses) {
+      suma <- suma + (rent[m, a] - media[a]) * (rent[m, b] - media[b])
+    }
+    covar[a, b] <- suma / (meses - 1)
+  }
+}
+
+# Cada fila, con dos decimales
+for (a in 1:activos) {
+  cat(sprintf("%6.2f %6.2f %6.2f %6.2f\\n", covar[a, 1], covar[a, 2], covar[a, 3], covar[a, 4]))
+}
+#>   1.91   1.42  -1.67   0.39
+#>   1.42   1.08  -1.27   0.31
+#>  -1.67  -1.27   1.51  -0.33
+#>   0.39   0.31  -0.33   0.25`,
+            vba: `Option Explicit
+
+Sub MatrizDeCovarianzas()
+    ' Rentabilidad mensual, en porcentaje: una fila por mes, una columna por activo
+    Dim rent(1 To 6, 1 To 4) As Double, media(1 To 4) As Double
+    Dim covar(1 To 4, 1 To 4) As Double, suma As Double
+    Dim m As Integer, a As Integer, b As Integer
+
+    rent(1, 1) = 1.2: rent(1, 2) = 0.9: rent(1, 3) = -0.6: rent(1, 4) = 0.6
+    rent(2, 1) = -0.8: rent(2, 2) = -0.5: rent(2, 3) = 1.1: rent(2, 4) = 0.2
+    rent(3, 1) = 2.1: rent(3, 2) = 1.8: rent(3, 3) = -1.5: rent(3, 4) = 0.9
+    rent(4, 1) = 0.5: rent(4, 2) = 0.2: rent(4, 3) = 0.3: rent(4, 4) = -0.3
+    rent(5, 1) = -1.4: rent(5, 2) = -1: rent(5, 3) = 1.9: rent(5, 4) = 0.4
+    rent(6, 1) = 1.6: rent(6, 2) = 1: rent(6, 3) = -0.4: rent(6, 4) = 1.1
+
+    ' La media de cada columna
+    For a = 1 To 4
+        suma = 0
+        For m = 1 To 6
+            suma = suma + rent(m, a)
+        Next m
+        media(a) = suma / 6
+    Next a
+
+    ' Una celda por cada par de activos
+    For a = 1 To 4
+        For b = 1 To 4
+            suma = 0
+            For m = 1 To 6
+                suma = suma + (rent(m, a) - media(a)) * (rent(m, b) - media(b))
+            Next m
+            covar(a, b) = suma / (6 - 1)
+        Next b
+    Next a
+
+    ' Cada fila, con dos decimales
+    For a = 1 To 4
+        Debug.Print Format(covar(a, 1), "0.00") & "  " & Format(covar(a, 2), "0.00") & "  " & _
+                    Format(covar(a, 3), "0.00") & "  " & Format(covar(a, 4), "0.00")
+    Next a
+    '> 1.91  1.42  -1.67  0.39
+    '> 1.42  1.08  -1.27  0.31
+    '> -1.67  -1.27  1.51  -0.33
+    '> 0.39  0.31  -0.33  0.25
+End Sub`,
+        };
+        // Copiado de la salida de COVARIANZAS. Los cuatro nombres son inventados.
+        const PORTAFOLIO_ACTIVOS = [
+            { letra: 'A', nombre: 'Andina' }, { letra: 'B', nombre: 'Brisa' },
+            { letra: 'C', nombre: 'Cobre' }, { letra: 'D', nombre: 'Delta' },
+        ];
+        const PORTAFOLIO_COVAR = [
+            [1.91, 1.42, -1.67, 0.39],
+            [1.42, 1.08, -1.27, 0.31],
+            [-1.67, -1.27, 1.51, -0.33],
+            [0.39, 0.31, -0.33, 0.25],
+        ];
+
+        /* ============================================================
            ESQUELETO — fase 1 del plan de la Tarea 17 (2026-12-01)
            Las siete secciones del plan maestro, vacías. Cada una se escribe
            entera en su fase: motivación, texto con citas, código ejecutado
@@ -2817,8 +3513,16 @@
         const Cap2Section = () => (
             <div className="prose-lp">
                 <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
+                    Esta sección todavía no está escrita. Lo que sigue es su artefacto, puesto aquí en la
+                    fase 2 para poder probarlo, y el código que produjo sus cifras.
                 </Box>
+
+                <IndicesInteractivo
+                    nombre="cuotas"
+                    valores={CUOTAS_VALORES}
+                    nota={<Fuente ilustrativo />}
+                />
+                <CodeTabs bloques={INDICES_LIMITES} titulo="Las mismas cinco cuotas, en código" />
             </div>
         );
 
@@ -2828,8 +3532,19 @@
         const Cap3Section = () => (
             <div className="prose-lp">
                 <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
+                    Esta sección todavía no está escrita. Lo que sigue es su artefacto, puesto aquí en la
+                    fase 2 para poder probarlo, y el código que produjo sus cifras.
                 </Box>
+
+                <VisualizadorArray
+                    titulo="El acumulado de un flujo de caja, vuelta por vuelta"
+                    nombre="flujo"
+                    valores={FLUJO_VALORES}
+                    variables={[{ clave: 'total', inicial: 0 }]}
+                    pasos={FLUJO_PASOS}
+                    nota={<Fuente ilustrativo />}
+                />
+                <CodeTabs bloques={FLUJO_ACUMULA} titulo="El recorrido, en código" />
             </div>
         );
 
@@ -2872,8 +3587,16 @@
         const Cap7Section = () => (
             <div className="prose-lp">
                 <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
+                    Esta sección todavía no está escrita. Lo que sigue es su artefacto, puesto aquí en la
+                    fase 2 para poder probarlo, y el código que produjo sus cifras.
                 </Box>
+
+                <MatrizPortafolio
+                    activos={PORTAFOLIO_ACTIVOS}
+                    matriz={PORTAFOLIO_COVAR}
+                    nota={<Fuente ilustrativo />}
+                />
+                <CodeTabs bloques={COVARIANZAS} titulo="El cálculo de la matriz, en código" />
             </div>
         );
 
