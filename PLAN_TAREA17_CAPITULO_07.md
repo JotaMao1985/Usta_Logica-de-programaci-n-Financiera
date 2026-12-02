@@ -1,7 +1,9 @@
 # Plan · Tarea 17 — Capítulo 7, «Arrays: unidimensionales y bidimensionales»
 
-**Fecha:** 2026-12-01. **Estado:** borrador para el punto de control 0. Nada de lo que
-sigue está aprobado.
+**Fecha:** 2026-12-01. **Estado:** aprobado por el docente el 2026-12-01 con la opción
+recomendada en las diez decisiones (§3). Sigue sin respuesta suya un dato: si puede hacer
+llegar el capítulo de arreglos de alguno de los cuatro libros impresos (decisión 5);
+mientras tanto van a «Para profundizar».
 
 **Archivo:** `Material html/07_LPF_Arrays.html`. **No existe.**
 
