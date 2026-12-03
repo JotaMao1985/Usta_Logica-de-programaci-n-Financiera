@@ -3496,7 +3496,7 @@ End Sub`,
                     gancho="¿Qué es una variable que guarda cuarenta mil valores, y cómo se llega al que uno necesita?">
                     Una macro de cartera totaliza cada mañana los saldos de 40 000 créditos. Quien la
                     escribió no declaró 40 000 variables: declaró una, con 40 000 casillas, y un ciclo
-                    que pasa por todas. Usted lleva seis capítulos leyendo variables así,
+                    que pasa por todas. Usted viene leyendo variables así desde el capítulo 1,
                     {' '}<span className="inline-code">cartera[i]</span>, <span className="inline-code">cuota[i]</span>,
                     {' '}<span className="inline-code">datos(1 To 5, 1 To 1)</span>, sin que nadie le haya dicho qué
                     son ni por qué una empieza en 0 y otra en 1.
@@ -3587,7 +3587,7 @@ End Sub`,
                             <tr><th>Se escribe</th><th>Quiere decir</th><th>Sección</th></tr>
                         </thead>
                         <tbody>
-                            <tr><td><span className="inline-code">cuotas &lt;- [310000, 295000]</span></td><td>Crea un arreglo con esos valores. La primera casilla es la 1.</td><td>2</td></tr>
+                            <tr><td><span className="inline-code">cuotas &lt;- [310000, 295000]</span></td><td>Crea un arreglo con esos valores. La primera casilla es la 1.</td><td>1 y 2</td></tr>
                             <tr><td><span className="inline-code">cuotas[2]</span></td><td>El elemento de la casilla 2.</td><td>1 y 2</td></tr>
                             <tr><td><span className="inline-code">Longitud(cuotas)</span></td><td>Cuántos elementos tiene.</td><td>2</td></tr>
                             <tr><td><span className="inline-code">Para Cada valor En cuotas Hacer</span></td><td>Un ciclo que da en cada vuelta un elemento.</td><td>3</td></tr>
@@ -3747,7 +3747,7 @@ End Sub`,
         const Cap1Section = () => (
             <div className="prose-lp">
                 <Motivacion icon="fa-layer-group"
-                    gancho="¿Dónde guarda un programa treinta resultados sin inventarse treinta nombres?">
+                    gancho="¿Dónde guarda un programa veinte resultados sin inventarse veinte nombres?">
                     El simulador de la sección 5 del capítulo 5 calculó los intereses de un mismo crédito
                     de 10 000 000 a 12, 24 y 36 cuotas, y los fue escribiendo. Un cliente pregunta cuánto
                     más paga a tres años que a uno. El programa tuvo las dos cifras y no puede restarlas:
@@ -3759,12 +3759,12 @@ End Sub`,
                 <p>
                     El capítulo 5 lo dejó dicho al cerrar su sección 5: aquellos programas escriben cada
                     resultado y lo olvidan, y guardarlos para compararlos después «pide un arreglo». La
-                    causa está en una sola línea. Dentro del ciclo, el simulador acumula los intereses de
+                    causa es que hay una sola variable. Dentro del ciclo, el simulador acumula los intereses de
                     cada plazo en la misma variable, y al empezar el plazo siguiente la vuelve a poner en
                     cero. Una variable guarda un valor: el nuevo borra el anterior.
                 </p>
                 <p>
-                    El arreglo más corto es darle a cada resultado su propia variable:
+                    La salida más corta es darle a cada resultado su propia variable:
                     {' '}<span className="inline-code">intereses12</span>, <span className="inline-code">intereses24</span> e
                     {' '}<span className="inline-code">intereses36</span>. Funciona, y con tres plazos nadie lo
                     discutiría. Pero el ciclo deja de servir: una vuelta no puede elegir en cuál de las tres
@@ -3788,7 +3788,8 @@ End Sub`,
                     declaran del mismo modo que otras variables, con <span className="inline-code">Dim</span> entre
                     otras instrucciones <Cita k="microsoft2018declararmatrices" loc="En este artículo" />.
                     Este curso dice <strong>arreglo</strong>, y reserva «matriz» para el arreglo de filas y
-                    columnas de la sección 4.
+                    columnas de la sección 4. Cuando el texto resume lo que dice Microsoft, «matriz» es
+                    su palabra para cualquier arreglo.
                 </p>
 
                 <div className="not-prose my-5 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -3823,7 +3824,7 @@ End Sub`,
                 <Box type="info" label="Las palabras de este capítulo">
                     Un <strong>arreglo</strong> es una variable que guarda varios valores bajo un solo nombre.
                     Cada valor es un <strong>elemento</strong> y ocupa una casilla. El <strong>índice</strong> es
-                    el número que dice cuál casilla, y se escribe junto al nombre:
+                    el número que dice qué casilla, y se escribe junto al nombre:
                     {' '}<span className="inline-code">intereses[3]</span>. El <strong>tamaño</strong> es cuántas
                     casillas tiene. Así se usarán aquí las cuatro palabras.
                 </Box>
@@ -3841,13 +3842,13 @@ End Sub`,
 
                 <p>
                     La resta de la asesora es ahora una línea del programa, y está después del ciclo. Con
-                    veinte plazos cambiarían dos números, el 3 del tamaño y el 3 del ciclo, y ninguna otra
-                    línea del cálculo.
+                    veinte plazos anuales cambiarían dos cosas, el tamaño del arreglo y el límite del
+                    ciclo, y ninguna otra línea del cálculo.
                 </p>
                 <p>
                     Cada pestaña crea el arreglo a su manera, y la sección 2 se ocupa de eso. Por ahora basta
                     con reconocerlos. En VBA es una variable que se declara
-                    con <span className="inline-code">Dim</span> y lleva el tamaño entre paréntesis. Python
+                    con <span className="inline-code">Dim</span> y lleva entre paréntesis sus límites, <span className="inline-code">(1 To 3)</span>. Python
                     tiene varios tipos de datos compuestos, que sirven para agrupar otros valores; el más
                     versátil es la lista, que puede escribirse como valores separados por comas entre corchetes, y
                     cuyos ítems pueden ser de distintos tipos aunque usualmente son del
@@ -3869,8 +3870,8 @@ End Sub`,
 
                 <h3>Lo que usted ya leyó</h3>
                 <p>
-                    Como pasó con VBA en el capítulo 6, usted no llega en blanco. Cuatro capítulos usaron
-                    arreglos sin detenerse a explicarlos. Este capítulo responde lo que quedó pendiente en
+                    Como pasó con VBA en el capítulo 6, usted no llega en blanco. Cuatro capítulos, el 1, el 2,
+                    el 5 y el 6, usaron arreglos sin detenerse a explicarlos. Este capítulo responde lo que quedó pendiente en
                     cada uno:
                 </p>
 
@@ -3896,6 +3897,11 @@ End Sub`,
                                 <td>3</td>
                             </tr>
                             <tr>
+                                <td><span className="inline-code">sum(cuota / (1 + medio) ^ (1:n))</span>, la línea de R de la TIR (capítulo 5, sección 7)</td>
+                                <td>Qué hace R cuando una cuenta se le aplica a un vector entero.</td>
+                                <td>3</td>
+                            </tr>
+                            <tr>
                                 <td><span className="inline-code">Dim datos(1 To 5, 1 To 1)</span> (capítulo 6, sección 5)</td>
                                 <td>Qué es un arreglo de filas y columnas, y por qué la hoja entrega uno.</td>
                                 <td>4 y 6</td>
@@ -3908,7 +3914,7 @@ End Sub`,
                         </tbody>
                     </table>
                 </div>
-                <Fuente propia>con los bloques de los capítulos 1, 2 y 6 que usan arreglos y las secciones de este capítulo</Fuente>
+                <Fuente propia>con los bloques de los capítulos 1, 2, 5 y 6 que usan arreglos y las secciones de este capítulo</Fuente>
 
                 <Ejercicio tipo="E8"><Reto
                     titulo="¿Tres variables o un arreglo?"
@@ -4123,14 +4129,14 @@ End Sub`;
             <>
                 La <strong>línea {linea}</strong>, <span className="inline-code">{mala}</span>. Cada casilla que el
                 ciclo visita existe, y por eso nada falla; pero el ciclo no las visita todas. {queFalta} El programa
-                informa {informa} y no 1 400 000. El arreglo es <span className="inline-code">{buena}</span>, que toma
+                informa {informa} y no 1 400 000. La corrección es <span className="inline-code">{buena}</span>, que toma
                 los límites del arreglo en vez de escribirlos.
             </>
         );
         const ERROR_SUMA_EXPLICACION = {
             pseudo: explicacionSuma(4, 'Para i <- 1 Hasta 4 Hacer', 'Para i <- 1 Hasta Longitud(cuotas) Hacer', 'El 4 viene de un lenguaje que cuenta desde 0, donde la última de cinco casillas es la 4; aquí la última es la 5, y se queda sin sumar.', '1 150 000'),
             python: explicacionSuma(3, 'for i in range(1, len(cuotas)):', 'for i in range(len(cuotas)):', 'El 1 viene de un lenguaje que cuenta desde 1; en Python la primera casilla es la 0, y se queda sin sumar.', '1 090 000'),
-            r: explicacionSuma(3, 'for (i in 1:4) {', 'for (i in seq_along(cuotas)) {', 'El 4 viene de un lenguaje que cuenta desde 0, donde la última de cinco casillas es la 4; en R la última es la 5, y se queda sin sumar.', '1 150 000'),
+            r: explicacionSuma(3, 'for (i in 1:4) {', 'for (i in seq_along(cuotas)) {', 'El 4 viene de un lenguaje que cuenta desde 0, donde la última de cinco casillas es la 4; en R la última es la 5, y se queda sin sumar. La función seq_along da 1, 2 y así hasta la longitud del vector; la presenta la sección 3.', '1 150 000'),
             vba: explicacionSuma(8, 'For i = 1 To 4', 'For i = LBound(cuotas) To UBound(cuotas)', 'El 4 viene de un lenguaje que cuenta desde 0, donde la última de cinco casillas es la 4; este arreglo va de 1 a 5, y la quinta se queda sin sumar.', '1 150 000'),
         };
 
@@ -4139,7 +4145,7 @@ End Sub`;
                 <Motivacion icon="fa-list-ol"
                     gancho="Si el arreglo se declaró con un 12, ¿por qué tiene trece casillas?">
                     Una analista hereda una macro que promedia las doce cuotas de un crédito, todas de
-                    250 000. La declaración dice <span className="inline-code">Dim cuotas(12)</span>, el ciclo
+                    250 000. La declaración dice <span className="inline-code">Dim cuotas(12) As Currency</span>, el ciclo
                     llena de la 1 a la 12 y el promedio divide la suma entre el número de casillas. El
                     resultado es 230 769,23. Ninguna cifra está mal escrita. El arreglo tiene trece
                     casillas, y la primera, que nadie llenó, vale cero.
@@ -4195,7 +4201,7 @@ End Sub`;
                 </p>
 
                 <Box type="info" label="Criterio del docente">
-                    En este curso todo arreglo de VBA se declara con sus dos límites, y el primero es 1:
+                    En este curso los arreglos de VBA se declaran con sus dos límites, y el primero es 1:
                     {' '}<span className="inline-code">Dim cuotas(1 To 12)</span>. Las cuotas, los meses y las filas
                     de la hoja se cuentan desde 1, y la declaración queda diciendo lo mismo que el
                     pseudocódigo. Es una convención de este material, no una regla de VBA.
@@ -4213,7 +4219,7 @@ End Sub`;
                 </p>
                 <p>
                     Python y R no tienen límite inferior que preguntar, porque en cada uno es siempre el
-                    mismo. Preguntan directamente el tamaño:
+                    mismo, como se verá en el apartado siguiente. Preguntan directamente el tamaño:
                     {' '}<span className="inline-code">len()</span> sirve para las
                     listas <Cita k="psf2026introduccion" loc="3.1.3. Listas" />,
                     y <span className="inline-code">length(x)</span> es el número de elementos
@@ -4223,21 +4229,14 @@ End Sub`;
                 <CodeTabs bloques={TAMANO_Y_ULTIMA} titulo="Cuántas cuotas hay y cuál es la última" />
 
                 <p>
-                    Ninguna de las cuatro versiones escribe el 5. Si mañana el acuerdo tiene ocho cuotas,
-                    cambia la línea que crea el arreglo y las demás siguen sirviendo. Compare la línea de
-                    la última cuota en las cuatro pestañas: tres piden la casilla <span className="inline-code">n</span> y
-                    Python pide la <span className="inline-code">n - 1</span>.
+                    Ninguna de las cuatro versiones escribe el 5 para contar las cuotas ni para pedir la
+                    última. Si mañana el acuerdo tiene ocho, cambia lo que crea el arreglo (en VBA, la
+                    declaración y las asignaciones), y las líneas que cuentan y que piden la última siguen
+                    sirviendo. Compare la línea de la última cuota en las cuatro pestañas: el pseudocódigo
+                    y R piden la casilla <span className="inline-code">n</span>, VBA pide
+                    la <span className="inline-code">UBound(cuotas)</span> y Python pide
+                    la <span className="inline-code">n - 1</span>, porque cuenta desde 0.
                 </p>
-
-                <Ejercicio tipo="E2"><MCQ
-                    pregunta={<>Un módulo de VBA, sin ninguna instrucción <span className="inline-code">Option Base</span>, declara <span className="inline-code">Dim pagos(24) As Currency</span>. ¿Qué escribe <span className="inline-code">Debug.Print UBound(pagos) - LBound(pagos) + 1</span>?</>}
-                    opciones={[
-                        { texto: '24: el número de la declaración es el tamaño.', correcta: false, justificacion: 'El número de la declaración es el índice de la última casilla, no cuántas hay. Sería el tamaño si la primera fuera la 1, y sin la cláusula To la primera es la 0.' },
-                        { texto: '25: las casillas van de la 0 a la 24.', correcta: true, justificacion: 'Sin la cláusula To, la primera casilla es la 0 y el 24 es la última. La cuenta es 24 − 0 + 1 = 25. Es el caso de la macro de las trece casillas, con otro número.' },
-                        { texto: '23: se descuentan la primera y la última.', correcta: false, justificacion: 'La fórmula no descuenta ninguna: resta los dos límites y suma uno, justamente para contar los dos extremos.' },
-                        { texto: '1: LBound y UBound devuelven lo mismo en un arreglo recién declarado.', correcta: false, justificacion: 'Los límites los fija la declaración, no lo que se haya guardado. Un arreglo recién declarado ya tiene todas sus casillas.' },
-                    ]}
-                /></Ejercicio>
 
                 <h3>Cada lenguaje numera a su modo</h3>
                 <p>
@@ -4265,7 +4264,7 @@ End Sub`;
                     cero. Aquí los índices cuentan cuotas, y la primera cuota es la 1.
                 </p>
                 <p>
-                    Python y R aceptan además índices negativos, y los entienden al revés. En Python, un
+                    Python y R aceptan además índices negativos, y cada uno los entiende a su manera. En Python, un
                     índice negativo es relativo al final de la
                     secuencia <Cita k="psf2026tipos" loc="Common Sequence Operations" />:
                     {' '}<span className="inline-code">cuotas[-1]</span> es la última cuota. En R, un índice negativo
@@ -4305,12 +4304,25 @@ End Sub`;
                     dice <span className="inline-code">Option Base 1</span>. Ninguna rutina de este curso la usa.
                 </Box>
 
+                <Ejercicio tipo="E2"><MCQ
+                    pregunta={<>Un módulo de VBA, sin ninguna instrucción <span className="inline-code">Option Base</span>, declara <span className="inline-code">Dim pagos(24) As Currency</span>. ¿Qué escribe <span className="inline-code">Debug.Print UBound(pagos) - LBound(pagos) + 1</span>?</>}
+                    opciones={[
+                        { texto: '24: el número de la declaración es el tamaño.', correcta: false, justificacion: 'El número de la declaración es el índice de la última casilla, no cuántas hay. Sería el tamaño si la primera fuera la 1, y sin la cláusula To la primera es la 0.' },
+                        { texto: '25: las casillas van de la 0 a la 24.', correcta: true, justificacion: 'Sin la cláusula To, la primera casilla es la 0 y el 24 es la última. La cuenta es 24 − 0 + 1 = 25. Es el caso de la macro de las trece casillas, con otro número.' },
+                        { texto: '23: se descuentan la primera y la última.', correcta: false, justificacion: 'La fórmula no descuenta ninguna: resta los dos límites y suma uno, justamente para contar los dos extremos.' },
+                        { texto: '1: LBound y UBound devuelven lo mismo en un arreglo recién declarado.', correcta: false, justificacion: 'Los límites los fija la declaración, no lo que se haya guardado. Un arreglo recién declarado ya tiene todas sus casillas.' },
+                    ]}
+                /></Ejercicio>
+
                 <h3>Pedir una casilla que no existe</h3>
                 <p>
                     El acuerdo tiene cinco cuotas y el programa pide la sexta. Los tres lenguajes responden
                     distinto. En VBA, los elementos de una matriz solo son accesibles dentro de sus
                     intervalos definidos, y un subíndice mayor o menor que el intervalo posible produce el
-                    error 9 <Cita k="microsoft2019subindice" loc="In this article" />:
+                    error 9 <Cita k="microsoft2019subindice" loc="In this article" />. En este bloque,
+                    {' '}<span className="inline-code">On Error GoTo Fallo</span>, del capítulo 6, está solo para
+                    poder escribir el mensaje; sin esa línea la rutina se detiene en la que pide la sexta
+                    cuota:
                 </p>
 
                 <CodeBlock lang="vba" plegable={false} code={FUERA_VBA.vba} />
@@ -4327,7 +4339,8 @@ End Sub`;
                 <CodeBlock lang="python" plegable={false} code={FUERA_PYTHON.python} />
 
                 <p>
-                    R no se detiene. En esta ejecución respondió <span className="inline-code">NA</span>, su
+                    El manual de R pide que el índice esté entre 1 y la longitud, pero R no se detiene
+                    si no lo está. En esta ejecución respondió <span className="inline-code">NA</span>, su
                     marca de dato faltante, y siguió; la operación que usó ese valor
                     dio <span className="inline-code">NA</span> también:
                 </p>
@@ -4343,7 +4356,7 @@ End Sub`;
 
                 <Ejercicio tipo="E3"><DetectaError
                     titulo="Un total que no llega"
-                    enunciado={<>La rutina suma las cinco cuotas de un acuerdo de pago, que valen 1 400 000 en total. Se tradujo desde otro lenguaje, y quien la tradujo copió un límite del ciclo sin ajustarlo. Corre sin ningún mensaje. <strong>Ubique la línea, diga qué clase de error es y anticipe qué pasa con el total.</strong></>}
+                    enunciado={<>La rutina suma las cinco cuotas de un acuerdo de pago, que valen 1 400 000 en total. Se tradujo desde otro lenguaje. Corre sin ningún mensaje. <strong>Ubique la línea, diga qué clase de error es y anticipe qué pasa con el total.</strong></>}
                     lineas={ERROR_SUMA_LINEAS}
                     lineaCorrecta={ERROR_SUMA_LINEA_OK}
                     tipos={[
@@ -4369,7 +4382,7 @@ End Sub`;
                     índice, no el tamaño. En este curso los arreglos de VBA se declaran
                     con <span className="inline-code">(1 To n)</span>. Python cuenta desde 0; R y el pseudocódigo,
                     desde 1. Los límites y el tamaño se le preguntan al arreglo. Y pedir una casilla que no
-                    existe detiene a VBA y a Python, pero no a R.
+                    existe detiene a VBA y a Python, pero no a R cuando es un vector.
                 </Box>
             </div>
         );
@@ -4797,8 +4810,8 @@ Next valor`,
                 </p>
                 <p>
                     Con el índice a la mano se responde también la segunda pregunta del comité. El mes en
-                    que el acumulado deja de ser negativo es el valor que tenía <span className="inline-code">i</span> la
-                    primera vez que eso pasó, y hay que guardarlo en ese momento:
+                    que el acumulado deja de ser negativo es el número de la vuelta en que eso pasó por
+                    primera vez, y hay que guardarlo en ese momento:
                 </p>
 
                 <CodeTabs bloques={RECUPERA} titulo="Cuánto deja y en qué mes se recupera" />
@@ -4829,7 +4842,7 @@ Next valor`,
                         { vuelta: '4', leido: '-300000', total: '-200000', mes: '3' },
                         { vuelta: '5', leido: '400000', total: '200000', mes: '3' },
                     ]}
-                    pista="En la vuelta 4 el acumulado vuelve a ser negativo. Mire qué exige la condición antes de cambiar mes."
+                    pista="Después de la vuelta 3 el acumulado cruza el cero dos veces más. Mire qué exige la condición completa antes de cambiar mes."
                 /></Ejercicio>
 
                 <h3>Recorrer por elemento</h3>
@@ -4862,9 +4875,9 @@ Next valor`,
                     casilla por su índice:
                 </p>
 
-                <CodeBlock lang="vba" plegable={false} code={DUPLICA_VBA.vba} />
                 <CodeBlock lang="python" plegable={false} code={DUPLICA_PYTHON.python} />
                 <CodeBlock lang="r" plegable={false} code={DUPLICA_R.r} />
+                <CodeBlock lang="vba" plegable={false} code={DUPLICA_VBA.vba} />
 
                 <Box type="info" label="Criterio del docente">
                     Por elemento cuando solo se leen los valores y no importa dónde están: sumar, contar,
@@ -4880,10 +4893,10 @@ Next valor`,
                     b={{ etiqueta: 'Versión B · por elemento', codigo: CMP_POR_ELEMENTO }}
                     pregunta="¿Dejan el mismo valor en total? Y si mañana se pide además el mes en que el acumulado deja de ser negativo, ¿cuál de las dos lo permite sin añadir un contador?"
                     opciones={[
-                        { texto: 'El mismo total; y solo B lo permite, porque en B la variable del ciclo es el valor del mes.', correcta: false, justificacion: 'En B la variable del ciclo es el valor de la casilla, 350 000 por ejemplo, no el número del mes. Con el valor solo no se sabe en qué posición estaba.' },
+                        { texto: 'El mismo total; y solo B lo permite, porque en B la variable del ciclo dice en qué mes va.', correcta: false, justificacion: 'En B la variable del ciclo es el valor de la casilla, 350 000 por ejemplo, no el número del mes. Con el valor solo no se sabe en qué posición estaba.' },
                         { texto: 'Totales distintos: B se salta la primera casilla, porque Para Cada empieza en la segunda.', correcta: false, justificacion: 'El recorrido por elemento pasa por todos los elementos, empezando por el primero. Ejecutado con el flujo de la sección, dio el mismo 860 000.' },
                         { texto: 'El mismo total; y solo A lo permite, porque en A la variable del ciclo es la posición.', correcta: true, justificacion: 'Las dos suman cada elemento una vez y en el mismo orden: con el flujo de la sección dieron 860 000. La diferencia está en lo que la variable del ciclo guarda. En A es el índice, y con él se sabe en qué casilla se está. En B es el valor: para saber en qué mes va, habría que llevar un contador aparte.' },
-                        { texto: 'Totales distintos: A depende de dónde empiece el índice en cada lenguaje, y B no.', correcta: false, justificacion: 'A toma sus límites del arreglo en los cuatro lenguajes, así que visita todas las casillas cualquiera que sea el primer índice. Lo que cambia entre lenguajes es el número de la casilla, no cuáles se visitan.' },
+                        { texto: 'Totales distintos: A depende de dónde empiece el índice en cada lenguaje, y B no.', correcta: false, justificacion: 'A le pregunta al arreglo hasta dónde llega, y en VBA también dónde empieza, así que visita todas las casillas cualquiera que sea el primer índice. Lo que cambia entre lenguajes es el número de la casilla, no cuáles se visitan.' },
                     ]}
                 /></Ejercicio>
 
@@ -4902,7 +4915,10 @@ Next valor`,
                     de <span className="inline-code">&gt;</span>. El recorrido empieza en la segunda casilla
                     porque la primera ya se usó para dar el valor inicial. Empezar en cero en vez de en el
                     primer elemento sería un error aquí: con un arreglo de valores todos negativos, el
-                    «mayor» sería un cero que no está en el arreglo.
+                    «mayor» sería un cero que no está en el arreglo. En R,
+                    {' '}<span className="inline-code">2:length(flujo)</span> supone que hay al menos dos elementos:
+                    con uno solo, <span className="inline-code">2:1</span> cuenta hacia atrás, como advirtió el
+                    capítulo 5 con <span className="inline-code">1:n</span>.
                 </p>
 
                 <h3>Lo que R y Python traen hecho</h3>
@@ -4915,15 +4931,16 @@ Next valor`,
                     el menor y el mayor ítem
                     de <span className="inline-code">s</span> <Cita k="psf2026tipos" loc="Common Sequence Operations" />,
                     y <span className="inline-code">sum()</span> es una función que toma un
-                    iterable <Cita k="psf2026controlflujo" loc="4.3. La función range()" />.
+                    iterable <Cita k="psf2026controlflujo" loc="4.3. La función range()" />. Un iterable
+                    es algo que se puede recorrer, como una lista.
                 </p>
 
-                <CodeBlock lang="r" plegable={false} code={HECHO_R.r} />
                 <CodeBlock lang="python" plegable={false} code={HECHO_PYTHON.python} />
+                <CodeBlock lang="r" plegable={false} code={HECHO_R.r} />
 
                 <p>
-                    La última línea del bloque de R hace algo que Python y VBA no hacen con una lista o un
-                    arreglo: dividir el vector entero. En R los vectores se pueden usar en expresiones
+                    La última línea del bloque de R hace algo que Python no hace con una lista: dividir el
+                    vector entero. En R los vectores se pueden usar en expresiones
                     aritméticas, y las operaciones se hacen elemento por elemento; una constante simplemente
                     se repite hasta igualar la longitud del vector más largo <Cita k="rcoreteam2026introduccion" loc="2.2 Vector arithmetic" />. Es lo que
                     hacía la línea de la TIR en la sección 7 del capítulo 5,
@@ -5153,14 +5170,14 @@ End Sub`,
         /* E5 · los totales por trimestre: los dos ciclos de TOTALES_OFICINA,
            cambiados de lugar. Ejecutado en Python: 425, 435, 452 y 492. */
         const ORDENA_TRIMESTRES = {
-            pseudo: ['Para j <- 1 Hasta Columnas(recaudo) Hacer', 'subtotal <- 0', 'Para i <- 1 Hasta Filas(recaudo) Hacer',
-                'subtotal <- subtotal + recaudo[i, j]', 'FinPara', 'Escribir "Trimestre ", j, ": ", subtotal', 'FinPara'],
-            python: ['for j in range(len(recaudo[0])):', 'subtotal = 0', 'for i in range(len(recaudo)):',
-                'subtotal = subtotal + recaudo[i][j]', 'print(f"Trimestre {j + 1}: {subtotal}")'],
-            r: ['for (j in 1:ncol(recaudo)) {', 'subtotal <- 0', 'for (i in 1:nrow(recaudo)) {',
-                'subtotal <- subtotal + recaudo[i, j]', '}', 'cat(sprintf("Trimestre %d: %d\\n", j, subtotal))', '}'],
-            vba: ['For j = LBound(recaudo, 2) To UBound(recaudo, 2)', 'subtotal = 0', 'For i = LBound(recaudo, 1) To UBound(recaudo, 1)',
-                'subtotal = subtotal + recaudo(i, j)', 'Next i', 'Debug.Print "Trimestre " & j & ": " & subtotal', 'Next j'],
+            pseudo: ['Para j <- 1 Hasta Columnas(recaudo) Hacer', '    subtotal <- 0', '    Para i <- 1 Hasta Filas(recaudo) Hacer',
+                '        subtotal <- subtotal + recaudo[i, j]', '    FinPara', '    Escribir "Trimestre ", j, ": ", subtotal', 'FinPara'],
+            python: ['for j in range(len(recaudo[0])):', '    subtotal = 0', '    for i in range(len(recaudo)):',
+                '        subtotal = subtotal + recaudo[i][j]', '    print(f"Trimestre {j + 1}: {subtotal}")'],
+            r: ['for (j in 1:ncol(recaudo)) {', '  subtotal <- 0', '  for (i in 1:nrow(recaudo)) {',
+                '    subtotal <- subtotal + recaudo[i, j]', '  }', '  cat(sprintf("Trimestre %d: %d\\n", j, subtotal))', '}'],
+            vba: ['For j = LBound(recaudo, 2) To UBound(recaudo, 2)', '    subtotal = 0', '    For i = LBound(recaudo, 1) To UBound(recaudo, 1)',
+                '        subtotal = subtotal + recaudo(i, j)', '    Next i', '    Debug.Print "Trimestre " & j & ": " & subtotal', 'Next j'],
         };
 
         const Cap4Section = () => (
@@ -5206,7 +5223,7 @@ End Sub`,
                     nombre seguido de los subíndices entre corchetes, separados por
                     comas <Cita k="rcoreteam2026introduccion" loc="5.2 Array indexing. Subsections of an array" />.
                     El pseudocódigo del curso escribe igual: <span className="inline-code">recaudo[2, 3]</span>,
-                    fila 2 y columna 3.
+                    fila 2 y columna 3. La matriz la crea con una fila entre corchetes por cada oficina.
                 </p>
 
                 <CodeTabs bloques={TABLA_RECAUDO} titulo="El recaudo de tres oficinas en cuatro trimestres" />
@@ -5224,6 +5241,10 @@ End Sub`,
                     Una matriz tiene dos tamaños. En VBA, <span className="inline-code">UBound</span> acepta un
                     argumento opcional que dice de cuál dimensión se pregunta: 1 para la primera, 2 para la
                     segunda, y si se omite se supone 1 <Cita k="microsoft2018ubound" loc="Sintaxis" />.
+                    Como <span className="inline-code">recaudo</span> empieza en 1 en las dos dimensiones, aquí
+                    {' '}<span className="inline-code">UBound</span> coincide con el número de filas y de columnas; en
+                    general, el tamaño de una dimensión es su <span className="inline-code">UBound</span> menos
+                    su <span className="inline-code">LBound</span>, más uno, como en la sección 2.
                     En R, <span className="inline-code">nrow</span> y <span className="inline-code">ncol</span> devuelven
                     el número de filas y de columnas <Cita k="rcoreteam-nrow" loc="Description" />.
                     En Python, como la tabla es una lista de filas, <span className="inline-code">len(recaudo)</span> cuenta
@@ -5239,10 +5260,10 @@ End Sub`,
                 <Ejercicio tipo="E2"><MCQ
                     pregunta={<>Una rutina de VBA declara <span className="inline-code">Dim pagos(1 To 12, 1 To 3) As Currency</span>, con una fila por mes y una columna por producto. ¿Qué escribe <span className="inline-code">Debug.Print UBound(pagos, 2) & " " & UBound(pagos)</span>?</>}
                     opciones={[
-                        { texto: '12 3: el segundo argumento pide la segunda fila, y sin él se piden las columnas.', correcta: false, justificacion: 'El segundo argumento no es una fila: es el número de la dimensión. La dimensión 2 es la de las columnas, que llega hasta 3.' },
-                        { texto: '3 12: la segunda dimensión llega hasta 3 y, sin segundo argumento, se pregunta por la primera.', correcta: true, justificacion: 'UBound(pagos, 2) pregunta por la segunda dimensión, la de los productos, que va de 1 a 3. UBound(pagos) no dice cuál, y entonces se supone la primera, la de los meses, que va de 1 a 12. La matriz tiene 12 × 3 = 36 elementos, pero ninguna de las dos llamadas pregunta eso.' },
-                        { texto: '3 36: sin segundo argumento, UBound devuelve el total de elementos.', correcta: false, justificacion: 'UBound devuelve siempre el mayor índice de una dimensión, nunca el total. Sin segundo argumento se supone la dimensión 1, que llega hasta 12.' },
-                        { texto: '2 12: la segunda dimensión es la número 2.', correcta: false, justificacion: 'El 2 es el argumento, no la respuesta. La respuesta es el mayor índice de esa dimensión, que según la declaración es 3.' },
+                        { texto: '12 3: el 2 pide las filas, que son doce, y sin segundo argumento se piden las columnas.', correcta: false, justificacion: 'El 2 no nombra las filas: es el número de la dimensión, y la 2 es la de las columnas, que llega hasta 3. Sin él se supone la 1, la de los meses, que llega hasta 12.' },
+                        { texto: '3 12: la segunda dimensión llega hasta 3 y, sin argumento, se pregunta por la primera.', correcta: true, justificacion: 'UBound(pagos, 2) pregunta por la segunda dimensión, la de los productos, que va de 1 a 3. UBound(pagos) no dice cuál, y entonces se supone la primera, la de los meses, que va de 1 a 12. La matriz tiene 12 × 3 = 36 elementos, pero ninguna de las dos llamadas pregunta eso.' },
+                        { texto: '3 36: sin segundo argumento, UBound devuelve el total de elementos de la matriz.', correcta: false, justificacion: 'UBound devuelve siempre el mayor índice de una dimensión, nunca el total. Sin segundo argumento se supone la dimensión 1, que llega hasta 12.' },
+                        { texto: '2 12: la segunda dimensión es la número 2, y la primera llega hasta el mes 12.', correcta: false, justificacion: 'El 2 es el argumento, no la respuesta. La respuesta es el mayor índice de esa dimensión, que según la declaración es 3.' },
                     ]}
                 /></Ejercicio>
 
@@ -5289,7 +5310,11 @@ End Sub`,
                     La segunda trampa es de Python. Parece natural crear una tabla de ceros multiplicando
                     una fila. Pero replicar una lista con <span className="inline-code">*</span> no crea
                     copias, solo referencias a los objetos que ya existen, y en una tabla armada así un cambio
-                    en una fila aparece en todas <Cita k="psf2026faq" loc="¿Cómo puedo crear una lista multidimensional?" />:
+                    en una fila aparece en todas <Cita k="psf2026faq" loc="¿Cómo puedo crear una lista multidimensional?" />.
+                    En el bloque, <span className="inline-code">[0] * 4</span> es la
+                    lista <span className="inline-code">[0, 0, 0, 0]</span>, <span className="inline-code">tabla = []</span> es
+                    una lista vacía y <span className="inline-code">append</span> le añade una fila al final; la
+                    sección 5 vuelve sobre <span className="inline-code">append</span>:
                 </p>
 
                 <CodeBlock lang="python" plegable={false} code={FILAS_REPETIDAS.python} />
@@ -5334,11 +5359,11 @@ End Sub`,
                     un <span className="inline-code">Variant</span> que contiene una matriz bidimensional con los
                     valores de las celdas de esa primera área <Cita k="microsoft2019value" loc="Comentarios" />. La
                     sección 6 usa eso para leer un rango entero en un arreglo, y muestra qué límites trae
-                    la matriz que entrega la hoja.
+                    la matriz que entrega la hoja y qué forma debe tener la que se le escribe.
                 </p>
 
                 <Box type="tip" label="Lo que queda de esta sección">
-                    Una matriz se pide con dos índices, fila y columna, en ese orden. Tiene un tamaño por
+                    Una casilla de una matriz se pide con dos índices, fila y columna, en ese orden. Tiene un tamaño por
                     dimensión, y su número de elementos es el producto. Se recorre con dos ciclos
                     anidados, y cuál va por fuera decide qué se totaliza. Al crearla, R la llena por
                     columnas si no se le dice otra cosa, y en Python multiplicar una fila no la copia.
@@ -5591,10 +5616,10 @@ End Sub`,
         };
         const ERROR_REDIM_LINEA_OK = { pseudo: 7, python: 6, r: 6, vba: 10 };
         const ERROR_REDIM_EXPLICACION = {
-            pseudo: <>La <strong>línea 7</strong>, <span className="inline-code">ingresos &lt;- [valor]</span>. No añade el valor al arreglo: crea un arreglo nuevo de una casilla y lo pone en su lugar. Cada ingreso borra los anteriores, y al final queda solo el último, 510 000. El arreglo es <span className="inline-code">Agregar(ingresos, valor)</span>.</>,
-            python: <>La <strong>línea 6</strong>, <span className="inline-code">ingresos = [valor]</span>. No añade el valor a la lista: crea una lista nueva de un elemento y la pone en su lugar. Cada ingreso borra los anteriores, y al final queda solo el último, 510 000. El arreglo es <span className="inline-code">ingresos.append(valor)</span>.</>,
-            r: <>La <strong>línea 6</strong>, <span className="inline-code">ingresos &lt;- c(valor)</span>. No añade el valor al vector: crea un vector nuevo de un elemento y lo pone en su lugar. Cada ingreso borra los anteriores, y al final queda solo el último, 510 000. El arreglo es <span className="inline-code">ingresos &lt;- c(ingresos, valor)</span>.</>,
-            vba: <>La <strong>línea 10</strong>, <span className="inline-code">ReDim ingresos(1 To n)</span>. Le da al arreglo una casilla más, pero sin <span className="inline-code">Preserve</span> se pierden los valores que tenía. Al final el arreglo tiene cuatro casillas: tres en cero y la última con 510 000. El arreglo es <span className="inline-code">ReDim Preserve ingresos(1 To n)</span>.</>,
+            pseudo: <>La <strong>línea 7</strong>, <span className="inline-code">ingresos &lt;- [valor]</span>. No añade el valor al arreglo: crea un arreglo nuevo de una casilla y lo pone en su lugar. Cada ingreso borra los anteriores, y al final queda solo el último, 510 000. La corrección es <span className="inline-code">Agregar(ingresos, valor)</span>.</>,
+            python: <>La <strong>línea 6</strong>, <span className="inline-code">ingresos = [valor]</span>. No añade el valor a la lista: crea una lista nueva de un elemento y la pone en su lugar. Cada ingreso borra los anteriores, y al final queda solo el último, 510 000. La corrección es <span className="inline-code">ingresos.append(valor)</span>.</>,
+            r: <>La <strong>línea 6</strong>, <span className="inline-code">ingresos &lt;- c(valor)</span>. No añade el valor al vector: crea un vector nuevo de un elemento y lo pone en su lugar. Cada ingreso borra los anteriores, y al final queda solo el último, 510 000. La corrección es <span className="inline-code">ingresos &lt;- c(ingresos, valor)</span>.</>,
+            vba: <>La <strong>línea 10</strong>, <span className="inline-code">ReDim ingresos(1 To n)</span>. Le da al arreglo una casilla más, pero sin <span className="inline-code">Preserve</span> se pierden los valores que tenía. Al final el arreglo tiene cuatro casillas: tres en cero y la última con 510 000. La corrección es <span className="inline-code">ReDim Preserve ingresos(1 To n)</span>.</>,
         };
 
         const Cap5Section = () => (
@@ -5603,9 +5628,9 @@ End Sub`,
                     gancho="¿Cómo se guarda una lista de valores cuando no se sabe cuántos van a ser?">
                     El cierre del día recibe los movimientos de una cuenta y debe apartar los ingresos
                     para totalizarlos. Ayer fueron cuatro; mañana pueden ser cuatrocientos. La rutina
-                    agranda el arreglo cada vez que aparece un ingreso, y el cierre informa 510 000. Los
-                    ingresos sumaban 1 660 000. Nadie digitó mal una cifra: cada vez que el arreglo
-                    creció, perdió lo que tenía.
+                    guarda cada ingreso que aparece, y el cierre informa 510 000. Los
+                    ingresos sumaban 1 660 000. Nadie digitó mal una cifra: cada ingreso que se guardó
+                    borró los anteriores.
                 </Motivacion>
 
                 <h3>Un arreglo sin tamaño</h3>
@@ -5692,7 +5717,7 @@ End Sub`,
 
                 <Ejercicio tipo="E1"><TablaTraza
                     titulo="Otros seis movimientos"
-                    enunciado={<>La rutina es la que aparta los ingresos, con los movimientos de otro día. Para cada vuelta del primer ciclo, escriba <strong>cuántos elementos tiene <span className="inline-code">ingresos</span> al terminar la vuelta y cuál es el último que se guardó</strong>. Use — si todavía no se ha guardado ninguno. Los valores son los mismos en los cuatro lenguajes.</>}
+                    enunciado={<>La rutina es la que aparta los ingresos, con los movimientos de otro día. Para cada vuelta del ciclo, escriba <strong>cuántos elementos tiene <span className="inline-code">ingresos</span> al terminar la vuelta y cuál es el último que se guardó</strong>. Use — si todavía no se ha guardado ninguno. Los valores son los mismos en los cuatro lenguajes.</>}
                     codigo={TRAZA_INGRESOS}
                     columnas={[
                         { clave: 'vuelta', titulo: 'Vuelta' },
@@ -5916,16 +5941,16 @@ End Sub`,
 
                 <Fuente ilustrativo />
 
-                <h3>Leer: la hoja entrega una matriz que empieza en 1</h3>
+                <h3>Leer: lo que entrega la hoja</h3>
                 <p>
-                    Las seis primeras líneas solo ponen la tabla del ejemplo en la hoja, una fila cada
+                    Las seis líneas que siguen al primer comentario solo ponen la tabla del ejemplo en la hoja, una fila cada
                     una. Usan la función <span className="inline-code">Array</span>, que devuelve
                     un <span className="inline-code">Variant</span> que contiene una
                     matriz <Cita k="microsoft2018array" loc="En este artículo" />; aquí sirve para escribir una
                     fila de valores en una línea.
                 </p>
                 <p>
-                    El paso 1 trae los saldos y las tasas. La variable que recibe la tabla se declara
+                    El paso 1 trae la tabla entera: en la columna 1 de la matriz queda el número del crédito, en la 2 el saldo y en la 3 la tasa. Las columnas de la matriz se cuentan desde el borde del rango leído, no desde la columna A de la hoja. La variable que recibe la tabla se declara
                     {' '}<span className="inline-code">As Variant</span>, sin paréntesis: no es un arreglo que el
                     código dimensione, sino una variable a la que la hoja le entrega uno. En esta ejecución
                     la matriz llegó con las filas de la 1 a la 5 y las columnas de la 1 a la 3. Ninguna de
@@ -5934,7 +5959,7 @@ End Sub`,
                     con <span className="inline-code">LBound</span>.
                 </p>
                 <p>
-                    Dos piezas evitan escribir el tamaño de la tabla.
+                    Dos piezas evitan escribir el número de filas de la tabla.
                     {' '}<span className="inline-code">CurrentRegion</span> devuelve la región actual, que es un
                     rango delimitado por cualquier combinación de filas en blanco y columnas en
                     blanco <Cita k="microsoft2019currentregion" loc="En este artículo" />: alrededor
@@ -5952,7 +5977,7 @@ End Sub`,
                 <CodeBlock lang="vba" plegable={false} code={UNA_CELDA.vba} />
 
                 <p>
-                    Una columna de cinco celdas llegó como matriz de cinco filas y una columna. Una celda
+                    Una columna de cinco celdas llegó como una matriz de una sola columna, la 1. Una celda
                     sola llegó como un valor suelto. Una rutina que lee «el rango que haya» y luego
                     pide <span className="inline-code">datos(1, 1)</span> falla el día en que el rango tiene
                     una sola celda.
@@ -5979,10 +6004,13 @@ End Sub`,
                 <p>
                     El primero es el que explica el <span className="inline-code">Dim datos(1 To 5, 1 To 1)</span> del
                     capítulo 6. Un arreglo de una dimensión, escrito sobre un rango vertical, no bajó por
-                    las filas: en esta ejecución las tres celdas quedaron con el primer valor. La matriz
-                    de tres filas y una columna sí dejó un valor en cada celda. Y el rango más largo que
-                    la matriz quedó con valores de error en las celdas que sobraban, como dice la página.
-                    Ninguno de los tres casos detuvo la rutina.
+                    las filas: en esta ejecución las tres celdas quedaron con el primer valor. Un arreglo de
+                    una dimensión se comportó como una fila, y por eso las seis
+                    líneas con <span className="inline-code">Array</span> del primer bloque, que escriben en una
+                    fila, sí funcionaron. La matriz
+                    de tres filas y una columna dejó un valor en cada celda. Y en el rango más largo que
+                    la matriz, la última celda, que fue la que se revisó, quedó con un valor de error, como
+                    dice la página. Ninguno de los tres casos detuvo la rutina.
                 </p>
 
                 <Box type="info" label="Value y Value2">
@@ -6276,8 +6304,8 @@ End Sub`,
                 <Motivacion icon="fa-briefcase"
                     gancho="¿Qué cambia cuando un resultado deja de ser un número y pasa a ser un arreglo que se puede volver a consultar?">
                     A un analista le piden tres cosas en una mañana: cuánto vale hoy el flujo de un
-                    proyecto, cuál es el saldo de un crédito después de la segunda cuota y cuáles dos de
-                    cuatro activos se movieron en sentidos opuestos. Las tres respuestas salen de datos
+                    proyecto, cuál es el saldo de un crédito después de la segunda cuota y qué pares de
+                    cuatro activos se apartaron de su media en sentidos opuestos. Las tres respuestas salen de datos
                     que ya estaban calculados. Lo que hace falta es que hayan quedado guardados en un
                     orden que permita ir por ellos.
                 </Motivacion>
@@ -6294,7 +6322,7 @@ End Sub`,
                     ejercicio que la cerraba lo advirtió. La sección 7 del capítulo 5 ya dijo cómo se
                     corrige: el valor presente de un pago es el pago dividido
                     por <span className="inline-code">(1 + tasa)</span> elevado al número de períodos que
-                    faltan. Con el flujo en un arreglo, el índice dice cuántos períodos son.
+                    faltan. Con el flujo en un arreglo, la posición de cada cifra dice cuántos períodos son.
                 </p>
 
                 <CodeTabs bloques={VPN_DEL_FLUJO} titulo="El valor presente del flujo" />
@@ -6307,8 +6335,9 @@ End Sub`,
                     exponente corrido en un período, todas las cifras quedarían descontadas un mes de más.
                 </p>
                 <p>
-                    Sumado sin descontar, el flujo dejaba 860 000. Al 1,5 % mensual, su valor presente es
-                    796 419,94.
+                    Sumado sin descontar, el flujo dejaba 860 000. Al 1,5 % mensual, su valor presente neto, el VPN del
+                    capítulo 5, es 796 419,94: la suma de los valores presentes de las cinco cifras, con la
+                    primera en negativo.
                 </p>
 
                 <h3>Caso 2 · El plan de pagos es una matriz</h3>
@@ -6326,7 +6355,9 @@ End Sub`,
                     es una celda, la de la fila 2 y la columna 3. Los intereses totales son la suma de
                     una columna. En VBA la matriz se dimensiona
                     con <span className="inline-code">ReDim</span>, porque el número de filas es el plazo, que
-                    es un dato; es la matriz que la sección 6 escribiría en la hoja de un solo viaje.
+                    es un dato; es la matriz que la sección 6 escribiría en la hoja de un solo viaje. En el
+                    pseudocódigo y en Python las cuatro filas se escriben a mano y tienen que coincidir
+                    con <span className="inline-code">n</span>.
                 </p>
 
                 <Ejercicio tipo="E1"><TablaTraza
@@ -6352,10 +6383,10 @@ End Sub`,
                 <p>
                     El tercer caso parte de una matriz y produce otra. Los datos son la rentabilidad
                     mensual de cuatro activos durante seis meses: seis filas y cuatro columnas. El
-                    resultado es una matriz de cuatro por cuatro, con una celda por cada par de activos.
+                    resultado es una matriz de cuatro por cuatro, con una celda por cada combinación de fila y columna.
                     Cada celda se calcula igual: se toma, mes a mes, cuánto se apartó cada uno de los dos
                     activos de su propia media, se multiplican los dos apartamientos, se suman los seis
-                    productos y se divide entre los meses menos uno. A ese número se le llama covarianza.
+                    productos y se divide entre los meses menos uno. A ese número se le llama covarianza; es también lo que calcula <span className="inline-code">cov</span> en R.
                 </p>
 
                 <CodeTabs bloques={COVARIANZAS} titulo="El cálculo de la matriz, en código" />
@@ -6407,18 +6438,19 @@ End Sub`,
                             Lo que sigue es el criterio del docente, no la única respuesta admisible.
                         </p>
                         <p>
-                            <strong>A favor de guardar la mitad.</strong> El cálculo es el doble de largo de lo
-                            necesario: de las dieciséis celdas, seis repiten a otras seis. Con cuatro activos no
-                            se nota; con quinientos son 250 000 celdas, de las cuales 124 750 son repetidas. Se
-                            puede calcular solo cuando la columna no es menor que la fila y copiar el resultado
-                            a la celda espejo.
+                            <strong>A favor de guardar la mitad.</strong> El cálculo hace seis celdas de más:
+                            de las dieciséis, seis repiten a otras seis. Con cuatro activos no
+                            se nota; con quinientos son 250 000 celdas, de las cuales 124 750 son repetidas, casi
+                            la mitad.
                         </p>
                         <p>
                             <strong>A favor de guardarla entera.</strong> Quien lee la matriz pide una celda por
                             fila y columna, y no tiene por qué recordar cuál mitad se guardó. Una matriz
                             completa se recorre con dos ciclos iguales, se escribe en la hoja con la forma que
                             la sección 6 pide y se revisa a simple vista: si dos celdas espejo no coinciden,
-                            hay un error. Una respuesta razonable es calcular la mitad y guardar todo.
+                            hay un error. Una respuesta razonable es calcular solo cuando la columna no es
+                            menor que la fila, copiar el resultado a la celda espejo y guardar todo; se ahorra
+                            el cálculo, y se pierde esa revisión, porque las copias siempre coinciden.
                         </p>
                     </>}>
                     Un compañero observa que la matriz de cuatro activos guarda dieciséis números, pero
@@ -6461,6 +6493,7 @@ End Sub`,
             ['Arreglo dinámico', 'En VBA, el que se declara con los paréntesis vacíos y recibe su tamaño después, con ReDim, mientras el código corre.'],
             ['byrow', 'Argumento de matrix, en R. Si no se indica, la matriz se llena por columnas; con byrow = TRUE se llena por filas.'],
             ['Casilla', 'Cada uno de los lugares de un arreglo. En una matriz, el cruce de una fila y una columna.'],
+            ['Covarianza', 'En este capítulo, el número que resulta de sumar, mes a mes, los productos de lo que dos activos se apartaron de su media, y dividir entre los meses menos uno. Su signo dice si pesaron más los meses en que se apartaron hacia el mismo lado o hacia lados opuestos.'],
             ['CurrentRegion', 'Propiedad de un Range que devuelve la región que lo rodea, delimitada por filas y columnas en blanco. Aquí se usó para saber cuántas filas tenía una tabla.'],
             ['Elemento', 'El valor que hay en una casilla de un arreglo.'],
             ['Error 9', 'En VBA, «Subscript out of range»: se pidió una casilla que está fuera de los límites del arreglo. Salió igual con una dimensión y con dos.'],
@@ -6471,15 +6504,15 @@ End Sub`,
             ['Lista', 'En Python, lo que hace el trabajo del arreglo: valores entre corchetes, numerados desde 0, que crece con append.'],
             ['Longitud', 'En el pseudocódigo del curso, cuántos elementos tiene un arreglo. En Python es len y en R, length.'],
             ['Matriz', 'En este curso, el arreglo de dos dimensiones: filas y columnas. Se pide con dos índices, primero la fila. La documentación de Microsoft en español llama matriz a cualquier arreglo.'],
-            ['NA', 'En R, la marca de dato faltante. Es lo que entregó un vector cuando se le pidió una casilla más allá de la última, sin detenerse.'],
+            ['NA', 'En R, la marca de dato faltante. Es lo que entregó un vector cuando se le pidió una casilla más allá de la última, sin detenerse, y lo que quedó en las casillas intermedias cuando se le asignó más allá del final.'],
             ['Option Base', 'Instrucción de VBA que, al comienzo de un módulo, cambia el primer índice por omisión de sus arreglos. Ninguna rutina del curso la usa; hay que buscarla al leer macros ajenas.'],
             ['Preserve', 'Palabra que, puesta en un ReDim, conserva los valores que el arreglo ya tenía. Solo permite cambiar el límite superior de la última dimensión.'],
             ['Recorrido por elemento', 'El que da en cada vuelta el valor de una casilla, sin su posición. Sirve para leer; en las ejecuciones del capítulo, asignarle a su variable no cambió el arreglo.'],
             ['Recorrido por índice', 'El que da en cada vuelta una posición, con la que se pide la casilla. Sirve para leer, para cambiar el arreglo y para saber dónde está cada valor.'],
             ['ReDim', 'Instrucción de VBA que le da tamaño a un arreglo dinámico o se lo cambia. Sin Preserve, los valores que tenía se pierden.'],
-            ['Resize', 'Propiedad de un Range que devuelve otro rango con el número de filas y de columnas que se le indique. Aquí se usó para escribir un arreglo en un rango de su mismo tamaño.'],
-            ['Tamaño', 'Cuántas casillas tiene un arreglo. Una matriz tiene uno por dimensión, y su número de elementos es el producto.'],
-            ['To', 'Cláusula de una declaración de VBA que fija los dos límites de una dimensión: (1 To 12). Sin ella, el número de la declaración es el último índice y el primero es 0.'],
+            ['Resize', 'Propiedad de un Range que devuelve otro rango con el número de filas y de columnas que se le indique. Aquí se usó para leer la tabla sin escribir su número de filas y para escribir un arreglo en un rango de su mismo tamaño.'],
+            ['Tamaño', 'Cuántas casillas tiene un arreglo en una dimensión. Una matriz tiene dos tamaños, el de las filas y el de las columnas, y su número de elementos es el producto.'],
+            ['To', 'Cláusula de una declaración de VBA que fija los dos límites de una dimensión: (1 To 12). Sin ella, y si el módulo no lleva Option Base, el número de la declaración es el último índice y el primero es 0.'],
             ['Vector', 'En R, lo que hace el trabajo del arreglo de una dimensión: una colección ordenada de valores, numerados desde 1. Las operaciones aritméticas se le aplican elemento por elemento.'],
         ];
 
@@ -6506,7 +6539,7 @@ End Sub`,
                         'Recorre el arreglo dando en cada vuelta un valor, no una posición.',
                         'Entrega cuántos elementos tiene el arreglo.',
                         'Entrega el elemento de la segunda fila y la tercera columna de una tabla.',
-                        'Agranda el arreglo para un valor más, conservando los que había.',
+                        'Agranda el arreglo, conservando los valores que había.',
                         'Entrega cuántas columnas tiene una tabla.',
                         'Entrega el último elemento, sin escribir su número.',
                         'Recorre el arreglo dando en cada vuelta una posición.',
@@ -6601,7 +6634,7 @@ End Sub`,
                             { texto: 'Cero, 350 000 y 420 000.', correcta: false },
                             { texto: 'Nada: se detuvo con el error 9.', correcta: false },
                         ],
-                        justificacion: 'Así salió en la sección 5. Cada ReDim pierde los valores que el arreglo tenía, aunque el tamaño nuevo sea mayor. Con ReDim Preserve habrían quedado 350 000, 420 000 y un cero en la casilla nueva.',
+                        justificacion: 'Así salió en la sección 5, en la rutina de los dos pagos y en el cierre que informó 510 000. Cada ReDim pierde los valores que el arreglo tenía, aunque el tamaño nuevo sea mayor. Con ReDim Preserve habrían quedado 350 000, 420 000 y un cero en la casilla nueva.',
                     },
                     {
                         seccion: 'cap6',
@@ -6623,7 +6656,7 @@ End Sub`,
                             { texto: 'Porque el flujo de Python tiene una casilla menos que el de VBA.', correcta: false },
                             { texto: 'Porque en Python la primera casilla es la 0, y el primer flujo no se descuenta.', correcta: true },
                         ],
-                        justificacion: 'El primer flujo es de hoy y su exponente debe ser 0. En Python el índice de la primera casilla ya es 0; en los otros tres es 1, y hay que restarle uno. Los cuatro bloques dieron el mismo valor presente, 796 419,94.',
+                        justificacion: 'El primer flujo es de hoy y su exponente debe ser 0. En Python el índice de la primera casilla ya es 0; en los otros tres es 1, y hay que restarle uno. Los cuatro bloques dieron el mismo valor presente neto, 796 419,94.',
                     },
                 ]} />
 

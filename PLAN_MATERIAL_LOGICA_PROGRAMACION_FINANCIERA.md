@@ -5381,3 +5381,34 @@ el iPhone.
 - **Pendiente (fases 11 y 12):** coherencia hacia atrás (la frase «ordenarlos» del
   capítulo 5 y las promesas ya cumplidas), `index.html`, borradores del banco, recorrido
   en el iPhone, lectura crítica final y fusión.
+
+### Tarea 17 · Capítulo 7, fase 11 (coherencia) y lectura crítica final · 2026-12-02
+
+- **Coherencia hacia atrás:** el capítulo 5 ya no promete «ordenarlos» (decisión 7); las
+  promesas de los capítulos 1, 5 y 6 quedaron cotejadas con la sección que las cumple
+  (nota del hilo en el vault); `index.html` enlaza el capítulo 7.
+- **Lectura crítica final:** tres lectores sin contexto (Opus), uno por tramo, que
+  recalcularon en Python y R las cifras de la prosa, de los ejercicios y de los
+  distractores. Una sola cifra mal: «el cálculo es el doble de largo» (16 celdas contra
+  10 son 1,6 veces). Lo demás fue de texto, y se corrigió:
+  - «arreglo» usado como «solución» en la misma frase que «arreglo» como array;
+  - «lleva el tamaño entre paréntesis», que contradecía la lección de la sección 2;
+  - un texto que decía «tres piden la casilla n» cuando VBA pide `UBound(cuotas)`;
+  - el E3 de la sección 2 regalaba la respuesta en el enunciado, y su E2 nombraba
+    `Option Base` antes de presentarla (se movió después del recuadro);
+  - el E5 no tenía sangría, y en Python el orden solo lo fija la sangría;
+  - `UBound` presentado como tamaño en la sección 4, sin recordar que coincide solo
+    porque el arreglo empieza en 1;
+  - la motivación de la sección 5 describía solo el VBA; la de la sección 7 decía «se
+    movieron en sentidos opuestos», la lectura que su propio E7 corrige;
+  - el código decía «VPN» y la prosa «valor presente»: ahora «valor presente neto»;
+  - afirmaciones más anchas que la salida («cinco filas», «las celdas que sobraban»);
+  - términos sin presentar: `seq_along`, `append`, «iterable», «covarianza» en el glosario.
+- **No se aplicó:** citar otra vez la página de rendimiento para la escritura en la
+  sección 4 (la frase se acortó); cambiar los datos del E1 de la sección 5 para que
+  empiece en negativo; atar la motivación de la evaluación a una pregunta.
+- **Comprobado tras las correcciones:** `verificar.py --con-salidas --con-pandoc` en
+  verde; registro de afirmaciones al día (ningún ancla se perdió); sondas `file`, `375`
+  y `320`; los ejercicios tocados, por DOM. No hubo que volver a Excel: ningún bloque de
+  VBA cambió.
+- **Pendiente:** borradores del banco, recorrido en el iPhone y fusión a `main`.
