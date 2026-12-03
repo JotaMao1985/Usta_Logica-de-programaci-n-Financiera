@@ -4035,7 +4035,7 @@ End Sub`;
                 </p>
 
                 <Box type="info" label="El pseudocódigo de este capítulo">
-                    Tres convenciones, que valen de aquí en adelante. Un arreglo se crea escribiendo sus
+                    Tres convenciones, que valen de aquí en adelante; la sección 4 añade las de las tablas. Un arreglo se crea escribiendo sus
                     valores entre corchetes: <span className="inline-code">cuotas &lt;- [310000, 295000, 280000]</span>.
                     Sus casillas se cuentan desde 1. Y <span className="inline-code">Longitud(cuotas)</span> dice
                     cuántas tiene.
@@ -4251,6 +4251,9 @@ End Sub`;
            elemento, acumular, encontrar el mes en que el acumulado deja
            de ser negativo, el mayor, y lo que R y Python traen hecho.
            FLUJO_ACUMULA, que alimenta el VisualizadorArray, está arriba.
+           Python y R, con la regla 9; el VBA, en Excel el 2026-12-02 con
+           el arnés b482a21a10. En las tres ejecuciones, asignarle a la
+           variable de un recorrido por elemento no cambió el arreglo.
         ============================================================ */
 
         // El caso de la motivación: cuánto deja y en qué mes se recupera.
@@ -4825,13 +4828,391 @@ Next valor`,
             </div>
         );
 
-        // Sección 4 — «Arreglos de dos dimensiones». Por escribir en la fase 6 del plan
-        // (PLAN_TAREA17_CAPITULO_07.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           SECCIÓN 4 — ARREGLOS DE DOS DIMENSIONES
+           Fase 6 del plan de la Tarea 17. Una tabla de recaudo, tres
+           oficinas por cuatro trimestres, en millones (inventada). Dos
+           índices, tamaño por dimensión, ciclos anidados, las dos trampas
+           de crear la tabla (R llena por columnas; `*` en Python repite la
+           misma fila) y la hoja de Excel como matriz.
+           Python y R, con la regla 9; el VBA, en Excel el 2026-12-02 con
+           el arnés b482a21a10 (el error 9 de la matriz incluido).
+        ============================================================ */
+        const TABLA_RECAUDO = {
+            pseudo: `Inicio
+    // Recaudo en millones: una fila por oficina, una columna por trimestre
+    recaudo <- [[120, 135, 128, 142],
+                [210, 198, 225, 240],
+                [ 95, 102,  99, 110]]
+
+    Escribir "Oficina 2, trimestre 3: ", recaudo[2, 3]
+    //> Oficina 2, trimestre 3: 225
+    Escribir "Filas: ", Filas(recaudo)
+    //> Filas: 3
+    Escribir "Columnas: ", Columnas(recaudo)
+    //> Columnas: 4
+Fin`,
+            python: `# Recaudo en millones: una fila por oficina, una columna por trimestre
+recaudo = [[120, 135, 128, 142],
+           [210, 198, 225, 240],
+           [ 95, 102,  99, 110]]
+
+print("Oficina 2, trimestre 3:", recaudo[1][2])
+#> Oficina 2, trimestre 3: 225
+print("Filas:", len(recaudo))
+#> Filas: 3
+print("Columnas:", len(recaudo[0]))
+#> Columnas: 4`,
+            r: `# Recaudo en millones: una fila por oficina, una columna por trimestre
+recaudo <- matrix(c(120, 135, 128, 142,
+                    210, 198, 225, 240,
+                     95, 102,  99, 110), nrow = 3, byrow = TRUE)
+
+cat("Oficina 2, trimestre 3:", recaudo[2, 3], "\\n")
+#> Oficina 2, trimestre 3: 225
+cat("Filas:", nrow(recaudo), "\\n")
+#> Filas: 3
+cat("Columnas:", ncol(recaudo), "\\n")
+#> Columnas: 4`,
+            vba: `Option Explicit
+
+Sub TablaDeRecaudo()
+    ' Recaudo en millones: una fila por oficina, una columna por trimestre
+    Dim recaudo(1 To 3, 1 To 4) As Currency
+
+    recaudo(1, 1) = 120: recaudo(1, 2) = 135: recaudo(1, 3) = 128: recaudo(1, 4) = 142
+    recaudo(2, 1) = 210: recaudo(2, 2) = 198: recaudo(2, 3) = 225: recaudo(2, 4) = 240
+    recaudo(3, 1) = 95: recaudo(3, 2) = 102: recaudo(3, 3) = 99: recaudo(3, 4) = 110
+
+    Debug.Print "Oficina 2, trimestre 3: " & recaudo(2, 3)
+    '> Oficina 2, trimestre 3: 225
+    Debug.Print "Filas: " & UBound(recaudo, 1)
+    '> Filas: 3
+    Debug.Print "Columnas: " & UBound(recaudo, 2)
+    '> Columnas: 4
+End Sub`,
+        };
+
+        const TOTALES_OFICINA = {
+            pseudo: `Inicio
+    recaudo <- [[120, 135, 128, 142],
+                [210, 198, 225, 240],
+                [ 95, 102,  99, 110]]
+    total <- 0
+
+    Para i <- 1 Hasta Filas(recaudo) Hacer
+        subtotal <- 0
+        Para j <- 1 Hasta Columnas(recaudo) Hacer
+            subtotal <- subtotal + recaudo[i, j]
+        FinPara
+        Escribir "Oficina ", i, ": ", subtotal
+        total <- total + subtotal
+    FinPara
+    //> Oficina 1: 525
+    //> Oficina 2: 873
+    //> Oficina 3: 406
+    Escribir "Total: ", total
+    //> Total: 1804
+Fin`,
+            python: `recaudo = [[120, 135, 128, 142],
+           [210, 198, 225, 240],
+           [ 95, 102,  99, 110]]
+total = 0
+
+for i in range(len(recaudo)):
+    subtotal = 0
+    for j in range(len(recaudo[i])):
+        subtotal = subtotal + recaudo[i][j]
+    print(f"Oficina {i + 1}: {subtotal}")
+    total = total + subtotal
+#> Oficina 1: 525
+#> Oficina 2: 873
+#> Oficina 3: 406
+print("Total:", total)
+#> Total: 1804`,
+            r: `recaudo <- matrix(c(120, 135, 128, 142,
+                    210, 198, 225, 240,
+                     95, 102,  99, 110), nrow = 3, byrow = TRUE)
+total <- 0
+
+for (i in 1:nrow(recaudo)) {
+  subtotal <- 0
+  for (j in 1:ncol(recaudo)) {
+    subtotal <- subtotal + recaudo[i, j]
+  }
+  cat(sprintf("Oficina %d: %d\\n", i, subtotal))
+  total <- total + subtotal
+}
+#> Oficina 1: 525
+#> Oficina 2: 873
+#> Oficina 3: 406
+cat("Total:", total, "\\n")
+#> Total: 1804`,
+            vba: `Option Explicit
+
+Sub TotalesPorOficina()
+    Dim recaudo(1 To 3, 1 To 4) As Currency
+    Dim subtotal As Currency, total As Currency, i As Integer, j As Integer
+
+    recaudo(1, 1) = 120: recaudo(1, 2) = 135: recaudo(1, 3) = 128: recaudo(1, 4) = 142
+    recaudo(2, 1) = 210: recaudo(2, 2) = 198: recaudo(2, 3) = 225: recaudo(2, 4) = 240
+    recaudo(3, 1) = 95: recaudo(3, 2) = 102: recaudo(3, 3) = 99: recaudo(3, 4) = 110
+
+    For i = LBound(recaudo, 1) To UBound(recaudo, 1)
+        subtotal = 0
+        For j = LBound(recaudo, 2) To UBound(recaudo, 2)
+            subtotal = subtotal + recaudo(i, j)
+        Next j
+        Debug.Print "Oficina " & i & ": " & subtotal
+        total = total + subtotal
+    Next i
+    '> Oficina 1: 525
+    '> Oficina 2: 873
+    '> Oficina 3: 406
+    Debug.Print "Total: " & total
+    '> Total: 1804
+End Sub`,
+        };
+
+        // R llena la matriz por columnas si no se le dice otra cosa.
+        const LLENADO_R = {
+            r: `valores <- c(120, 135, 128, 142,
+             210, 198, 225, 240,
+              95, 102,  99, 110)
+
+por_columnas <- matrix(valores, nrow = 3)
+print(por_columnas[2, 3])
+#> [1] 240
+
+por_filas <- matrix(valores, nrow = 3, byrow = TRUE)
+print(por_filas[2, 3])
+#> [1] 225`,
+        };
+
+        // En Python, `*` no copia la fila: la repite.
+        const FILAS_REPETIDAS = {
+            python: `tabla = [[0] * 4] * 3          # parece una tabla de 3 por 4
+tabla[0][0] = 5
+print(tabla)
+#> [[5, 0, 0, 0], [5, 0, 0, 0], [5, 0, 0, 0]]
+
+tabla = []
+for i in range(3):
+    tabla.append([0] * 4)      # una fila nueva en cada vuelta
+tabla[0][0] = 5
+print(tabla)
+#> [[5, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]`,
+        };
+
+        // La cuarta de tres oficinas. Solo VBA: lo ejecuta ejecutar_vba.py.
+        const FUERA_TABLA = {
+            vba: `Option Explicit
+
+Sub LaCuartaOficina()
+    Dim recaudo(1 To 3, 1 To 4) As Currency
+
+    On Error GoTo Fallo
+    Debug.Print recaudo(4, 1)
+    Exit Sub
+
+Fallo:
+    Debug.Print "Error"; Err.Number; "- "; Err.Description
+    '> Error 9 - Subscript out of range
+End Sub`,
+        };
+
+        /* E5 · los totales por trimestre: los dos ciclos de TOTALES_OFICINA,
+           cambiados de lugar. Ejecutado en Python: 425, 435, 452 y 492. */
+        const ORDENA_TRIMESTRES = {
+            pseudo: ['Para j <- 1 Hasta Columnas(recaudo) Hacer', 'subtotal <- 0', 'Para i <- 1 Hasta Filas(recaudo) Hacer',
+                'subtotal <- subtotal + recaudo[i, j]', 'FinPara', 'Escribir "Trimestre ", j, ": ", subtotal', 'FinPara'],
+            python: ['for j in range(len(recaudo[0])):', 'subtotal = 0', 'for i in range(len(recaudo)):',
+                'subtotal = subtotal + recaudo[i][j]', 'print(f"Trimestre {j + 1}: {subtotal}")'],
+            r: ['for (j in 1:ncol(recaudo)) {', 'subtotal <- 0', 'for (i in 1:nrow(recaudo)) {',
+                'subtotal <- subtotal + recaudo[i, j]', '}', 'cat(sprintf("Trimestre %d: %d\\n", j, subtotal))', '}'],
+            vba: ['For j = LBound(recaudo, 2) To UBound(recaudo, 2)', 'subtotal = 0', 'For i = LBound(recaudo, 1) To UBound(recaudo, 1)',
+                'subtotal = subtotal + recaudo(i, j)', 'Next i', 'Debug.Print "Trimestre " & j & ": " & subtotal', 'Next j'],
+        };
+
         const Cap4Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
+                <Motivacion icon="fa-table-cells"
+                    gancho="¿Cómo se guarda una tabla sin perder cuál número es de qué fila y de qué columna?">
+                    Tesorería recibe el recaudo de tres oficinas en los cuatro trimestres del año: doce
+                    cifras. Le piden el total de cada oficina y, al rato, el de cada trimestre. En un
+                    arreglo de doce casillas las cifras caben, pero la séptima no dice de qué oficina
+                    es ni de qué trimestre: hay que hacer una cuenta para saberlo, y otra distinta para
+                    cada pregunta.
+                </Motivacion>
+
+                <h3>Dos índices</h3>
+                <p>
+                    Una tabla tiene filas y columnas, y un arreglo puede tenerlas también. En VBA se
+                    declaran las dos dimensiones separadas por una coma; se pueden declarar hasta 60, y el
+                    ejemplo de Microsoft es una matriz de dos, de 5 por 10, declarada
+                    con <span className="inline-code">(1 To 5, 1 To 10)</span> <Cita k="microsoft2018usingarrays" loc="Using multidimensional arrays" />.
+                    Si se piensa en ella como una tabla, el primer argumento representa las filas y el
+                    segundo las columnas <Cita k="microsoft2018usingarrays" loc="Using multidimensional arrays" />.
+                    Este curso llama <strong>matriz</strong> al arreglo de dos dimensiones.
+                </p>
+                <p>
+                    La advertencia de la sección 2 vale por cada dimensión.
+                    {' '}<span className="inline-code">Dim MyArray(10, 10) As Integer</span> declara una matriz de 11 filas y 11
+                    columnas <Cita k="microsoft2018declararmatrices" loc="Declarar una matriz fija" />: como se vio allí,
+                    sin <span className="inline-code">To</span> cada dimensión empieza en 0. Por eso aquí
+                    se declara <span className="inline-code">Dim recaudo(1 To 3, 1 To 4)</span>.
+                </p>
+                <p>
+                    Python no tiene un tipo aparte para esto. El tutorial muestra una matriz de 3 por 4
+                    implementada como una lista de tres listas de largo
+                    4 <Cita k="psf2026estructuras" loc="5.1.4. Listas por comprensión anidadas" />: cada fila
+                    es una lista, y la tabla es la lista de las filas. Por eso un elemento se pide con dos
+                    pares de corchetes: el primero elige la lista interior, que aquí es la fila, y el segundo
+                    un elemento dentro de ella, como en el
+                    {' '}<span className="inline-code">x[0][1]</span> del tutorial <Cita k="psf2026introduccion" loc="3.1.3. Listas" />.
+                </p>
+                <p>
+                    En R, <span className="inline-code">matrix</span> crea una matriz a partir de un conjunto
+                    de valores <Cita k="rcoreteam-matrix" loc="Description" />, y un elemento se pide con el
+                    nombre seguido de los subíndices entre corchetes, separados por
+                    comas <Cita k="rcoreteam2026introduccion" loc="5.2 Array indexing. Subsections of an array" />.
+                    El pseudocódigo del curso escribe igual: <span className="inline-code">recaudo[2, 3]</span>,
+                    fila 2 y columna 3.
+                </p>
+
+                <CodeTabs bloques={TABLA_RECAUDO} titulo="El recaudo de tres oficinas en cuatro trimestres" />
+
+                <Fuente ilustrativo />
+
+                <p>
+                    En el VBA de este bloque cada línea trae cuatro asignaciones separadas por dos puntos.
+                    Es solo para que la tabla se vea como tabla; así se ejecutó en Excel, y cada asignación
+                    podría ir en su propia línea.
+                </p>
+
+                <h3>El tamaño, por dimensión</h3>
+                <p>
+                    Una matriz tiene dos tamaños. En VBA, <span className="inline-code">UBound</span> acepta un
+                    argumento opcional que dice de cuál dimensión se pregunta: 1 para la primera, 2 para la
+                    segunda, y si se omite se supone 1 <Cita k="microsoft2018ubound" loc="Sintaxis" />.
+                    En R, <span className="inline-code">nrow</span> y <span className="inline-code">ncol</span> devuelven
+                    el número de filas y de columnas <Cita k="rcoreteam-nrow" loc="Description" />.
+                    En Python, como la tabla es una lista de filas, <span className="inline-code">len(recaudo)</span> cuenta
+                    las filas y <span className="inline-code">len(recaudo[0])</span>, los elementos de la primera;
+                    así respondió en la ejecución del bloque. El pseudocódigo del curso
+                    escribe <span className="inline-code">Filas(recaudo)</span> y <span className="inline-code">Columnas(recaudo)</span>.
+                </p>
+                <p>
+                    El número de elementos es el producto: 3 × 4 = 12. Son las doce cifras de Tesorería, y
+                    ahora cada una sabe de qué oficina y de qué trimestre es.
+                </p>
+
+                <Ejercicio tipo="E2"><MCQ
+                    pregunta={<>Una rutina de VBA declara <span className="inline-code">Dim pagos(1 To 12, 1 To 3) As Currency</span>, con una fila por mes y una columna por producto. ¿Qué escribe <span className="inline-code">Debug.Print UBound(pagos, 2) & " " & UBound(pagos)</span>?</>}
+                    opciones={[
+                        { texto: '3 12: la segunda dimensión llega hasta 3 y, sin segundo argumento, se pregunta por la primera.', correcta: true, justificacion: 'UBound(pagos, 2) pregunta por la segunda dimensión, la de los productos, que va de 1 a 3. UBound(pagos) no dice cuál, y entonces se supone la primera, la de los meses, que va de 1 a 12. La matriz tiene 12 × 3 = 36 elementos, pero ninguna de las dos llamadas pregunta eso.' },
+                        { texto: '12 3: el segundo argumento pide la segunda fila, y sin él se piden las columnas.', correcta: false, justificacion: 'El segundo argumento no es una fila: es el número de la dimensión. La dimensión 2 es la de las columnas, que llega hasta 3.' },
+                        { texto: '3 36: sin segundo argumento, UBound devuelve el total de elementos.', correcta: false, justificacion: 'UBound devuelve siempre el mayor índice de una dimensión, nunca el total. Sin segundo argumento se supone la dimensión 1, que llega hasta 12.' },
+                        { texto: '2 12: la segunda dimensión es la número 2.', correcta: false, justificacion: 'El 2 es el argumento, no la respuesta. La respuesta es el mayor índice de esa dimensión, que según la declaración es 3.' },
+                    ]}
+                /></Ejercicio>
+
+                <h3>Recorrer una matriz</h3>
+                <p>
+                    Para pasar por todas las casillas hacen falta dos ciclos, uno dentro del otro, que es
+                    el anidamiento de la sección 5 del capítulo 5. Microsoft lo dice así: para procesar
+                    matrices multidimensionales se usan instrucciones <span className="inline-code">For...Next</span> anidadas <Cita k="microsoft2018usingarrays" loc="Using multidimensional arrays" />.
+                    El ciclo de fuera elige la fila y el de dentro recorre sus columnas. El subtotal de
+                    cada oficina se pone en cero dentro del ciclo de fuera y antes del de dentro, por la
+                    misma razón que en el capítulo 5.
+                </p>
+
+                <CodeTabs bloques={TOTALES_OFICINA} titulo="El total de cada oficina" />
+
+                <p>
+                    La segunda petición de Tesorería, el total de cada trimestre, no pide otro arreglo ni
+                    otra cuenta: pide los mismos dos ciclos cambiados de lugar, con el de las columnas
+                    por fuera.
+                </p>
+
+                <Ejercicio tipo="E5"><OrdenaPasos
+                    enunciado="Reconstruya el fragmento que escribe el total de cada trimestre: 425, 435, 452 y 492. La matriz recaudo ya está creada. Fíjese en cuál ciclo va por fuera."
+                    pasos={ORDENA_TRIMESTRES}
+                    pista="Lo que se escribe una vez por trimestre va dentro del ciclo que recorre los trimestres y fuera del que recorre las oficinas. El subtotal se pone en cero una vez por trimestre."
+                /></Ejercicio>
+
+                <h3>Dos trampas al crear la tabla</h3>
+                <p>
+                    La primera es de R. Los valores se le dan a <span className="inline-code">matrix</span> en
+                    una sola fila larga, y la función decide cómo repartirlos. Si no se le indica otra
+                    cosa, la matriz se llena por columnas; con <span className="inline-code">byrow = TRUE</span> se
+                    llena por filas <Cita k="rcoreteam-matrix" loc="Arguments" />. Con los mismos doce valores,
+                    la casilla de la oficina 2 en el trimestre 3 cambia:
+                </p>
+
+                <CodeBlock lang="r" plegable={false} code={LLENADO_R.r} />
+
+                <p>
+                    Ninguna de las dos versiones da error. La primera es una tabla válida con las cifras
+                    en otro sitio.
+                </p>
+                <p>
+                    La segunda trampa es de Python. Parece natural crear una tabla de ceros multiplicando
+                    una fila. Pero replicar una lista con <span className="inline-code">*</span> no crea
+                    copias, solo referencias a los objetos que ya existen, y en una tabla armada así un cambio
+                    en una fila aparece en todas <Cita k="psf2026faq" loc="¿Cómo puedo crear una lista multidimensional?" />:
+                </p>
+
+                <CodeBlock lang="python" plegable={false} code={FILAS_REPETIDAS.python} />
+
+                <p>
+                    En la segunda mitad del bloque cada vuelta crea una fila nueva, y el cambio se queda
+                    en la suya. Por eso las tablas de Python de este capítulo se escriben con todos sus
+                    valores o se arman fila por fila.
+                </p>
+
+                <h3>La casilla que no existe, en dos dimensiones</h3>
+                <p>
+                    En VBA hay que usar tantos índices como dimensiones tiene la declaración de la
+                    matriz <Cita k="microsoft2019dimensiones" loc="En este artículo" />. Y cada índice tiene
+                    que estar dentro de los límites de su dimensión. Pedir la oficina 4, que no existe,
+                    dio en Excel el mismo error 9 de la sección 2:
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={FUERA_TABLA.vba} />
+
+                <p>
+                    Python respondió igual que con una lista
+                    sola: <span className="inline-code">recaudo[3][0]</span> se detuvo
+                    con <span className="inline-code">IndexError: list index out of range</span>. R cambió
+                    de conducta. Con un vector, la sección 2 mostró que entregaba <span className="inline-code">NA</span>;
+                    con la matriz, <span className="inline-code">recaudo[4, 1]</span> se detuvo con el
+                    mensaje <span className="inline-code">subscript out of bounds</span>. Las tres respuestas
+                    son de ejecuciones hechas para este capítulo.
+                </p>
+
+                <h3>La hoja es una matriz</h3>
+                <p>
+                    Usted ya tenía una matriz delante: la hoja de Excel. En la sección 5 del capítulo 6,
+                    {' '}<span className="inline-code">Cells(fila, columna)</span> pedía una celda con dos números en ese
+                    orden, el mismo de <span className="inline-code">recaudo(fila, columna)</span>. Y la rutina que
+                    escribía cinco valores de un solo viaje declaraba <span className="inline-code">Dim datos(1 To 5, 1 To 1)</span>:
+                    una matriz de cinco filas y una columna, aunque fuera una sola columna de celdas.
+                </p>
+                <p>
+                    No era un capricho. Para un rango cuya primera área tiene más de una celda, la
+                    propiedad <span className="inline-code">Value</span> devuelve
+                    un <span className="inline-code">Variant</span> que contiene una matriz bidimensional con los
+                    valores de las celdas de esa primera área <Cita k="microsoft2019value" loc="Comentarios" />. La
+                    sección 6 usa eso para leer un rango entero en un arreglo, y muestra qué límites trae
+                    la matriz que entrega la hoja.
+                </p>
+
+                <Box type="tip" label="Lo que queda de esta sección">
+                    Una matriz se pide con dos índices, fila y columna, en ese orden. Tiene un tamaño por
+                    dimensión, y su número de elementos es el producto. Se recorre con dos ciclos
+                    anidados, y cuál va por fuera decide qué se totaliza. Al crearla, R la llena por
+                    columnas si no se le dice otra cosa, y en Python multiplicar una fila no la copia.
                 </Box>
             </div>
         );
@@ -5120,8 +5501,8 @@ Next valor`,
     <script type="application/json" id="lp-referencias">
 {
   "v": 2,
-  "huella": "a0a1e5fc7994f4074b0f08b6077fc4a8b04f3ddf34838704c33608a2ba910da1",
-  "sello": "3f415104dd2894c9d360bf9f3d3f778a4afeaf042ee36a3c17bd1a6602a0a5c7",
+  "huella": "4cfd97fe93de45adaf2a8633527c7f531f178d57875758a1a8f0a6636ef63e6c",
+  "sello": "b737e6d7309c1bb2c4184f2a196ae1d4fe9c8d3967dfab196cfa8f60f80e3be0",
   "orden": [
     "microsoft2018foreach",
     "microsoft2018optionbase",
@@ -5129,13 +5510,19 @@ Next valor`,
     "microsoft2018lbound",
     "microsoft2018declararmatrices",
     "microsoft2018usingarrays",
+    "microsoft2019value",
+    "microsoft2019dimensiones",
     "microsoft2019subindice",
     "psf2026introduccion",
     "psf2026controlflujo",
+    "psf2026estructuras",
     "psf2026excepciones",
     "psf2026tipos",
+    "psf2026faq",
     "rcoreteam-control",
+    "rcoreteam-matrix",
     "rcoreteam-seq",
+    "rcoreteam-nrow",
     "rcoreteam2026introduccion"
   ],
   "entradas": {
@@ -5175,11 +5562,23 @@ Next valor`,
       "html": "Microsoft. (2018f, diciembre 26). \u003cem>Using arrays (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\u003c/a>",
       "plano": "Microsoft. (2018f, diciembre 26). Using arrays (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays"
     },
+    "microsoft2019value": {
+      "autor": "Microsoft",
+      "anio": "2019a",
+      "html": "Microsoft. (2019a, mayo 11). \u003cem>Propiedad Range.Value (Excel)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/api/excel.range.value\">https://learn.microsoft.com/es-es/office/vba/api/excel.range.value\u003c/a>",
+      "plano": "Microsoft. (2019a, mayo 11). Propiedad Range.Value (Excel). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/api/excel.range.value"
+    },
+    "microsoft2019dimensiones": {
+      "autor": "Microsoft",
+      "anio": "2019b",
+      "html": "Microsoft. (2019b, junio 8). \u003cem>Número de dimensiones incorrecto\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions\">https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions\u003c/a>",
+      "plano": "Microsoft. (2019b, junio 8). Número de dimensiones incorrecto. Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions"
+    },
     "microsoft2019subindice": {
       "autor": "Microsoft",
-      "anio": "2019",
-      "html": "Microsoft. (2019, agosto 14). \u003cem>Subscript out of range (Error 9)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\u003c/a>",
-      "plano": "Microsoft. (2019, agosto 14). Subscript out of range (Error 9). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9"
+      "anio": "2019c",
+      "html": "Microsoft. (2019c, agosto 14). \u003cem>Subscript out of range (Error 9)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\u003c/a>",
+      "plano": "Microsoft. (2019c, agosto 14). Subscript out of range (Error 9). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9"
     },
     "psf2026introduccion": {
       "autor": "Python Software Foundation",
@@ -5193,17 +5592,29 @@ Next valor`,
       "html": "Python Software Foundation. (2026b, diciembre 1). \u003cem>4. Más herramientas para control de flujo\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/tutorial/controlflow.html\">https://docs.python.org/es/3/tutorial/controlflow.html\u003c/a>",
       "plano": "Python Software Foundation. (2026b, diciembre 1). 4. Más herramientas para control de flujo. Documentación de Python 3.15.2. https://docs.python.org/es/3/tutorial/controlflow.html"
     },
-    "psf2026excepciones": {
+    "psf2026estructuras": {
       "autor": "Python Software Foundation",
       "anio": "2026c",
-      "html": "Python Software Foundation. (2026c, diciembre 1). \u003cem>Built-in Exceptions\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/builtins/exceptions.html\">https://docs.python.org/es/3/builtins/exceptions.html\u003c/a>",
-      "plano": "Python Software Foundation. (2026c, diciembre 1). Built-in Exceptions. Documentación de Python 3.15.2. https://docs.python.org/es/3/builtins/exceptions.html"
+      "html": "Python Software Foundation. (2026c, diciembre 1). \u003cem>5. Estructuras de datos\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/tutorial/datastructures.html\">https://docs.python.org/es/3/tutorial/datastructures.html\u003c/a>",
+      "plano": "Python Software Foundation. (2026c, diciembre 1). 5. Estructuras de datos. Documentación de Python 3.15.2. https://docs.python.org/es/3/tutorial/datastructures.html"
+    },
+    "psf2026excepciones": {
+      "autor": "Python Software Foundation",
+      "anio": "2026d",
+      "html": "Python Software Foundation. (2026d, diciembre 1). \u003cem>Built-in Exceptions\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/builtins/exceptions.html\">https://docs.python.org/es/3/builtins/exceptions.html\u003c/a>",
+      "plano": "Python Software Foundation. (2026d, diciembre 1). Built-in Exceptions. Documentación de Python 3.15.2. https://docs.python.org/es/3/builtins/exceptions.html"
     },
     "psf2026tipos": {
       "autor": "Python Software Foundation",
-      "anio": "2026d",
-      "html": "Python Software Foundation. (2026d, diciembre 1). \u003cem>Built-in Types\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/builtins/stdtypes.html\">https://docs.python.org/es/3/builtins/stdtypes.html\u003c/a>",
-      "plano": "Python Software Foundation. (2026d, diciembre 1). Built-in Types. Documentación de Python 3.15.2. https://docs.python.org/es/3/builtins/stdtypes.html"
+      "anio": "2026e",
+      "html": "Python Software Foundation. (2026e, diciembre 1). \u003cem>Built-in Types\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/builtins/stdtypes.html\">https://docs.python.org/es/3/builtins/stdtypes.html\u003c/a>",
+      "plano": "Python Software Foundation. (2026e, diciembre 1). Built-in Types. Documentación de Python 3.15.2. https://docs.python.org/es/3/builtins/stdtypes.html"
+    },
+    "psf2026faq": {
+      "autor": "Python Software Foundation",
+      "anio": "2026f",
+      "html": "Python Software Foundation. (2026f, diciembre 1). \u003cem>Preguntas frecuentes de programación\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/faq/programming.html\">https://docs.python.org/es/3/faq/programming.html\u003c/a>",
+      "plano": "Python Software Foundation. (2026f, diciembre 1). Preguntas frecuentes de programación. Documentación de Python 3.15.2. https://docs.python.org/es/3/faq/programming.html"
     },
     "rcoreteam-control": {
       "autor": "R Core Team",
@@ -5211,11 +5622,23 @@ Next valor`,
       "html": "R Core Team. (s. f.-a). \u003cem>Control Flow\u003c/em>. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de \u003ca href=\"https://search.r-project.org/R/refmans/base/html/Control.html\">https://search.r-project.org/R/refmans/base/html/Control.html\u003c/a>",
       "plano": "R Core Team. (s. f.-a). Control Flow. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de https://search.r-project.org/R/refmans/base/html/Control.html"
     },
-    "rcoreteam-seq": {
+    "rcoreteam-matrix": {
       "autor": "R Core Team",
       "anio": "s. f.-b",
-      "html": "R Core Team. (s. f.-b). \u003cem>Sequence Generation\u003c/em>. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de \u003ca href=\"https://search.r-project.org/R/refmans/base/html/seq.html\">https://search.r-project.org/R/refmans/base/html/seq.html\u003c/a>",
-      "plano": "R Core Team. (s. f.-b). Sequence Generation. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de https://search.r-project.org/R/refmans/base/html/seq.html"
+      "html": "R Core Team. (s. f.-b). \u003cem>Matrices\u003c/em>. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de \u003ca href=\"https://search.r-project.org/R/refmans/base/html/matrix.html\">https://search.r-project.org/R/refmans/base/html/matrix.html\u003c/a>",
+      "plano": "R Core Team. (s. f.-b). Matrices. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de https://search.r-project.org/R/refmans/base/html/matrix.html"
+    },
+    "rcoreteam-seq": {
+      "autor": "R Core Team",
+      "anio": "s. f.-c",
+      "html": "R Core Team. (s. f.-c). \u003cem>Sequence Generation\u003c/em>. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de \u003ca href=\"https://search.r-project.org/R/refmans/base/html/seq.html\">https://search.r-project.org/R/refmans/base/html/seq.html\u003c/a>",
+      "plano": "R Core Team. (s. f.-c). Sequence Generation. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de https://search.r-project.org/R/refmans/base/html/seq.html"
+    },
+    "rcoreteam-nrow": {
+      "autor": "R Core Team",
+      "anio": "s. f.-d",
+      "html": "R Core Team. (s. f.-d). \u003cem>The Number of Rows/Columns of an Array\u003c/em>. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de \u003ca href=\"https://search.r-project.org/R/refmans/base/html/nrow.html\">https://search.r-project.org/R/refmans/base/html/nrow.html\u003c/a>",
+      "plano": "R Core Team. (s. f.-d). The Number of Rows/Columns of an Array. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de https://search.r-project.org/R/refmans/base/html/nrow.html"
     },
     "rcoreteam2026introduccion": {
       "autor": "R Core Team",

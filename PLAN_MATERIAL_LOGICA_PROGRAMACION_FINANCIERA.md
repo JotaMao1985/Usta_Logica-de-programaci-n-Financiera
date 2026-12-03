@@ -5300,3 +5300,32 @@ el iPhone.
   sondas `file`, `375` y `320`; los cuatro ejercicios conducidos por DOM, el E3 en los
   cuatro lenguajes y con una respuesta mala. La sonda de 375 dio una vez «no montó» y
   pasó al repetirla.
+
+### Tarea 17 · Capítulo 7, fases 5 y 6: secciones 3 y 4 · 2026-12-02
+
+- **Sección 3, «Recorrer y acumular»:** recorrer por índice (con el `VisualizadorArray`)
+  y por elemento; el mes en que el acumulado deja de ser negativo; el mayor y su posición;
+  `sum`, `max` y la aritmética de vectores de R, que explica la línea de la TIR del
+  capítulo 5. Once citas; E1, E4 y E7. Cumple «compararlos» de `05…:6546` y explica el
+  `for numero in cartera` del capítulo 2.
+- **Sección 4, «Arreglos de dos dimensiones»:** una tabla de recaudo de 3 por 4
+  (inventada); dos índices, tamaño por dimensión, ciclos anidados; R llena por columnas y
+  `*` en Python repite la fila; la hoja como matriz. Catorce citas; E2 y E5.
+- **Verificador sin contexto (Opus), 25 frases:** 17 respaldadas tal cual y 8 reescritas.
+  La de más peso: `Range.Value` devuelve la matriz del rango «cuya primera área» tiene más
+  de una celda, no de cualquier rango de más de una celda.
+- **Ejecutado y no citado:** asignarle a la variable de un recorrido por elemento no
+  cambió el arreglo (VBA, Python y R); fuera de rango en dos dimensiones, VBA da el
+  error 9, Python `IndexError` y R, que con un vector daba `NA`, se detiene con
+  `subscript out of bounds`.
+- **Lo que cazó el verificador del repositorio:** `cat(200000)` en R escribe `2e+05`; el
+  bloque quedó con `sprintf`.
+- **Convenciones nuevas del pseudocódigo:** `Para Cada valor En arreglo Hacer`,
+  `m[fila, columna]`, `Filas(m)` y `Columnas(m)`.
+- **VBA en Excel:** arnés `b482a21a10`, quince bloques, todas las líneas coinciden.
+- **Comprobado:** `verificar.py --con-salidas --con-pandoc` sin fallos de fuentes ni de
+  salidas; sondas `file`, `375` y `320`; los cinco ejercicios nuevos por DOM, con
+  respuesta buena y mala (E1: 9 de 10 y 10 de 10; E5 en los cuatro lenguajes).
+- **Cuota al cierre de la fase 6:** E1 1, E2 3, E3 1, E4 1, E5 1, E7 1, E8 1. Faltan
+  dos E1, un E3 (`ReDim`), un E6 y un E7, repartidos entre las secciones 5 a 7 y la
+  evaluación.
