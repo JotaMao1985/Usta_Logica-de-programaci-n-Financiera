@@ -3497,14 +3497,317 @@ End Sub`,
             </div>
         );
 
-        // Sección 1 — «Del dato suelto al arreglo». Por escribir en la fase 3 del plan
-        // (PLAN_TAREA17_CAPITULO_07.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           SECCIÓN 1 — DEL DATO SUELTO AL ARREGLO
+           Fase 3 del plan de la Tarea 17. El simulador de plazos de la
+           sección 5 del capítulo 5, que escribía cada resultado y lo
+           olvidaba, ahora los guarda. Python y R, ejecutados (regla 9). El
+           VBA está POR EJECUTAR en Excel: se corre junto con el de la
+           sección 2, al cierre de la fase 4.
+        ============================================================ */
+        const SIM_GUARDA = {
+            pseudo: `Inicio
+    // El simulador del capítulo 5, ahora guardando cada resultado
+    capital   <- 10000000
+    tasa      <- 0.015
+    intereses <- [0, 0, 0]              // una casilla por plazo
+
+    Para anios <- 1 Hasta 3 Hacer
+        n     <- 12 * anios
+        cuota <- capital * tasa / (1 - (1 + tasa) ^ (-n))
+        saldo <- capital
+        total <- 0
+        Para k <- 1 Hasta n Hacer
+            interes <- saldo * tasa
+            saldo   <- saldo - (cuota - interes)
+            total   <- total + interes
+        FinPara
+        intereses[anios] <- total       // se guarda, no se escribe
+    FinPara
+
+    // Los tres resultados siguen ahí después del ciclo
+    Escribir "Intereses a 12 cuotas: ", intereses[1]
+    //> Intereses a 12 cuotas: 1001599.15
+    Escribir "Intereses a 36 cuotas: ", intereses[3]
+    //> Intereses a 36 cuotas: 3014862.39
+    Escribir "Diferencia: ", intereses[3] - intereses[1]
+    //> Diferencia: 2013263.24
+Fin`,
+            python: `# El simulador del capítulo 5, ahora guardando cada resultado
+capital   = 10_000_000
+tasa      = 0.015
+intereses = [0, 0, 0]              # una casilla por plazo
+
+for anios in range(1, 4):
+    n     = 12 * anios
+    cuota = capital * tasa / (1 - (1 + tasa) ** (-n))
+    saldo = capital
+    total = 0
+    for k in range(1, n + 1):
+        interes = saldo * tasa
+        saldo   = saldo - (cuota - interes)
+        total   = total + interes
+    intereses[anios - 1] = total   # Python numera las casillas desde 0: sección 2
+
+# Los tres resultados siguen ahí después del ciclo
+print(f"Intereses a 12 cuotas: {intereses[0]:,.2f}")
+#> Intereses a 12 cuotas: 1,001,599.15
+print(f"Intereses a 36 cuotas: {intereses[2]:,.2f}")
+#> Intereses a 36 cuotas: 3,014,862.39
+print(f"Diferencia: {intereses[2] - intereses[0]:,.2f}")
+#> Diferencia: 2,013,263.24`,
+            r: `# El simulador del capítulo 5, ahora guardando cada resultado
+capital   <- 10000000
+tasa      <- 0.015
+intereses <- c(0, 0, 0)            # una casilla por plazo
+
+for (anios in 1:3) {
+  n     <- 12 * anios
+  cuota <- capital * tasa / (1 - (1 + tasa) ^ (-n))
+  saldo <- capital
+  total <- 0
+  for (k in seq_len(n)) {
+    interes <- saldo * tasa
+    saldo   <- saldo - (cuota - interes)
+    total   <- total + interes
+  }
+  intereses[anios] <- total        # se guarda, no se escribe
+}
+
+# Los tres resultados siguen ahí después del ciclo
+cat(sprintf("Intereses a 12 cuotas: %.2f\\n", intereses[1]))
+#> Intereses a 12 cuotas: 1001599.15
+cat(sprintf("Intereses a 36 cuotas: %.2f\\n", intereses[3]))
+#> Intereses a 36 cuotas: 3014862.39
+cat(sprintf("Diferencia: %.2f\\n", intereses[3] - intereses[1]))
+#> Diferencia: 2013263.24`,
+            vba: `Option Explicit
+
+Sub SimuladorQueGuarda()
+    ' El simulador del capítulo 5, ahora guardando cada resultado
+    Dim capital As Double, tasa As Double, cuota As Double
+    Dim saldo As Double, interes As Double, total As Double
+    Dim intereses(1 To 3) As Double     ' una casilla por plazo
+    Dim anios As Integer, n As Integer, k As Integer
+
+    capital = 10000000
+    tasa = 0.015
+
+    For anios = 1 To 3
+        n = 12 * anios
+        cuota = capital * tasa / (1 - (1 + tasa) ^ (-n))
+        saldo = capital
+        total = 0
+        For k = 1 To n
+            interes = saldo * tasa
+            saldo = saldo - (cuota - interes)
+            total = total + interes
+        Next k
+        intereses(anios) = total        ' se guarda, no se escribe
+    Next anios
+
+    ' Los tres resultados siguen ahí después del ciclo
+    Debug.Print "Intereses a 12 cuotas: " & Format(intereses(1), "0.00")
+    '> Intereses a 12 cuotas: 1001599.15
+    Debug.Print "Intereses a 36 cuotas: " & Format(intereses(3), "0.00")
+    '> Intereses a 36 cuotas: 3014862.39
+    Debug.Print "Diferencia: " & Format(intereses(3) - intereses(1), "0.00")
+    '> Diferencia: 2013263.24
+End Sub`,
+        };
+
         const Cap1Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
+                <Motivacion icon="fa-layer-group"
+                    gancho="¿Dónde guarda un programa treinta resultados sin inventarse treinta nombres?">
+                    El simulador de la sección 5 del capítulo 5 calculó los intereses de un mismo crédito
+                    de 10 000 000 a 12, 24 y 36 cuotas, y los fue escribiendo. Un cliente pregunta cuánto
+                    más paga a tres años que a uno. El programa tuvo las dos cifras y no puede restarlas:
+                    cuando calculó la tercera, la primera ya no estaba en ninguna variable. La asesora
+                    hace la resta a mano, con dos números copiados de la pantalla.
+                </Motivacion>
+
+                <h3>El resultado que el programa olvidó</h3>
+                <p>
+                    El capítulo 5 lo dejó dicho al cerrar su sección 5: aquellos programas escriben cada
+                    resultado y lo olvidan, y guardarlos para compararlos después «pide un arreglo». La
+                    causa está en una sola línea. Dentro del ciclo, el simulador acumula los intereses de
+                    cada plazo en la misma variable, y al empezar el plazo siguiente la vuelve a poner en
+                    cero. Una variable guarda un valor: el nuevo borra el anterior.
+                </p>
+                <p>
+                    El arreglo más corto es darle a cada resultado su propia variable:
+                    {' '}<span className="inline-code">intereses12</span>, <span className="inline-code">intereses24</span> e
+                    {' '}<span className="inline-code">intereses36</span>. Funciona, y con tres plazos nadie lo
+                    discutiría. Pero el ciclo deja de servir: una vuelta no puede elegir en cuál de las tres
+                    guarda, porque el nombre de una variable se escribe en el código y no se calcula. Habría
+                    que copiar el cálculo tres veces, una por nombre. Con un plazo por semestre hasta diez
+                    años serían veinte copias.
+                </p>
+
+                <h3>Una variable con casillas</h3>
+                <p>
+                    La documentación de VBA lo dice con una imagen: una matriz es una sola variable con
+                    muchos compartimentos para guardar valores, mientras que una variable corriente tiene
+                    un solo compartimento, en el que cabe un solo valor <Cita k="microsoft2018usingarrays" loc="In this article" />.
+                    Su ejemplo es de gastos: para guardar el de cada día del año se declara una variable de
+                    matriz con 365 elementos, en vez de declarar 365 variables <Cita k="microsoft2018usingarrays" loc="In this article" />.
+                    Y dice cómo se le da valor a cada uno: se indica su
+                    índice <Cita k="microsoft2018usingarrays" loc="In this article" />.
+                </p>
+                <p>
+                    «Matriz» es el nombre que usa la página de Microsoft en español, donde las matrices se
+                    declaran del mismo modo que otras variables, con <span className="inline-code">Dim</span> entre
+                    otras instrucciones <Cita k="microsoft2018declararmatrices" loc="En este artículo" />.
+                    Este curso dice <strong>arreglo</strong>, y reserva «matriz» para el arreglo de filas y
+                    columnas de la sección 4.
+                </p>
+
+                <div className="not-prose my-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="rounded-xl border border-gray-300 bg-white p-4">
+                        <p className="text-xs uppercase tracking-wider font-bold text-gray-600 mb-2">Tres variables sueltas</p>
+                        {[['intereses12', '1 001 599,15'], ['intereses24', '1 981 784,47'], ['intereses36', '3 014 862,39']].map(([nombre, valor]) => (
+                            <div key={nombre} className="flex items-center gap-2 mb-1.5">
+                                <span className="text-sm text-gray-700" style={{ fontFamily: "'Fira Code', monospace" }}>{nombre}</span>
+                                <span className="ml-auto rounded-lg border-2 border-gray-300 px-2 py-1 text-sm text-gray-900 whitespace-nowrap" style={{ fontFamily: "'Fira Code', monospace" }}>{valor}</span>
+                            </div>
+                        ))}
+                        <p className="text-sm text-gray-700 mt-2">Tres nombres. El código tiene que escribir cada uno.</p>
+                    </div>
+                    <div className="rounded-xl border-2 border-primary/30 bg-white p-4">
+                        <p className="text-xs uppercase tracking-wider font-bold text-primary mb-2">Un arreglo de tres casillas</p>
+                        <p className="text-sm text-gray-700 mb-1" style={{ fontFamily: "'Fira Code', monospace" }}>intereses</p>
+                        <div className="overflow-x-auto pb-1">
+                            <div className="flex gap-1.5 min-w-max">
+                                {['1 001 599,15', '1 981 784,47', '3 014 862,39'].map((valor, k) => (
+                                    <div key={k} className="text-center">
+                                        <div className="text-xs text-gray-600 mb-0.5" style={{ fontFamily: "'Fira Code', monospace" }}><span className="sr-only">Casilla </span>{k + 1}</div>
+                                        <div className="rounded-lg border-2 border-primary/40 px-2 py-1 text-sm text-gray-900 whitespace-nowrap" style={{ fontFamily: "'Fira Code', monospace" }}>{valor}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <p className="text-sm text-gray-700 mt-2">Un nombre y un número de casilla. El número sí se puede calcular.</p>
+                    </div>
+                </div>
+                <Fuente propia>con las cifras que produce el simulador de esta sección</Fuente>
+
+                <Box type="info" label="Las palabras de este capítulo">
+                    Un <strong>arreglo</strong> es una variable que guarda varios valores bajo un solo nombre.
+                    Cada valor es un <strong>elemento</strong> y ocupa una casilla. El <strong>índice</strong> es
+                    el número que dice cuál casilla, y se escribe junto al nombre:
+                    {' '}<span className="inline-code">intereses[3]</span>. El <strong>tamaño</strong> es cuántas
+                    casillas tiene. Así se usarán aquí las cuatro palabras.
                 </Box>
+
+                <h3>El simulador, guardando</h3>
+                <p>
+                    Este es el simulador del capítulo 5 con dos cambios. Antes del ciclo se crea un arreglo
+                    de tres casillas. Al terminar cada plazo, en vez de escribir los intereses, se guardan
+                    en la casilla de ese plazo: <span className="inline-code">intereses[anios]</span>. El
+                    índice es la variable del ciclo, así que la misma línea llena una casilla distinta en
+                    cada vuelta.
+                </p>
+
+                <CodeTabs bloques={SIM_GUARDA} titulo="El simulador de plazos, guardando cada resultado" />
+
+                <p>
+                    La resta de la asesora es ahora una línea del programa, y está después del ciclo. Con
+                    veinte plazos cambiarían dos números, el 3 del tamaño y el 3 del ciclo, y ninguna otra
+                    línea del cálculo.
+                </p>
+                <p>
+                    Cada pestaña crea el arreglo a su manera, y la sección 2 se ocupa de eso. Por ahora basta
+                    con reconocerlos. En VBA es una variable que se declara
+                    con <span className="inline-code">Dim</span> y lleva el tamaño entre paréntesis. Python
+                    tiene varios tipos de datos compuestos, que sirven para agrupar otros valores; el más
+                    versátil es la lista, que puede escribirse como valores separados por comas entre corchetes, y
+                    cuyos ítems pueden ser de distintos tipos aunque usualmente son del
+                    mismo <Cita k="psf2026introduccion" loc="3.1.3. Listas" />. En R la estructura más simple
+                    es el vector numérico, una sola entidad formada por una colección ordenada de
+                    números <Cita k="rcoreteam2026introduccion" loc="2.1 Vectors and assignment" />.
+                    Lista y vector hacen en este capítulo el trabajo del arreglo.
+                </p>
+
+                <Ejercicio tipo="E2"><MCQ
+                    pregunta={<>Al pseudocódigo del simulador se le añade, justo antes de <span className="inline-code">Fin</span>, la línea <span className="inline-code">Escribir intereses[2] - intereses[1]</span>. ¿Qué escribe?</>}
+                    opciones={[
+                        { texto: '980185.32: lo que se paga de más a 24 cuotas que a 12.', correcta: true, justificacion: 'En el pseudocódigo del curso las casillas se cuentan desde 1: la casilla 1 guarda los intereses a 12 cuotas y la 2, los de 24. La resta es 1 981 784,47 − 1 001 599,15 = 980 185,32. Los tres valores siguen en el arreglo después del ciclo, y por eso se pueden restar.' },
+                        { texto: '1033077.92: lo que se paga de más a 36 cuotas que a 24.', correcta: false, justificacion: 'Esa es la resta de la casilla 3 menos la 2. Sale así si se cuentan las casillas desde 0, como hace Python; en el pseudocódigo del curso la primera casilla es la 1.' },
+                        { texto: '0: al salir del ciclo, total volvió a cero y las casillas con él.', correcta: false, justificacion: 'La variable total sí se pone en cero al empezar cada plazo, pero cada casilla recibió una copia del valor antes de eso. Cambiar total después no cambia lo que ya se guardó.' },
+                        { texto: 'Nada: da error, porque los resultados de los plazos anteriores ya no existen.', correcta: false, justificacion: 'Eso era cierto en el simulador del capítulo 5, que solo escribía. Aquí cada resultado quedó en su casilla, y el arreglo sigue existiendo cuando el ciclo termina.' },
+                    ]}
+                /></Ejercicio>
+
+                <h3>Lo que usted ya leyó</h3>
+                <p>
+                    Como pasó con VBA en el capítulo 6, usted no llega en blanco. Cuatro capítulos usaron
+                    arreglos sin detenerse a explicarlos. Este capítulo responde lo que quedó pendiente en
+                    cada uno:
+                </p>
+
+                <div className="overflow-x-auto">
+                    <table>
+                        <thead>
+                            <tr><th>Lo que usted ya leyó</th><th>Lo que falta decir</th><th>Sección</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span className="inline-code">memoria[0]</span> en el ciclo de instrucción (capítulo 1, sección 2)</td>
+                                <td>Por qué allí la primera casilla es la 0, y aquí será la 1.</td>
+                                <td>2</td>
+                            </tr>
+                            <tr>
+                                <td><span className="inline-code">cuota[i]</span> dentro de un ciclo de 12 vueltas (capítulo 1, sección 2)</td>
+                                <td>Cómo se crea el arreglo y cómo se llena antes de recorrerlo.</td>
+                                <td>2 y 3</td>
+                            </tr>
+                            <tr>
+                                <td><span className="inline-code">cartera[i]</span>, con 40 000 créditos (capítulo 2, sección 5)</td>
+                                <td>Las dos maneras de recorrer un arreglo: por índice o elemento por elemento.</td>
+                                <td>3</td>
+                            </tr>
+                            <tr>
+                                <td><span className="inline-code">Dim datos(1 To 5, 1 To 1)</span> (capítulo 6, sección 5)</td>
+                                <td>Qué es un arreglo de filas y columnas, y por qué la hoja entrega uno.</td>
+                                <td>4 y 6</td>
+                            </tr>
+                            <tr>
+                                <td>Arreglos de tamaño conocido al escribir el código</td>
+                                <td>Qué hacer cuando el tamaño solo se sabe al ejecutar.</td>
+                                <td>5</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <Fuente propia>con los bloques de los capítulos 1, 2 y 6 que usan arreglos y las secciones de este capítulo</Fuente>
+
+                <Ejercicio tipo="E8"><Reto
+                    titulo="¿Tres variables o un arreglo?"
+                    solucion={<>
+                        <p>
+                            Lo que sigue es el criterio del docente, no la única respuesta admisible.
+                        </p>
+                        <p>
+                            <strong>Cuándo tiene razón.</strong> Si los plazos son tres y van a seguir siendo
+                            tres, y cada uno tiene un significado propio que conviene leer en el nombre, tres
+                            variables se entienden mejor que un índice. Nadie declara un arreglo para guardar el
+                            capital, la tasa y el plazo.
+                        </p>
+                        <p>
+                            <strong>Cuándo deja de tenerla.</strong> En cuanto los valores son «el mismo dato,
+                            varias veces» y se calculan con el mismo procedimiento. Con variables sueltas el
+                            ciclo no puede guardar, porque no puede elegir el nombre; el cálculo se copia una
+                            vez por plazo, y cada copia es un sitio donde corregir un error y olvidar otro. El
+                            arreglo deja el cálculo escrito una sola vez. La pregunta útil no es cuántos valores
+                            hay hoy, sino si son intercambiables y si su número puede cambiar.
+                        </p>
+                    </>}>
+                    Una compañera revisa el simulador y opina: «Para tres plazos el arreglo sobra. Con
+                    {' '}<span className="inline-code">intereses12</span>, <span className="inline-code">intereses24</span> e
+                    {' '}<span className="inline-code">intereses36</span> se entiende mejor». Diga en cuatro o
+                    cinco líneas cuándo tiene razón y cuándo deja de tenerla.
+                </Reto></Ejercicio>
             </div>
         );
 
@@ -3606,6 +3909,8 @@ End Sub`,
                 <Box type="info" label="En construcción">
                     La evaluación y el glosario se escriben en la fase 10.
                 </Box>
+
+                <Referencias />
             </div>
         );
 
@@ -3838,6 +4143,51 @@ End Sub`,
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
     </script>
+    <!-- === LP-REFS INICIO — no editar a mano: se genera con estampar_referencias.py === -->
+    <script type="application/json" id="lp-referencias">
+{
+  "v": 2,
+  "huella": "a67fe7dc009dc4758c9a4ec45c2b59d7825b7398af02829acf7aa8ed9667de4d",
+  "sello": "b8a934816df5a9242429dee291a77e8f0c729ae407accf05a20a7aa8278a9277",
+  "orden": [
+    "microsoft2018declararmatrices",
+    "microsoft2018usingarrays",
+    "psf2026introduccion",
+    "rcoreteam2026introduccion"
+  ],
+  "entradas": {
+    "microsoft2018declararmatrices": {
+      "autor": "Microsoft",
+      "anio": "2018a",
+      "html": "Microsoft. (2018a, diciembre 21). \u003cem>Declaración de matrices (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\">https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\u003c/a>",
+      "plano": "Microsoft. (2018a, diciembre 21). Declaración de matrices (VBA). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays"
+    },
+    "microsoft2018usingarrays": {
+      "autor": "Microsoft",
+      "anio": "2018b",
+      "html": "Microsoft. (2018b, diciembre 26). \u003cem>Using arrays (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\u003c/a>",
+      "plano": "Microsoft. (2018b, diciembre 26). Using arrays (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays"
+    },
+    "psf2026introduccion": {
+      "autor": "Python Software Foundation",
+      "anio": "2026",
+      "html": "Python Software Foundation. (2026, diciembre 1). \u003cem>3. Una introducción informal a Python\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/tutorial/introduction.html\">https://docs.python.org/es/3/tutorial/introduction.html\u003c/a>",
+      "plano": "Python Software Foundation. (2026, diciembre 1). 3. Una introducción informal a Python. Documentación de Python 3.15.2. https://docs.python.org/es/3/tutorial/introduction.html"
+    },
+    "rcoreteam2026introduccion": {
+      "autor": "R Core Team",
+      "anio": "2026",
+      "html": "R Core Team. (2026, octubre 29). \u003cem>An Introduction to R (version 4.6.2)\u003c/em>. \u003ca href=\"https://cran.r-project.org/doc/manuals/r-release/R-intro.html\">https://cran.r-project.org/doc/manuals/r-release/R-intro.html\u003c/a>",
+      "plano": "R Core Team. (2026, octubre 29). An Introduction to R (version 4.6.2). https://cran.r-project.org/doc/manuals/r-release/R-intro.html"
+    }
+  },
+  "profundizar": {
+    "orden": [],
+    "entradas": {}
+  }
+}
+    </script>
+    <!-- === LP-REFS FIN === -->
 </body>
 
 </html>
