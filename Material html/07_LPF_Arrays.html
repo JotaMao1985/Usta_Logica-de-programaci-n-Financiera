@@ -2814,6 +2814,14 @@
         // Espacio duro en los miles y signo menos tipográfico, como en la prosa.
         const enMiles = (n) => (n < 0 ? '−' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
         const conComa = (x, decimales = 2) => (x < 0 ? '−' : '') + Math.abs(x).toFixed(decimales).replace('.', ',');
+        // El mismo código, sin las líneas de salida declarada. Las trazas y los
+        // comparadores lo reciben así: el bloque completo, con su salida, es lo
+        // que auditan `ejecutar_salidas.py` y `ejecutar_vba.py`, pero mostrada en
+        // el ejercicio la salida regala la última fila o la respuesta (visto en el
+        // iPhone el 2026-12-03).
+        const sinSalida = (codigo) => (typeof codigo === 'string'
+            ? codigo.split('\n').filter(l => !/^\s*(\/\/>|#>|'>)/.test(l)).join('\n')
+            : Object.fromEntries(Object.entries(codigo).map(([lang, texto]) => [lang, sinSalida(texto)])));
         const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo'];
 
         /* ------------------------------------------------------------
@@ -4826,7 +4834,7 @@ Next valor`,
                 <Ejercicio tipo="E1"><TablaTraza
                     titulo="Otro proyecto, la misma rutina"
                     enunciado={<>La rutina es la del mes de recuperación, con el flujo de otro proyecto. Para cada vuelta del ciclo, escriba <strong>cuánto valen <span className="inline-code">total</span> y <span className="inline-code">mes</span> al terminar la vuelta</strong>. Los valores son los mismos en los cuatro lenguajes.</>}
-                    codigo={TRAZA_RECUPERA}
+                    codigo={sinSalida(TRAZA_RECUPERA)}
                     columnas={[
                         { clave: 'vuelta', titulo: 'Vuelta' },
                         { clave: 'leido', titulo: 'Se lee' },
@@ -5718,7 +5726,7 @@ End Sub`,
                 <Ejercicio tipo="E1"><TablaTraza
                     titulo="Otros seis movimientos"
                     enunciado={<>La rutina es la que aparta los ingresos, con los movimientos de otro día. Para cada vuelta del ciclo, escriba <strong>cuántos elementos tiene <span className="inline-code">ingresos</span> al terminar la vuelta y cuál es el último que se guardó</strong>. Use — si todavía no se ha guardado ninguno. Los valores son los mismos en los cuatro lenguajes.</>}
-                    codigo={TRAZA_INGRESOS}
+                    codigo={sinSalida(TRAZA_INGRESOS)}
                     columnas={[
                         { clave: 'vuelta', titulo: 'Vuelta' },
                         { clave: 'leido', titulo: 'Se lee' },
@@ -5905,8 +5913,8 @@ End Sub`,
         };
 
         // El Comparador recibe el texto, con lang="vba"; el objeto es para el arnés.
-        const CMP_CELDA_TEXTO = EJEC_HOJA_CELDA.vba;
-        const CMP_BLOQUE_TEXTO = EJEC_HOJA_BLOQUE.vba;
+        const CMP_CELDA_TEXTO = sinSalida(EJEC_HOJA_CELDA.vba);
+        const CMP_BLOQUE_TEXTO = sinSalida(EJEC_HOJA_BLOQUE.vba);
 
         const Cap6Section = () => (
             <div className="prose-lp">
@@ -6363,7 +6371,7 @@ End Sub`,
                 <Ejercicio tipo="E1"><TablaTraza
                     titulo="Un plan de abono constante"
                     enunciado={<>Este plan paga el capital en tres abonos iguales y cobra el interés sobre el saldo. Para cada vuelta del ciclo, escriba <strong>lo que queda guardado en las dos columnas de la fila de esa cuota</strong>. Los valores son los mismos en los cuatro lenguajes; lo que cambia es el número de la columna.</>}
-                    codigo={TRAZA_PLAN}
+                    codigo={sinSalida(TRAZA_PLAN)}
                     columnas={[
                         { clave: 'cuota', titulo: 'Cuota' },
                         { clave: 'interes', titulo: 'Interés guardado' },

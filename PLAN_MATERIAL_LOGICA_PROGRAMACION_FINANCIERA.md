@@ -5412,3 +5412,27 @@ el iPhone.
   y `320`; los ejercicios tocados, por DOM. No hubo que volver a Excel: ningún bloque de
   VBA cambió.
 - **Pendiente:** borradores del banco, recorrido en el iPhone y fusión a `main`.
+
+### Tarea 17 · Capítulo 7, fase 11: banco y recorrido en el iPhone · 2026-12-03
+
+- **Banco:** nueve cloze nuevos (21 sub-ítems) en el vault, con reglas que rehacen cada
+  clave desde el código impreso, 9 000 pruebas negativas detectadas, dos lectores
+  independientes y 32 rutinas ejecutadas en Excel. No se copiaron al banco: esperan la
+  fusión del capítulo y la orden del docente.
+- **iPhone:** recorrido por piezas en el iPhone 15 Pro, por la red local: portada, menú,
+  la figura de la sección 1, los tres artefactos y un ejercicio de las secciones 4, 5 y 6
+  y de la evaluación. Todo cabe y responde al toque.
+- **Dos defectos que salieron al mirar la pantalla,** y que no dependen del teléfono: el
+  `Comparador` de la sección 6 mostraba la salida `Total: 760250` en las dos versiones, y
+  las tres trazas mostraban la salida final del programa, que es su última fila. Se
+  corrigió con `sinSalida`, local del capítulo, que quita las líneas de salida del código
+  que reciben `TablaTraza` y `Comparador`; los bloques auditados no cambian.
+- **Hueco de las herramientas:** ninguna regla mira si el código de una traza o de un
+  comparador trae declarada la respuesta que el ejercicio pide. Los capítulos 5 y 6 no lo
+  sufren porque sus trazas reciben texto sin salida; queda anotado como regla posible.
+- **Observación de la librería:** `OrdenaPasos` dice «los pasos de la izquierda» y en un
+  teléfono están arriba. Sin cambiar: es LP-CORE.
+- **Lo que no se hizo en el teléfono:** leer cada lección entera, el glosario, el
+  cuestionario, y ver el capítulo a 320 px (eso pasa en el sitio publicado).
+- **Comprobado tras el arreglo:** `verificar.py --con-salidas --con-pandoc` en verde;
+  sondas `file`, `375` y `320`; las cuatro piezas tocadas, por DOM en los cuatro lenguajes.
