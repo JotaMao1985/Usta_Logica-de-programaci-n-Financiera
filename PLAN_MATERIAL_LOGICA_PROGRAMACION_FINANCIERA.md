@@ -5243,3 +5243,196 @@ el iPhone.
   no cambiaron, así que no se volvió a Excel.
 - **Comprobado:** `verificar.py --con-salidas --con-pandoc` en verde para los seis
   capítulos; sondas `file`, `375` y `320` del capítulo 6.
+
+### Tarea 17 · Capítulo 7, fases 1 y 2: fuentes en Zotero y los tres artefactos · 2026-12-02
+
+- **Fase 1 (2026-12-01):** plan aprobado con las diez opciones recomendadas; esqueleto de
+  `07_LPF_Arrays.html`; decisión D09 cerrada (pseudocódigo desde 1, VBA con `(1 To n)`);
+  50 páginas de Microsoft, Python y R leídas, con 227 pasajes cotejados contra el HTML.
+- **Zotero (tanda 15):** 44 referencias nuevas —28 de Microsoft (9 en versión inglesa,
+  donde la traducción automática desfigura la sintaxis), 6 de Python y 10 de R—; las otras
+  6 páginas leídas ya estaban. `referencias.json` pasó de 90 a 134 entradas. Las ayudas de
+  R no llevan fecha y se citan sin año, con la versión del paquete.
+- **Fase 2:** `VisualizadorArray`, `IndicesInteractivo` y `MatrizPortafolio`, locales del
+  capítulo; LP-CORE no se tocó. Ninguno calcula lo que muestra: las cifras se copian de la
+  salida de tres bloques en cuatro lenguajes (`FLUJO_ACUMULA`, `INDICES_LIMITES`,
+  `COVARIANZAS`). Los artefactos están puestos en las secciones 3, 2 y 7, todavía vacías.
+- **`IndicesInteractivo` cambió respecto del plan maestro:** no compara `Option Base 0` y
+  `1`, sino `(1 To n)` con `(0 To n-1)`, Python y R (decisión 2 del plan del capítulo).
+- **Comprobado:** regla 9, seis bloques de Python y R; los tres artefactos conducidos por
+  DOM en los cuatro lenguajes; sondas `file`, `375` y `320`. A 320 px la matriz cabe sin
+  desplazarse; las tiras de casillas se desplazan y llevan la casilla activa al centro.
+- **VBA en Excel:** las 15 líneas declaradas de los tres bloques coinciden (arnés
+  `658a42bf97`); solo cambia la coma decimal regional en `COVARIANZAS`. Pegar el módulo
+  pide control de pantalla, que el docente aprobó al tercer intento: en segundo plano el
+  editor de VBA no recibe ni el pegado ni el tecleo; insertar el módulo por el menú sí.
+- **Provisional, para decidir con la sección 2:** el pseudocódigo escribe un arreglo con
+  sus valores como `[a, b, c]` y una matriz como `m[fila, columna]`; el VBA de
+  `COVARIANZAS` llena la matriz con varias asignaciones por línea, separadas por `:`.
+- **El verificador sigue en 12 fallos**, todos por secciones sin escribir.
+
+### Tarea 17 · Capítulo 7, fases 3 y 4: secciones 1 y 2 · 2026-12-02
+
+- **Sección 1, «Del dato suelto al arreglo»:** abre con el simulador de plazos del
+  capítulo 5, que escribía cada resultado y lo olvidaba; ahora los guarda en un arreglo
+  (`SIM_GUARDA`, cuatro lenguajes). Seis citas, un E2 y un E8. Cumple las promesas de
+  `05…:6546` y `06…:5946`.
+- **Sección 2, «Arreglos de una dimensión»:** la macro de `Dim cuotas(12)` que promedia
+  entre trece; `To`, `LBound`, `UBound`, tamaño; cada lenguaje numera a su modo, con el
+  `IndicesInteractivo`; índices negativos en Python y en R; `Option Base` solo para leer
+  macros ajenas; la casilla que no existe en los tres lenguajes. Diecinueve citas, un E2 y
+  un E3 en cuatro lenguajes. Cumple la promesa de `01…:3849` y explica `memoria[0]`.
+- **Verificador sin contexto (Opus), 25 frases:** 20 respaldadas tal cual; 5 se
+  reescribieron con su redacción («cómo se llega» decía más que «dar valor»; «las demás
+  variables»; «se escribe» por «puede escribirse»; «solo afecta a las matrices» sin «al
+  límite inferior»; «da la salida» y «advierte»).
+- **Ejecutado y no citado**, porque ninguna página lo dice: la casilla sin asignar de un
+  arreglo `Currency` vale 0; `IndexError: list index out of range`; en R, la sexta de
+  cinco da `NA` y no detiene nada.
+- **No ejecutado, y dicho así en el texto:** el fragmento de `Option Base 1`. La
+  instrucción vale para todo el módulo y el arnés pone todos los bloques en uno.
+- **Convenciones del pseudocódigo, fijadas en un recuadro de la sección 2:** `[a, b, c]`
+  crea el arreglo, las casillas se cuentan desde 1 y `Longitud(x)` da el tamaño.
+- **VBA en Excel:** arnés `2fe20ad19f`, ocho bloques; 25 líneas declaradas coinciden y
+  el E3 informa 1 150 000, como dice su explicación.
+- **Comprobado:** `verificar.py --con-salidas --con-pandoc` sin fallos de fuentes ni de
+  salidas (quedan los de cuota y los de las secciones 3 a 7, portada y evaluación);
+  sondas `file`, `375` y `320`; los cuatro ejercicios conducidos por DOM, el E3 en los
+  cuatro lenguajes y con una respuesta mala. La sonda de 375 dio una vez «no montó» y
+  pasó al repetirla.
+
+### Tarea 17 · Capítulo 7, fases 5 y 6: secciones 3 y 4 · 2026-12-02
+
+- **Sección 3, «Recorrer y acumular»:** recorrer por índice (con el `VisualizadorArray`)
+  y por elemento; el mes en que el acumulado deja de ser negativo; el mayor y su posición;
+  `sum`, `max` y la aritmética de vectores de R, que explica la línea de la TIR del
+  capítulo 5. Once citas; E1, E4 y E7. Cumple «compararlos» de `05…:6546` y explica el
+  `for numero in cartera` del capítulo 2.
+- **Sección 4, «Arreglos de dos dimensiones»:** una tabla de recaudo de 3 por 4
+  (inventada); dos índices, tamaño por dimensión, ciclos anidados; R llena por columnas y
+  `*` en Python repite la fila; la hoja como matriz. Catorce citas; E2 y E5.
+- **Verificador sin contexto (Opus), 25 frases:** 17 respaldadas tal cual y 8 reescritas.
+  La de más peso: `Range.Value` devuelve la matriz del rango «cuya primera área» tiene más
+  de una celda, no de cualquier rango de más de una celda.
+- **Ejecutado y no citado:** asignarle a la variable de un recorrido por elemento no
+  cambió el arreglo (VBA, Python y R); fuera de rango en dos dimensiones, VBA da el
+  error 9, Python `IndexError` y R, que con un vector daba `NA`, se detiene con
+  `subscript out of bounds`.
+- **Lo que cazó el verificador del repositorio:** `cat(200000)` en R escribe `2e+05`; el
+  bloque quedó con `sprintf`.
+- **Convenciones nuevas del pseudocódigo:** `Para Cada valor En arreglo Hacer`,
+  `m[fila, columna]`, `Filas(m)` y `Columnas(m)`.
+- **VBA en Excel:** arnés `b482a21a10`, quince bloques, todas las líneas coinciden.
+- **Comprobado:** `verificar.py --con-salidas --con-pandoc` sin fallos de fuentes ni de
+  salidas; sondas `file`, `375` y `320`; los cinco ejercicios nuevos por DOM, con
+  respuesta buena y mala (E1: 9 de 10 y 10 de 10; E5 en los cuatro lenguajes).
+- **Cuota al cierre de la fase 6:** E1 1, E2 3, E3 1, E4 1, E5 1, E7 1, E8 1. Faltan
+  dos E1, un E3 (`ReDim`), un E6 y un E7, repartidos entre las secciones 5 a 7 y la
+  evaluación.
+
+### Tarea 17 · Capítulo 7, fases 7, 8 y 9: secciones 5, 6 y 7 · 2026-12-02
+
+- **Sección 5, «Arreglos que cambian de tamaño»:** de siete movimientos se guardan los
+  ingresos, que no se sabe cuántos son. `ReDim` y `ReDim Preserve`; `append` en Python y
+  `c()` en R; en R, asignar más allá del final agranda el vector y deja `NA`. Nueve citas;
+  E1 y el E3 de `ReDim` sin `Preserve`, en los cuatro lenguajes (en Python, R y
+  pseudocódigo el error equivalente es reemplazar en vez de añadir).
+- **Sección 6, «Del rango al arreglo»:** solo VBA. Leer un rango en una matriz, trabajar
+  en memoria y escribir de un viaje; `CurrentRegion`, `Resize`, `IsArray`. Siete citas y
+  un E4. No repite la gráfica de tiempos del capítulo 6: remite a ella.
+- **Sección 7, «Casos financieros»:** el VPN de un flujo (vector), el plan de pagos
+  guardado (matriz) y la matriz de covarianzas, con la `MatrizPortafolio`. Sin citas:
+  todo es ejecutado, derivado, ilustrativo, remisión al capítulo 5 o criterio del
+  docente. E1, E7 y E8. La lectura financiera de la matriz no se afirma (decisión 6).
+- **Verificador sin contexto (Opus), 16 frases:** 13 respaldadas tal cual y 3 reescritas.
+- **Ejecutado en Excel y no citado**, porque ninguna página leída lo dice: la matriz que
+  entrega `Range.Value` empezó en 1 en las dos dimensiones; una celda sola no entregó un
+  arreglo; un arreglo de una dimensión escrito en un rango vertical dejó el primer valor
+  en todas las celdas; la casilla nueva de un `ReDim Preserve` salió en 0.
+- **No ejecutado:** `ReDim` sobre un arreglo de tamaño fijo. Es un error de compilación,
+  que impediría correr todo el módulo del arnés; la sección solo cita la página.
+- **Lo que cazó el verificador del repositorio:** seis de once claves estaban en la
+  opción «a», una clave era más larga que sus distractores y un `Comparador` de solo VBA
+  estaba declarado como objeto de lenguajes. Las tres, corregidas.
+- **Convención nueva del pseudocódigo:** `Agregar(arreglo, valor)`.
+- **VBA en Excel:** arnés `45174473be`, 26 bloques comparados y uno mostrado (el E3,
+  510 000). Todo coincide; cinco bloques, salvo la coma decimal regional.
+- **Comprobado:** `verificar.py --con-salidas --con-pandoc`; sondas `file`, `375` y
+  `320`; los siete ejercicios nuevos por DOM con respuesta buena y mala.
+- **Cuota:** E1 3, E2 3, E3 2, E4 2, E5 1, E7 2, E8 2. Falta el E6, que va en la
+  evaluación. Quedan por escribir la portada y la evaluación (fase 10).
+
+### Tarea 17 · Capítulo 7, fase 10: portada, evaluación y glosario · 2026-12-02
+
+- **Portada:** motivación, ficha del syllabus, mapa de las siete secciones, de dónde
+  viene el capítulo (las tres promesas y los cuatro usos sin explicar), la tabla con las
+  siete convenciones del pseudocódigo de arreglos y el aviso de con qué se ejecutó. Sin
+  citas: remisiones, un caso inventado y declarado, y lo ejecutado.
+- **Evaluación:** un E6 que cruza los cuatro lenguajes (la misma operación escrita en
+  cada uno), el cuestionario de diez preguntas, un glosario de 25 términos y «Lo que
+  viene», cotejado con el plan del capítulo 8 (§5): funciones, `Sub` frente a `Function`
+  y paso de argumentos.
+- **Cuota completa:** 16 ejercicios (E1 3, E2 3, E3 2, E4 2, E5 1, E6 1, E7 2, E8 2).
+- **Comprobado:** `verificar.py --con-salidas --con-pandoc` en verde para los siete
+  capítulos; ningún residuo de la plantilla ni del esqueleto; el cuestionario respondido
+  entero, 10 de 10, y 9 de 10 con una mala a propósito; el E6, 7 de 7 en los cuatro
+  lenguajes y 5 de 7 con dos cambiadas; la sonda en `file`, `375`, `320`, `sin-almacen`,
+  `sin-cdnjs` y `sin-tailwind`.
+- **Pendiente (fases 11 y 12):** coherencia hacia atrás (la frase «ordenarlos» del
+  capítulo 5 y las promesas ya cumplidas), `index.html`, borradores del banco, recorrido
+  en el iPhone, lectura crítica final y fusión.
+
+### Tarea 17 · Capítulo 7, fase 11 (coherencia) y lectura crítica final · 2026-12-02
+
+- **Coherencia hacia atrás:** el capítulo 5 ya no promete «ordenarlos» (decisión 7); las
+  promesas de los capítulos 1, 5 y 6 quedaron cotejadas con la sección que las cumple
+  (nota del hilo en el vault); `index.html` enlaza el capítulo 7.
+- **Lectura crítica final:** tres lectores sin contexto (Opus), uno por tramo, que
+  recalcularon en Python y R las cifras de la prosa, de los ejercicios y de los
+  distractores. Una sola cifra mal: «el cálculo es el doble de largo» (16 celdas contra
+  10 son 1,6 veces). Lo demás fue de texto, y se corrigió:
+  - «arreglo» usado como «solución» en la misma frase que «arreglo» como array;
+  - «lleva el tamaño entre paréntesis», que contradecía la lección de la sección 2;
+  - un texto que decía «tres piden la casilla n» cuando VBA pide `UBound(cuotas)`;
+  - el E3 de la sección 2 regalaba la respuesta en el enunciado, y su E2 nombraba
+    `Option Base` antes de presentarla (se movió después del recuadro);
+  - el E5 no tenía sangría, y en Python el orden solo lo fija la sangría;
+  - `UBound` presentado como tamaño en la sección 4, sin recordar que coincide solo
+    porque el arreglo empieza en 1;
+  - la motivación de la sección 5 describía solo el VBA; la de la sección 7 decía «se
+    movieron en sentidos opuestos», la lectura que su propio E7 corrige;
+  - el código decía «VPN» y la prosa «valor presente»: ahora «valor presente neto»;
+  - afirmaciones más anchas que la salida («cinco filas», «las celdas que sobraban»);
+  - términos sin presentar: `seq_along`, `append`, «iterable», «covarianza» en el glosario.
+- **No se aplicó:** citar otra vez la página de rendimiento para la escritura en la
+  sección 4 (la frase se acortó); cambiar los datos del E1 de la sección 5 para que
+  empiece en negativo; atar la motivación de la evaluación a una pregunta.
+- **Comprobado tras las correcciones:** `verificar.py --con-salidas --con-pandoc` en
+  verde; registro de afirmaciones al día (ningún ancla se perdió); sondas `file`, `375`
+  y `320`; los ejercicios tocados, por DOM. No hubo que volver a Excel: ningún bloque de
+  VBA cambió.
+- **Pendiente:** borradores del banco, recorrido en el iPhone y fusión a `main`.
+
+### Tarea 17 · Capítulo 7, fase 11: banco y recorrido en el iPhone · 2026-12-03
+
+- **Banco:** nueve cloze nuevos (21 sub-ítems) en el vault, con reglas que rehacen cada
+  clave desde el código impreso, 9 000 pruebas negativas detectadas, dos lectores
+  independientes y 32 rutinas ejecutadas en Excel. No se copiaron al banco: esperan la
+  fusión del capítulo y la orden del docente.
+- **iPhone:** recorrido por piezas en el iPhone 15 Pro, por la red local: portada, menú,
+  la figura de la sección 1, los tres artefactos y un ejercicio de las secciones 4, 5 y 6
+  y de la evaluación. Todo cabe y responde al toque.
+- **Dos defectos que salieron al mirar la pantalla,** y que no dependen del teléfono: el
+  `Comparador` de la sección 6 mostraba la salida `Total: 760250` en las dos versiones, y
+  las tres trazas mostraban la salida final del programa, que es su última fila. Se
+  corrigió con `sinSalida`, local del capítulo, que quita las líneas de salida del código
+  que reciben `TablaTraza` y `Comparador`; los bloques auditados no cambian.
+- **Hueco de las herramientas:** ninguna regla mira si el código de una traza o de un
+  comparador trae declarada la respuesta que el ejercicio pide. Los capítulos 5 y 6 no lo
+  sufren porque sus trazas reciben texto sin salida; queda anotado como regla posible.
+- **Observación de la librería:** `OrdenaPasos` dice «los pasos de la izquierda» y en un
+  teléfono están arriba. Sin cambiar: es LP-CORE.
+- **Lo que no se hizo en el teléfono:** leer cada lección entera, el glosario, el
+  cuestionario, y ver el capítulo a 320 px (eso pasa en el sitio publicado).
+- **Comprobado tras el arreglo:** `verificar.py --con-salidas --con-pandoc` en verde;
+  sondas `file`, `375` y `320`; las cuatro piezas tocadas, por DOM en los cuatro lenguajes.
