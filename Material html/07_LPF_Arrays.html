@@ -3179,7 +3179,7 @@
     flujo <- [-800000, 350000, 420000, 380000, 510000]
     total <- 0
 
-    Para i <- 1 Hasta 5 Hacer
+    Para i <- 1 Hasta Longitud(flujo) Hacer
         total <- total + flujo[i]
         Escribir flujo[i], " ", total
     FinPara
@@ -4245,15 +4245,400 @@ End Sub`;
             </div>
         );
 
-        // Sección 3 — «Recorrer y acumular». Por escribir en la fase 5 del plan
-        // (PLAN_TAREA17_CAPITULO_07.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           SECCIÓN 3 — RECORRER Y ACUMULAR
+           Fase 5 del plan de la Tarea 17. Recorrer por índice y por
+           elemento, acumular, encontrar el mes en que el acumulado deja
+           de ser negativo, el mayor, y lo que R y Python traen hecho.
+           FLUJO_ACUMULA, que alimenta el VisualizadorArray, está arriba.
+        ============================================================ */
+
+        // El caso de la motivación: cuánto deja y en qué mes se recupera.
+        const RECUPERA = {
+            pseudo: `Inicio
+    flujo <- [-800000, 350000, 420000, 380000, 510000]
+    total <- 0
+    mes   <- 0                      // 0 quiere decir: todavía no
+
+    Para i <- 1 Hasta Longitud(flujo) Hacer
+        total <- total + flujo[i]
+        Si total >= 0 Y mes = 0 Entonces
+            mes <- i
+        FinSi
+    FinPara
+
+    Escribir "Acumulado: ", total
+    //> Acumulado: 860000
+    Escribir "Deja de ser negativo en el mes ", mes
+    //> Deja de ser negativo en el mes 4
+Fin`,
+            python: `flujo = [-800000, 350000, 420000, 380000, 510000]
+total = 0
+mes   = 0                      # 0 quiere decir: todavía no
+
+for i in range(len(flujo)):
+    total = total + flujo[i]
+    if total >= 0 and mes == 0:
+        mes = i + 1            # la casilla 0 es el mes 1
+
+print("Acumulado:", total)
+#> Acumulado: 860000
+print("Deja de ser negativo en el mes", mes)
+#> Deja de ser negativo en el mes 4`,
+            r: `flujo <- c(-800000, 350000, 420000, 380000, 510000)
+total <- 0
+mes   <- 0                     # 0 quiere decir: todavía no
+
+for (i in seq_along(flujo)) {
+  total <- total + flujo[i]
+  if (total >= 0 && mes == 0) {
+    mes <- i
+  }
+}
+
+cat("Acumulado:", total, "\\n")
+#> Acumulado: 860000
+cat("Deja de ser negativo en el mes", mes, "\\n")
+#> Deja de ser negativo en el mes 4`,
+            vba: `Option Explicit
+
+Sub MesDeRecuperacion()
+    Dim flujo(1 To 5) As Currency, total As Currency
+    Dim i As Integer, mes As Integer
+
+    flujo(1) = -800000
+    flujo(2) = 350000
+    flujo(3) = 420000
+    flujo(4) = 380000
+    flujo(5) = 510000
+
+    For i = LBound(flujo) To UBound(flujo)
+        total = total + flujo(i)
+        If total >= 0 And mes = 0 Then
+            mes = i
+        End If
+    Next i
+
+    Debug.Print "Acumulado: " & total
+    '> Acumulado: 860000
+    Debug.Print "Deja de ser negativo en el mes " & mes
+    '> Deja de ser negativo en el mes 4
+End Sub`,
+        };
+
+        /* E1 · la misma rutina con otro flujo, que vuelve a ser negativo
+           después de recuperarse. Ejecutada: los acumulados son -1 200 000,
+           -700 000, 100 000, -200 000 y 200 000, y el mes es 3. */
+        const TRAZA_RECUPERA = {
+            pseudo: `Inicio
+    flujo <- [-1200000, 500000, 800000, -300000, 400000]
+    total <- 0
+    mes   <- 0
+
+    Para i <- 1 Hasta Longitud(flujo) Hacer
+        total <- total + flujo[i]
+        Si total >= 0 Y mes = 0 Entonces
+            mes <- i
+        FinSi
+    FinPara
+
+    Escribir total, " ", mes
+    //> 200000 3
+Fin`,
+            python: `flujo = [-1200000, 500000, 800000, -300000, 400000]
+total = 0
+mes   = 0
+
+for i in range(len(flujo)):
+    total = total + flujo[i]
+    if total >= 0 and mes == 0:
+        mes = i + 1
+
+print(total, mes)
+#> 200000 3`,
+            r: `flujo <- c(-1200000, 500000, 800000, -300000, 400000)
+total <- 0
+mes   <- 0
+
+for (i in seq_along(flujo)) {
+  total <- total + flujo[i]
+  if (total >= 0 && mes == 0) {
+    mes <- i
+  }
+}
+
+cat(sprintf("%d %d\\n", total, mes))
+#> 200000 3`,
+            vba: `Option Explicit
+
+Sub OtroFlujo()
+    Dim flujo(1 To 5) As Currency, total As Currency
+    Dim i As Integer, mes As Integer
+
+    flujo(1) = -1200000
+    flujo(2) = 500000
+    flujo(3) = 800000
+    flujo(4) = -300000
+    flujo(5) = 400000
+
+    For i = LBound(flujo) To UBound(flujo)
+        total = total + flujo(i)
+        If total >= 0 And mes = 0 Then
+            mes = i
+        End If
+    Next i
+
+    Debug.Print total & " " & mes
+    '> 200000 3
+End Sub`,
+        };
+
+        // El mismo acumulado, sin índice: una vuelta por elemento.
+        const SUMA_POR_ELEMENTO = {
+            pseudo: `Inicio
+    flujo <- [-800000, 350000, 420000, 380000, 510000]
+    total <- 0
+
+    Para Cada valor En flujo Hacer
+        total <- total + valor
+    FinPara
+
+    Escribir "Acumulado: ", total
+    //> Acumulado: 860000
+Fin`,
+            python: `flujo = [-800000, 350000, 420000, 380000, 510000]
+total = 0
+
+for valor in flujo:
+    total = total + valor
+
+print("Acumulado:", total)
+#> Acumulado: 860000`,
+            r: `flujo <- c(-800000, 350000, 420000, 380000, 510000)
+total <- 0
+
+for (valor in flujo) {
+  total <- total + valor
+}
+
+cat("Acumulado:", total, "\\n")
+#> Acumulado: 860000`,
+            vba: `Option Explicit
+
+Sub AcumuladoPorElemento()
+    Dim flujo(1 To 5) As Currency, total As Currency
+    Dim valor As Variant
+
+    flujo(1) = -800000
+    flujo(2) = 350000
+    flujo(3) = 420000
+    flujo(4) = 380000
+    flujo(5) = 510000
+
+    For Each valor In flujo
+        total = total + valor
+    Next valor
+
+    Debug.Print "Acumulado: " & total
+    '> Acumulado: 860000
+End Sub`,
+        };
+
+        // Duplicar las cuotas: por elemento no cambia el arreglo; por índice, sí.
+        const DUPLICA_PYTHON = {
+            python: `cuotas = [310000, 295000, 280000]
+
+for valor in cuotas:
+    valor = valor * 2
+print(cuotas)
+#> [310000, 295000, 280000]
+
+for i in range(len(cuotas)):
+    cuotas[i] = cuotas[i] * 2
+print(cuotas)
+#> [620000, 590000, 560000]`,
+        };
+        const DUPLICA_R = {
+            r: `cuotas <- c(310000, 295000, 280000)
+
+for (valor in cuotas) {
+  valor <- valor * 2
+}
+print(cuotas)
+#> [1] 310000 295000 280000
+
+for (i in seq_along(cuotas)) {
+  cuotas[i] <- cuotas[i] * 2
+}
+print(cuotas)
+#> [1] 620000 590000 560000`,
+        };
+        const DUPLICA_VBA = {
+            vba: `Option Explicit
+
+Sub DuplicarLasCuotas()
+    Dim cuotas(1 To 3) As Currency, valor As Variant, i As Integer
+
+    cuotas(1) = 310000
+    cuotas(2) = 295000
+    cuotas(3) = 280000
+
+    For Each valor In cuotas
+        valor = valor * 2
+    Next valor
+    Debug.Print cuotas(1) & " " & cuotas(2) & " " & cuotas(3)
+    '> 310000 295000 280000
+
+    For i = LBound(cuotas) To UBound(cuotas)
+        cuotas(i) = cuotas(i) * 2
+    Next i
+    Debug.Print cuotas(1) & " " & cuotas(2) & " " & cuotas(3)
+    '> 620000 590000 560000
+End Sub`,
+        };
+
+        // El mayor ingreso y en qué mes cayó.
+        const MAYOR_INGRESO = {
+            pseudo: `Inicio
+    flujo <- [-800000, 350000, 420000, 380000, 510000]
+    mayor    <- flujo[1]            // el primero es el mayor visto hasta ahora
+    mesMayor <- 1
+
+    Para i <- 2 Hasta Longitud(flujo) Hacer
+        Si flujo[i] > mayor Entonces
+            mayor    <- flujo[i]
+            mesMayor <- i
+        FinSi
+    FinPara
+
+    Escribir "Mayor: ", mayor, " en el mes ", mesMayor
+    //> Mayor: 510000 en el mes 5
+Fin`,
+            python: `flujo = [-800000, 350000, 420000, 380000, 510000]
+mayor     = flujo[0]           # el primero es el mayor visto hasta ahora
+mes_mayor = 1
+
+for i in range(1, len(flujo)):
+    if flujo[i] > mayor:
+        mayor     = flujo[i]
+        mes_mayor = i + 1
+
+print("Mayor:", mayor, "en el mes", mes_mayor)
+#> Mayor: 510000 en el mes 5`,
+            r: `flujo <- c(-800000, 350000, 420000, 380000, 510000)
+mayor     <- flujo[1]          # el primero es el mayor visto hasta ahora
+mes_mayor <- 1
+
+for (i in 2:length(flujo)) {
+  if (flujo[i] > mayor) {
+    mayor     <- flujo[i]
+    mes_mayor <- i
+  }
+}
+
+cat("Mayor:", mayor, "en el mes", mes_mayor, "\\n")
+#> Mayor: 510000 en el mes 5`,
+            vba: `Option Explicit
+
+Sub MayorIngreso()
+    Dim flujo(1 To 5) As Currency, mayor As Currency
+    Dim i As Integer, mesMayor As Integer
+
+    flujo(1) = -800000
+    flujo(2) = 350000
+    flujo(3) = 420000
+    flujo(4) = 380000
+    flujo(5) = 510000
+
+    mayor = flujo(LBound(flujo))    ' el primero es el mayor visto hasta ahora
+    mesMayor = LBound(flujo)
+    For i = LBound(flujo) + 1 To UBound(flujo)
+        If flujo(i) > mayor Then
+            mayor = flujo(i)
+            mesMayor = i
+        End If
+    Next i
+
+    Debug.Print "Mayor: " & mayor & " en el mes " & mesMayor
+    '> Mayor: 510000 en el mes 5
+End Sub`,
+        };
+
+        // Lo que R y Python traen hecho.
+        const HECHO_R = {
+            r: `flujo <- c(-800000, 350000, 420000, 380000, 510000)
+
+print(sum(flujo))
+#> [1] 860000
+print(max(flujo))
+#> [1] 510000
+print(flujo / 1000)
+#> [1] -800  350  420  380  510`,
+        };
+        const HECHO_PYTHON = {
+            python: `flujo = [-800000, 350000, 420000, 380000, 510000]
+
+print(sum(flujo))
+#> 860000
+print(max(flujo))
+#> 510000`,
+        };
+
+        // E4 · el acumulado por índice y por elemento. Los dos, ejecutados
+        // arriba (RECUPERA y SUMA_POR_ELEMENTO), dan 860 000.
+        const CMP_POR_INDICE = {
+            pseudo: `total <- 0
+Para i <- 1 Hasta Longitud(flujo) Hacer
+    total <- total + flujo[i]
+FinPara`,
+            python: `total = 0
+for i in range(len(flujo)):
+    total = total + flujo[i]`,
+            r: `total <- 0
+for (i in seq_along(flujo)) {
+  total <- total + flujo[i]
+}`,
+            vba: `total = 0
+For i = LBound(flujo) To UBound(flujo)
+    total = total + flujo(i)
+Next i`,
+        };
+        const CMP_POR_ELEMENTO = {
+            pseudo: `total <- 0
+Para Cada valor En flujo Hacer
+    total <- total + valor
+FinPara`,
+            python: `total = 0
+for valor in flujo:
+    total = total + valor`,
+            r: `total <- 0
+for (valor in flujo) {
+  total <- total + valor
+}`,
+            vba: `total = 0
+For Each valor In flujo
+    total = total + valor
+Next valor`,
+        };
+
         const Cap3Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita. Lo que sigue es su artefacto, puesto aquí en la
-                    fase 2 para poder probarlo, y el código que produjo sus cifras.
-                </Box>
+                <Motivacion icon="fa-rotate"
+                    gancho="¿Cómo se pasa por todas las casillas sin escribir cinco veces la misma línea?">
+                    Un proyecto pide 800 000 en el primer mes y devuelve 350 000, 420 000, 380 000 y 510 000 en
+                    los cuatro siguientes. El comité hace dos preguntas: cuánto deja en total y en qué mes
+                    recupera lo que puso. Las cinco cifras están en un arreglo. Ninguna de las dos
+                    respuestas está en una casilla: para darlas hay que pasar por todas, en orden, y
+                    llevar una cuenta.
+                </Motivacion>
+
+                <h3>Recorrer por índice</h3>
+                <p>
+                    Recorrer un arreglo es visitar sus casillas una por una. El capítulo 5 ya dio las dos
+                    piezas: un <span className="inline-code">Para</span> que cuenta y un acumulador que
+                    suma. Lo nuevo es que el contador del ciclo hace de índice. En cada vuelta,
+                    {' '}<span className="inline-code">flujo[i]</span> es una casilla distinta.
+                </p>
 
                 <VisualizadorArray
                     titulo="El acumulado de un flujo de caja, vuelta por vuelta"
@@ -4264,6 +4649,179 @@ End Sub`;
                     nota={<Fuente ilustrativo />}
                 />
                 <CodeTabs bloques={FLUJO_ACUMULA} titulo="El recorrido, en código" />
+
+                <p>
+                    Los límites del ciclo salen del arreglo, como pidió la sección 2. En VBA
+                    son <span className="inline-code">LBound</span> y <span className="inline-code">UBound</span>.
+                    En Python, <span className="inline-code">range(10)</span> genera 10 valores, que son los
+                    índices de una secuencia de longitud 10, y el valor final que se le da nunca forma parte
+                    de la secuencia <Cita k="psf2026controlflujo" loc="4.3. La función range()" />; para iterar
+                    sobre los índices de una secuencia se pueden combinar <span className="inline-code">range()</span> y
+                    {' '}<span className="inline-code">len()</span> <Cita k="psf2026controlflujo" loc="4.3. La función range()" />.
+                    En R, la ayuda de <span className="inline-code">seq</span> describe una forma que genera
+                    la secuencia de enteros 1, 2, … hasta la longitud de su argumento, y dice
+                    que <span className="inline-code">seq_along</span> es mucho más
+                    rápida <Cita k="rcoreteam-seq" loc="Details" />.
+                </p>
+                <p>
+                    Con el índice a la mano se responde también la segunda pregunta del comité. El mes en
+                    que el acumulado deja de ser negativo es el valor que tenía <span className="inline-code">i</span> la
+                    primera vez que eso pasó, y hay que guardarlo en ese momento:
+                </p>
+
+                <CodeTabs bloques={RECUPERA} titulo="Cuánto deja y en qué mes se recupera" />
+
+                <p>
+                    La condición tiene dos partes, y la segunda es la que hace que se guarde solo la
+                    primera vez: después del mes 4, <span className="inline-code">mes</span> ya no vale 0.
+                    En Python el índice de la casilla y el número del mes no coinciden, y la línea que
+                    guarda el mes suma uno.
+                </p>
+
+                <Ejercicio tipo="E1"><TablaTraza
+                    titulo="Otro proyecto, la misma rutina"
+                    enunciado={<>La rutina es la del mes de recuperación, con el flujo de otro proyecto. Para cada vuelta del ciclo, escriba <strong>cuánto valen <span className="inline-code">total</span> y <span className="inline-code">mes</span> al terminar la vuelta</strong>. Los valores son los mismos en los cuatro lenguajes.</>}
+                    codigo={TRAZA_RECUPERA}
+                    columnas={[
+                        { clave: 'vuelta', titulo: 'Vuelta' },
+                        { clave: 'leido', titulo: 'Se lee' },
+                        { clave: 'total', titulo: 'total' },
+                        { clave: 'mes', titulo: 'mes' },
+                    ]}
+                    ocultas={['total', 'mes']}
+                    exigeRespuesta
+                    filas={[
+                        { vuelta: '1', leido: '-1200000', total: '-1200000', mes: '0' },
+                        { vuelta: '2', leido: '500000', total: '-700000', mes: '0' },
+                        { vuelta: '3', leido: '800000', total: '100000', mes: '3' },
+                        { vuelta: '4', leido: '-300000', total: '-200000', mes: '3' },
+                        { vuelta: '5', leido: '400000', total: '200000', mes: '3' },
+                    ]}
+                    pista="En la vuelta 4 el acumulado vuelve a ser negativo. Mire qué exige la condición antes de cambiar mes."
+                /></Ejercicio>
+
+                <h3>Recorrer por elemento</h3>
+                <p>
+                    Para la primera pregunta, cuánto deja el proyecto, el índice sobra: basta con tener
+                    cada valor. Los tres lenguajes tienen un ciclo para eso. En
+                    VBA, <span className="inline-code">For Each...Next</span> repite un grupo de instrucciones
+                    para cada elemento de una matriz o de una
+                    colección <Cita k="microsoft2018foreach" loc="In this article" />, y cuando se recorre una
+                    matriz la variable que recibe cada elemento solo puede ser
+                    un <span className="inline-code">Variant</span> <Cita k="microsoft2018foreach" loc="Syntax" />.
+                    El <span className="inline-code">for</span> de Python itera sobre los ítems de cualquier
+                    secuencia, en el orden en que aparecen en
+                    ella <Cita k="psf2026controlflujo" loc="4.2. La sentencia for" />. En el de R, la variable
+                    recibe por turno el valor de cada elemento de la
+                    secuencia <Cita k="rcoreteam-control" loc="Details" />.
+                </p>
+
+                <CodeTabs bloques={SUMA_POR_ELEMENTO} titulo="El mismo acumulado, elemento por elemento" />
+
+                <p>
+                    Así recorrían Python y R la cartera de 40 000 créditos de la sección 5 del capítulo 2,
+                    con <span className="inline-code">for numero in cartera</span>. En el pseudocódigo del curso
+                    esta forma se escribe <span className="inline-code">Para Cada valor En flujo Hacer</span>.
+                </p>
+                <p>
+                    Recorrer por elemento tiene un límite que conviene ver ejecutado. La variable del
+                    ciclo recibe el valor de la casilla, no la casilla. En estas tres ejecuciones,
+                    asignarle a esa variable no cambió el arreglo; para cambiarlo hubo que ir a cada
+                    casilla por su índice:
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={DUPLICA_VBA.vba} />
+                <CodeBlock lang="python" plegable={false} code={DUPLICA_PYTHON.python} />
+                <CodeBlock lang="r" plegable={false} code={DUPLICA_R.r} />
+
+                <Box type="info" label="Criterio del docente">
+                    Por elemento cuando solo se leen los valores y no importa dónde están: sumar, contar,
+                    buscar si alguno cumple algo. Por índice cuando la posición es parte de la respuesta
+                    (en qué mes), cuando hay que cambiar el arreglo o cuando se recorren dos arreglos a la
+                    vez. Ante la duda, por índice: sirve siempre.
+                </Box>
+
+                <Ejercicio tipo="E4"><Comparador
+                    titulo="El acumulado, de dos maneras"
+                    enunciado={<>Las dos versiones recorren el mismo arreglo <span className="inline-code">flujo</span>, ya creado y lleno. <strong>Compárelas y responda.</strong></>}
+                    a={{ etiqueta: 'Versión A · por índice', codigo: CMP_POR_INDICE }}
+                    b={{ etiqueta: 'Versión B · por elemento', codigo: CMP_POR_ELEMENTO }}
+                    pregunta="¿Dejan el mismo valor en total? Y si mañana se pide además el mes en que el acumulado deja de ser negativo, ¿cuál de las dos lo permite sin añadir un contador?"
+                    opciones={[
+                        { texto: 'El mismo total; y solo A lo permite, porque en A la variable del ciclo es la posición.', correcta: true, justificacion: 'Las dos suman cada elemento una vez y en el mismo orden: con el flujo de la sección dieron 860 000. La diferencia está en lo que la variable del ciclo guarda. En A es el índice, y con él se sabe en qué casilla se está. En B es el valor: para saber en qué mes va, habría que llevar un contador aparte.' },
+                        { texto: 'El mismo total; y solo B lo permite, porque en B la variable del ciclo es el valor del mes.', correcta: false, justificacion: 'En B la variable del ciclo es el valor de la casilla, 350 000 por ejemplo, no el número del mes. Con el valor solo no se sabe en qué posición estaba.' },
+                        { texto: 'Totales distintos: B se salta la primera casilla, porque Para Cada empieza en la segunda.', correcta: false, justificacion: 'El recorrido por elemento pasa por todos los elementos, empezando por el primero. Ejecutado con el flujo de la sección, dio el mismo 860 000.' },
+                        { texto: 'Totales distintos: A depende de dónde empiece el índice en cada lenguaje, y B no.', correcta: false, justificacion: 'A toma sus límites del arreglo en los cuatro lenguajes, así que visita todas las casillas cualquiera que sea el primer índice. Lo que cambia entre lenguajes es el número de la casilla, no cuáles se visitan.' },
+                    ]}
+                /></Ejercicio>
+
+                <h3>El mayor y el menor</h3>
+                <p>
+                    El capítulo 5 dejó pendiente comparar entre sí los resultados guardados. La comparación
+                    más simple es buscar el mayor. La idea es la del acumulador, con otra operación: una
+                    variable guarda el mayor visto hasta ahora, empieza valiendo el primer elemento, y cada
+                    casilla que lo supera lo reemplaza. Si además se guarda el índice, se sabe dónde estaba.
+                </p>
+
+                <CodeTabs bloques={MAYOR_INGRESO} titulo="El mayor ingreso y su mes" />
+
+                <p>
+                    Para el menor cambia un signo: <span className="inline-code">&lt;</span> en lugar
+                    de <span className="inline-code">&gt;</span>. El recorrido empieza en la segunda casilla
+                    porque la primera ya se usó para dar el valor inicial. Empezar en cero en vez de en el
+                    primer elemento sería un error aquí: con un arreglo de valores todos negativos, el
+                    «mayor» sería un cero que no está en el arreglo.
+                </p>
+
+                <h3>Lo que R y Python traen hecho</h3>
+                <p>
+                    Sumar y buscar el mayor son tan frecuentes que R y Python los traen como funciones.
+                    En R, <span className="inline-code">max</span> y <span className="inline-code">min</span> seleccionan
+                    el mayor y el menor elemento de un vector, y <span className="inline-code">sum(x)</span> da el
+                    total de sus elementos <Cita k="rcoreteam2026introduccion" loc="2.2 Vector arithmetic" />.
+                    En Python, <span className="inline-code">min(s)</span> y <span className="inline-code">max(s)</span> dan
+                    el menor y el mayor ítem
+                    de <span className="inline-code">s</span> <Cita k="psf2026tipos" loc="Common Sequence Operations" />,
+                    y <span className="inline-code">sum()</span> es una función que toma un
+                    iterable <Cita k="psf2026controlflujo" loc="4.3. La función range()" />.
+                </p>
+
+                <CodeBlock lang="r" plegable={false} code={HECHO_R.r} />
+                <CodeBlock lang="python" plegable={false} code={HECHO_PYTHON.python} />
+
+                <p>
+                    La última línea del bloque de R hace algo que Python y VBA no hacen con una lista o un
+                    arreglo: dividir el vector entero. En R los vectores se pueden usar en expresiones
+                    aritméticas, y las operaciones se hacen elemento por elemento; una constante simplemente
+                    se repite hasta igualar la longitud del vector más largo <Cita k="rcoreteam2026introduccion" loc="2.2 Vector arithmetic" />. Es lo que
+                    hacía la línea de la TIR en la sección 7 del capítulo 5,
+                    {' '}<span className="inline-code">sum(cuota / (1 + medio) ^ (1:n))</span>: una cuenta por cada
+                    elemento de <span className="inline-code">1:n</span>, y la suma de todas.
+                </p>
+
+                <Box type="info" label="Criterio del docente">
+                    Este capítulo escribe los ciclos aunque exista la función, porque lo que se evalúa es
+                    leer un recorrido. Cuando usted lea código de R o de Python encontrará casi
+                    siempre <span className="inline-code">sum</span> y <span className="inline-code">max</span>; ahora sabe
+                    qué ciclo hay debajo.
+                </Box>
+
+                <Ejercicio tipo="E7"><MCQ
+                    pregunta={<>El programa informó: acumulado 860 000, deja de ser negativo en el mes 4. Un miembro del comité concluye: «Entonces en el mes 4 ya ganamos 860 000». ¿Qué le responde?</>}
+                    opciones={[
+                        { texto: 'Que no: en el mes 4 el acumulado era 350 000. Los 860 000 son el acumulado al final del mes 5.', correcta: true, justificacion: 'Son dos resultados distintos del mismo recorrido. El mes 4 es la primera vuelta en que el acumulado no es negativo, y en esa vuelta valía 350 000. Los 860 000 son lo que vale total cuando el ciclo termina, después de sumar también los 510 000 del mes 5. El programa no dice nada de cuánto vale hoy un peso que llega en el mes 5: suma las cinco cifras como si fueran del mismo día.' },
+                        { texto: 'Que sí: el acumulado es uno solo, y el mes dice desde cuándo vale eso.', correcta: false, justificacion: 'El acumulado cambia en cada vuelta. El mes guarda la vuelta en que dejó de ser negativo, no la vuelta en que alcanzó su valor final.' },
+                        { texto: 'Que no: en el mes 4 el acumulado era 0, porque ese es el mes en que se recupera exactamente lo invertido.', correcta: false, justificacion: 'La condición es total >= 0, no total = 0. En la vuelta 3 el acumulado era −30 000 y en la 4 pasó a 350 000: nunca valió exactamente cero.' },
+                        { texto: 'Que sí, pero solo si el flujo del mes 5 se cuenta en el mes 4.', correcta: false, justificacion: 'El recorrido suma cada casilla en su vuelta. No hay ninguna instrucción que adelante el flujo de un mes.' },
+                    ]}
+                /></Ejercicio>
+
+                <Box type="tip" label="Lo que queda de esta sección">
+                    Un arreglo se recorre con un ciclo cuyos límites salen del propio arreglo. Por índice
+                    se sabe la posición y se puede cambiar la casilla; por elemento solo se lee el valor.
+                    Acumular, encontrar la primera vez que algo pasa y buscar el mayor son el mismo
+                    recorrido con una variable distinta que recuerda algo entre vueltas.
+                </Box>
             </div>
         );
 
@@ -4562,9 +5120,10 @@ End Sub`;
     <script type="application/json" id="lp-referencias">
 {
   "v": 2,
-  "huella": "ac3890e48c95d08a3f96fb92e70caafecf95e656872f62337b48a721b5f930c9",
-  "sello": "8c9d6d2b15c892f5f7d99e234ffdda65b845a27bf9b2d9d152f9b228f0e9040a",
+  "huella": "a0a1e5fc7994f4074b0f08b6077fc4a8b04f3ddf34838704c33608a2ba910da1",
+  "sello": "3f415104dd2894c9d360bf9f3d3f778a4afeaf042ee36a3c17bd1a6602a0a5c7",
   "orden": [
+    "microsoft2018foreach",
     "microsoft2018optionbase",
     "microsoft2018ubound",
     "microsoft2018lbound",
@@ -4572,40 +5131,49 @@ End Sub`;
     "microsoft2018usingarrays",
     "microsoft2019subindice",
     "psf2026introduccion",
+    "psf2026controlflujo",
     "psf2026excepciones",
     "psf2026tipos",
+    "rcoreteam-control",
+    "rcoreteam-seq",
     "rcoreteam2026introduccion"
   ],
   "entradas": {
-    "microsoft2018optionbase": {
+    "microsoft2018foreach": {
       "autor": "Microsoft",
       "anio": "2018a",
-      "html": "Microsoft. (2018a, diciembre 3). \u003cem>Option Base statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement\u003c/a>",
-      "plano": "Microsoft. (2018a, diciembre 3). Option Base statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement"
+      "html": "Microsoft. (2018a, diciembre 3). \u003cem>For Each...Next statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/for-eachnext-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/for-eachnext-statement\u003c/a>",
+      "plano": "Microsoft. (2018a, diciembre 3). For Each...Next statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/for-eachnext-statement"
+    },
+    "microsoft2018optionbase": {
+      "autor": "Microsoft",
+      "anio": "2018b",
+      "html": "Microsoft. (2018b, diciembre 3). \u003cem>Option Base statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement\u003c/a>",
+      "plano": "Microsoft. (2018b, diciembre 3). Option Base statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement"
     },
     "microsoft2018ubound": {
       "autor": "Microsoft",
-      "anio": "2018b",
-      "html": "Microsoft. (2018b, diciembre 13). \u003cem>Función UBound (Visual Basic para Aplicaciones)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function\">https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function\u003c/a>",
-      "plano": "Microsoft. (2018b, diciembre 13). Función UBound (Visual Basic para Aplicaciones). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function"
+      "anio": "2018c",
+      "html": "Microsoft. (2018c, diciembre 13). \u003cem>Función UBound (Visual Basic para Aplicaciones)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function\">https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function\u003c/a>",
+      "plano": "Microsoft. (2018c, diciembre 13). Función UBound (Visual Basic para Aplicaciones). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function"
     },
     "microsoft2018lbound": {
       "autor": "Microsoft",
-      "anio": "2018c",
-      "html": "Microsoft. (2018c, diciembre 13). \u003cem>LBound function (Visual Basic for Applications)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function\u003c/a>",
-      "plano": "Microsoft. (2018c, diciembre 13). LBound function (Visual Basic for Applications). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function"
+      "anio": "2018d",
+      "html": "Microsoft. (2018d, diciembre 13). \u003cem>LBound function (Visual Basic for Applications)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function\u003c/a>",
+      "plano": "Microsoft. (2018d, diciembre 13). LBound function (Visual Basic for Applications). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function"
     },
     "microsoft2018declararmatrices": {
       "autor": "Microsoft",
-      "anio": "2018d",
-      "html": "Microsoft. (2018d, diciembre 21). \u003cem>Declaración de matrices (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\">https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\u003c/a>",
-      "plano": "Microsoft. (2018d, diciembre 21). Declaración de matrices (VBA). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays"
+      "anio": "2018e",
+      "html": "Microsoft. (2018e, diciembre 21). \u003cem>Declaración de matrices (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\">https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\u003c/a>",
+      "plano": "Microsoft. (2018e, diciembre 21). Declaración de matrices (VBA). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays"
     },
     "microsoft2018usingarrays": {
       "autor": "Microsoft",
-      "anio": "2018e",
-      "html": "Microsoft. (2018e, diciembre 26). \u003cem>Using arrays (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\u003c/a>",
-      "plano": "Microsoft. (2018e, diciembre 26). Using arrays (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays"
+      "anio": "2018f",
+      "html": "Microsoft. (2018f, diciembre 26). \u003cem>Using arrays (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\u003c/a>",
+      "plano": "Microsoft. (2018f, diciembre 26). Using arrays (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays"
     },
     "microsoft2019subindice": {
       "autor": "Microsoft",
@@ -4619,17 +5187,35 @@ End Sub`;
       "html": "Python Software Foundation. (2026a, diciembre 1). \u003cem>3. Una introducción informal a Python\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/tutorial/introduction.html\">https://docs.python.org/es/3/tutorial/introduction.html\u003c/a>",
       "plano": "Python Software Foundation. (2026a, diciembre 1). 3. Una introducción informal a Python. Documentación de Python 3.15.2. https://docs.python.org/es/3/tutorial/introduction.html"
     },
-    "psf2026excepciones": {
+    "psf2026controlflujo": {
       "autor": "Python Software Foundation",
       "anio": "2026b",
-      "html": "Python Software Foundation. (2026b, diciembre 1). \u003cem>Built-in Exceptions\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/builtins/exceptions.html\">https://docs.python.org/es/3/builtins/exceptions.html\u003c/a>",
-      "plano": "Python Software Foundation. (2026b, diciembre 1). Built-in Exceptions. Documentación de Python 3.15.2. https://docs.python.org/es/3/builtins/exceptions.html"
+      "html": "Python Software Foundation. (2026b, diciembre 1). \u003cem>4. Más herramientas para control de flujo\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/tutorial/controlflow.html\">https://docs.python.org/es/3/tutorial/controlflow.html\u003c/a>",
+      "plano": "Python Software Foundation. (2026b, diciembre 1). 4. Más herramientas para control de flujo. Documentación de Python 3.15.2. https://docs.python.org/es/3/tutorial/controlflow.html"
+    },
+    "psf2026excepciones": {
+      "autor": "Python Software Foundation",
+      "anio": "2026c",
+      "html": "Python Software Foundation. (2026c, diciembre 1). \u003cem>Built-in Exceptions\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/builtins/exceptions.html\">https://docs.python.org/es/3/builtins/exceptions.html\u003c/a>",
+      "plano": "Python Software Foundation. (2026c, diciembre 1). Built-in Exceptions. Documentación de Python 3.15.2. https://docs.python.org/es/3/builtins/exceptions.html"
     },
     "psf2026tipos": {
       "autor": "Python Software Foundation",
-      "anio": "2026c",
-      "html": "Python Software Foundation. (2026c, diciembre 1). \u003cem>Built-in Types\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/builtins/stdtypes.html\">https://docs.python.org/es/3/builtins/stdtypes.html\u003c/a>",
-      "plano": "Python Software Foundation. (2026c, diciembre 1). Built-in Types. Documentación de Python 3.15.2. https://docs.python.org/es/3/builtins/stdtypes.html"
+      "anio": "2026d",
+      "html": "Python Software Foundation. (2026d, diciembre 1). \u003cem>Built-in Types\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/builtins/stdtypes.html\">https://docs.python.org/es/3/builtins/stdtypes.html\u003c/a>",
+      "plano": "Python Software Foundation. (2026d, diciembre 1). Built-in Types. Documentación de Python 3.15.2. https://docs.python.org/es/3/builtins/stdtypes.html"
+    },
+    "rcoreteam-control": {
+      "autor": "R Core Team",
+      "anio": "s. f.-a",
+      "html": "R Core Team. (s. f.-a). \u003cem>Control Flow\u003c/em>. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de \u003ca href=\"https://search.r-project.org/R/refmans/base/html/Control.html\">https://search.r-project.org/R/refmans/base/html/Control.html\u003c/a>",
+      "plano": "R Core Team. (s. f.-a). Control Flow. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de https://search.r-project.org/R/refmans/base/html/Control.html"
+    },
+    "rcoreteam-seq": {
+      "autor": "R Core Team",
+      "anio": "s. f.-b",
+      "html": "R Core Team. (s. f.-b). \u003cem>Sequence Generation\u003c/em>. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de \u003ca href=\"https://search.r-project.org/R/refmans/base/html/seq.html\">https://search.r-project.org/R/refmans/base/html/seq.html\u003c/a>",
+      "plano": "R Core Team. (s. f.-b). Sequence Generation. R Documentation, Package Base Version 4.6.2. Recuperado 1 de diciembre de 2026, de https://search.r-project.org/R/refmans/base/html/seq.html"
     },
     "rcoreteam2026introduccion": {
       "autor": "R Core Team",
