@@ -5262,10 +5262,10 @@ el iPhone.
 - **Comprobado:** regla 9, seis bloques de Python y R; los tres artefactos conducidos por
   DOM en los cuatro lenguajes; sondas `file`, `375` y `320`. A 320 px la matriz cabe sin
   desplazarse; las tiras de casillas se desplazan y llevan la casilla activa al centro.
-- **Pendiente: el VBA de los tres bloques no se ha ejecutado.** El arnés (`658a42bf97`,
-  15 líneas declaradas) quedó preparado, pero pegar el módulo pide control de pantalla y
-  las dos solicitudes vencieron sin respuesta. En segundo plano el editor de VBA no
-  recibe ni el pegado ni el tecleo; insertar el módulo por el menú sí funcionó.
+- **VBA en Excel:** las 15 líneas declaradas de los tres bloques coinciden (arnés
+  `658a42bf97`); solo cambia la coma decimal regional en `COVARIANZAS`. Pegar el módulo
+  pide control de pantalla, que el docente aprobó al tercer intento: en segundo plano el
+  editor de VBA no recibe ni el pegado ni el tecleo; insertar el módulo por el menú sí.
 - **Provisional, para decidir con la sección 2:** el pseudocódigo escribe un arreglo con
   sus valores como `[a, b, c]` y una matriz como `m[fila, columna]`; el VBA de
   `COVARIANZAS` llena la matriz con varias asignaciones por línea, separadas por `:`.
