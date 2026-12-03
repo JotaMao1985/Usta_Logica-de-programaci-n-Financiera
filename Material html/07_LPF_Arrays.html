@@ -5217,13 +5217,401 @@ End Sub`,
             </div>
         );
 
-        // Sección 5 — «Arreglos que cambian de tamaño». Por escribir en la fase 7 del plan
-        // (PLAN_TAREA17_CAPITULO_07.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           SECCIÓN 5 — ARREGLOS QUE CAMBIAN DE TAMAÑO
+           Fase 7 del plan de la Tarea 17. De siete movimientos de una
+           cuenta se guardan solo los ingresos, que no se sabe cuántos son
+           hasta recorrerlos. ReDim y ReDim Preserve en VBA; en Python y
+           en R la lista y el vector crecen. Movimientos inventados.
+        ============================================================ */
+        const SOLO_INGRESOS = {
+            pseudo: `Inicio
+    movimientos <- [-800000, 350000, -120000, 420000, 380000, -60000, 510000]
+    ingresos <- []                  // vacío: todavía no se sabe cuántos son
+    total <- 0
+
+    Para Cada valor En movimientos Hacer
+        Si valor > 0 Entonces
+            Agregar(ingresos, valor)
+        FinSi
+    FinPara
+    Para Cada valor En ingresos Hacer
+        total <- total + valor
+    FinPara
+
+    Escribir "Ingresos: ", Longitud(ingresos)
+    //> Ingresos: 4
+    Escribir "Total: ", total
+    //> Total: 1660000
+Fin`,
+            python: `movimientos = [-800000, 350000, -120000, 420000, 380000, -60000, 510000]
+ingresos = []                  # vacía: todavía no se sabe cuántos son
+total = 0
+
+for valor in movimientos:
+    if valor > 0:
+        ingresos.append(valor)
+for valor in ingresos:
+    total = total + valor
+
+print("Ingresos:", len(ingresos))
+#> Ingresos: 4
+print("Total:", total)
+#> Total: 1660000`,
+            r: `movimientos <- c(-800000, 350000, -120000, 420000, 380000, -60000, 510000)
+ingresos <- c()                # vacío: todavía no se sabe cuántos son
+total <- 0
+
+for (valor in movimientos) {
+  if (valor > 0) {
+    ingresos <- c(ingresos, valor)
+  }
+}
+for (valor in ingresos) {
+  total <- total + valor
+}
+
+cat(sprintf("Ingresos: %d\\n", length(ingresos)))
+#> Ingresos: 4
+cat(sprintf("Total: %d\\n", total))
+#> Total: 1660000`,
+            vba: `Option Explicit
+
+Sub SoloLosIngresos()
+    Dim movimientos(1 To 7) As Currency
+    Dim ingresos() As Currency          ' dinámico: todavía no se sabe cuántos son
+    Dim n As Long, i As Long, total As Currency
+
+    movimientos(1) = -800000: movimientos(2) = 350000: movimientos(3) = -120000
+    movimientos(4) = 420000: movimientos(5) = 380000: movimientos(6) = -60000
+    movimientos(7) = 510000
+
+    For i = LBound(movimientos) To UBound(movimientos)
+        If movimientos(i) > 0 Then
+            n = n + 1
+            ReDim Preserve ingresos(1 To n)
+            ingresos(n) = movimientos(i)
+        End If
+    Next i
+    For i = 1 To n
+        total = total + ingresos(i)
+    Next i
+
+    Debug.Print "Ingresos: " & n
+    '> Ingresos: 4
+    Debug.Print "Total: " & total
+    '> Total: 1660000
+End Sub`,
+        };
+
+        // Lo que hace ReDim con y sin Preserve. Solo VBA.
+        const REDIM_Y_PRESERVE = {
+            vba: `Option Explicit
+
+Sub RedimYPreserve()
+    Dim pagos() As Currency
+
+    ReDim pagos(1 To 2)
+    pagos(1) = 350000
+    pagos(2) = 420000
+
+    ReDim Preserve pagos(1 To 3)        ' una casilla más, conservando
+    Debug.Print pagos(1) & " " & pagos(2) & " " & pagos(3)
+    '> 350000 420000 0
+
+    ReDim pagos(1 To 3)                 ' el mismo tamaño, sin Preserve
+    Debug.Print pagos(1) & " " & pagos(2) & " " & pagos(3)
+    '> 0 0 0
+End Sub`,
+        };
+
+        // En R, asignar más allá del final agranda el vector.
+        const CRECE_R = {
+            r: `pagos <- c(350000, 420000)
+
+pagos[5] <- 510000
+print(pagos)
+#> [1] 350000 420000     NA     NA 510000`,
+        };
+
+        /* E1 · la rutina de los ingresos con otros seis movimientos.
+           Ejecutada: quedan 3 ingresos que suman 650 000. */
+        const TRAZA_INGRESOS = {
+            pseudo: `Inicio
+    movimientos <- [200000, -50000, 300000, -80000, -20000, 150000]
+    ingresos <- []
+
+    Para Cada valor En movimientos Hacer
+        Si valor > 0 Entonces
+            Agregar(ingresos, valor)
+        FinSi
+    FinPara
+
+    Escribir Longitud(ingresos)
+    //> 3
+Fin`,
+            python: `movimientos = [200000, -50000, 300000, -80000, -20000, 150000]
+ingresos = []
+
+for valor in movimientos:
+    if valor > 0:
+        ingresos.append(valor)
+
+print(len(ingresos))
+#> 3`,
+            r: `movimientos <- c(200000, -50000, 300000, -80000, -20000, 150000)
+ingresos <- c()
+
+for (valor in movimientos) {
+  if (valor > 0) {
+    ingresos <- c(ingresos, valor)
+  }
+}
+
+cat(length(ingresos), "\\n")
+#> 3`,
+            vba: `Option Explicit
+
+Sub OtrosMovimientos()
+    Dim movimientos(1 To 6) As Currency, ingresos() As Currency
+    Dim n As Long, i As Long
+
+    movimientos(1) = 200000: movimientos(2) = -50000: movimientos(3) = 300000
+    movimientos(4) = -80000: movimientos(5) = -20000: movimientos(6) = 150000
+
+    For i = LBound(movimientos) To UBound(movimientos)
+        If movimientos(i) > 0 Then
+            n = n + 1
+            ReDim Preserve ingresos(1 To n)
+            ingresos(n) = movimientos(i)
+        End If
+    Next i
+
+    Debug.Print n
+    '>  3
+End Sub`,
+        };
+
+        /* E3 · los ingresos, guardados de modo que cada uno borra los
+           anteriores. Ejecutado: en los cuatro lenguajes el total informado
+           es 510 000 y el real 1 660 000. El VBA, con
+           `--incluir ERROR_REDIM_LINEAS`. */
+        const ERROR_REDIM_LINEAS = {
+            pseudo: [
+                'Inicio',
+                '    movimientos <- [-800000, 350000, -120000, 420000, 380000, -60000, 510000]',
+                '    ingresos <- []',
+                '    total <- 0',
+                '    Para Cada valor En movimientos Hacer',
+                '        Si valor > 0 Entonces',
+                '            ingresos <- [valor]',
+                '        FinSi',
+                '    FinPara',
+                '    Para Cada valor En ingresos Hacer',
+                '        total <- total + valor',
+                '    FinPara',
+                '    Escribir "Total de ingresos: ", total',
+                'Fin',
+            ],
+            python: [
+                'movimientos = [-800000, 350000, -120000, 420000, 380000, -60000, 510000]',
+                'ingresos = []',
+                'total = 0',
+                'for valor in movimientos:',
+                '    if valor > 0:',
+                '        ingresos = [valor]',
+                'for valor in ingresos:',
+                '    total = total + valor',
+                'print("Total de ingresos:", total)',
+            ],
+            r: [
+                'movimientos <- c(-800000, 350000, -120000, 420000, 380000, -60000, 510000)',
+                'ingresos <- c()',
+                'total <- 0',
+                'for (valor in movimientos) {',
+                '  if (valor > 0) {',
+                '    ingresos <- c(valor)',
+                '  }',
+                '}',
+                'for (valor in ingresos) {',
+                '  total <- total + valor',
+                '}',
+                'cat("Total de ingresos:", total, "\\n")',
+            ],
+            vba: [
+                'Sub TotalDeIngresos()',
+                '    Dim movimientos(1 To 7) As Currency, ingresos() As Currency',
+                '    Dim n As Long, i As Long, total As Currency',
+                '    movimientos(1) = -800000: movimientos(2) = 350000: movimientos(3) = -120000',
+                '    movimientos(4) = 420000: movimientos(5) = 380000: movimientos(6) = -60000',
+                '    movimientos(7) = 510000',
+                '    For i = 1 To 7',
+                '        If movimientos(i) > 0 Then',
+                '            n = n + 1',
+                '            ReDim ingresos(1 To n)',
+                '            ingresos(n) = movimientos(i)',
+                '        End If',
+                '    Next i',
+                '    For i = 1 To n',
+                '        total = total + ingresos(i)',
+                '    Next i',
+                '    Debug.Print "Total de ingresos: " & total',
+                'End Sub',
+            ],
+        };
+        const ERROR_REDIM_LINEA_OK = { pseudo: 7, python: 6, r: 6, vba: 10 };
+        const ERROR_REDIM_EXPLICACION = {
+            pseudo: <>La <strong>línea 7</strong>, <span className="inline-code">ingresos &lt;- [valor]</span>. No añade el valor al arreglo: crea un arreglo nuevo de una casilla y lo pone en su lugar. Cada ingreso borra los anteriores, y al final queda solo el último, 510 000. El arreglo es <span className="inline-code">Agregar(ingresos, valor)</span>.</>,
+            python: <>La <strong>línea 6</strong>, <span className="inline-code">ingresos = [valor]</span>. No añade el valor a la lista: crea una lista nueva de un elemento y la pone en su lugar. Cada ingreso borra los anteriores, y al final queda solo el último, 510 000. El arreglo es <span className="inline-code">ingresos.append(valor)</span>.</>,
+            r: <>La <strong>línea 6</strong>, <span className="inline-code">ingresos &lt;- c(valor)</span>. No añade el valor al vector: crea un vector nuevo de un elemento y lo pone en su lugar. Cada ingreso borra los anteriores, y al final queda solo el último, 510 000. El arreglo es <span className="inline-code">ingresos &lt;- c(ingresos, valor)</span>.</>,
+            vba: <>La <strong>línea 10</strong>, <span className="inline-code">ReDim ingresos(1 To n)</span>. Le da al arreglo una casilla más, pero sin <span className="inline-code">Preserve</span> se pierden los valores que tenía. Al final el arreglo tiene cuatro casillas: tres en cero y la última con 510 000. El arreglo es <span className="inline-code">ReDim Preserve ingresos(1 To n)</span>.</>,
+        };
+
         const Cap5Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
+                <Motivacion icon="fa-up-right-and-down-left-from-center"
+                    gancho="¿Cómo se guarda una lista de valores cuando no se sabe cuántos van a ser?">
+                    El cierre del día recibe los movimientos de una cuenta y debe apartar los ingresos
+                    para totalizarlos. Ayer fueron cuatro; mañana pueden ser cuatrocientos. La rutina
+                    agranda el arreglo cada vez que aparece un ingreso, y el cierre informa 510 000. Los
+                    ingresos sumaban 1 660 000. Nadie digitó mal una cifra: cada vez que el arreglo
+                    creció, perdió lo que tenía.
+                </Motivacion>
+
+                <h3>Un arreglo sin tamaño</h3>
+                <p>
+                    Todos los arreglos de VBA de las secciones anteriores decían su tamaño al declararse.
+                    Cuando el tamaño depende de los datos, eso no se puede. VBA permite declarar una
+                    matriz dinámica, cuyo tamaño puede establecerse mientras el código se está ejecutando; se
+                    declara con los paréntesis vacíos, como en <span className="inline-code">Dim sngArray() As Single</span> <Cita k="microsoft2018declararmatrices" loc="Declarar una matriz dinámica" />.
+                    El tamaño se lo da después <span className="inline-code">ReDim</span>, que se usa para
+                    dimensionar o redimensionar una matriz dinámica ya declarada con paréntesis
+                    vacíos <Cita k="microsoft2019redim" loc="Remarks" />.
+                </p>
+                <p>
+                    Con un arreglo de tamaño fijo no funciona. Según Microsoft, una matriz estática solo se
+                    puede dimensionar una vez, y solo las dinámicas se pueden
+                    redimensionar <Cita k="microsoft2017yadimensionada" loc="En este artículo" />.
+                </p>
+
+                <h3>ReDim borra; Preserve conserva</h3>
+                <p>
+                    Aquí está el error del cierre. <span className="inline-code">ReDim</span> se puede usar
+                    sobre la matriz dinámica con la frecuencia que haga falta, pero cada vez que se hace se
+                    pierden los valores que la matriz tenía;
+                    {' '}<span className="inline-code">ReDim Preserve</span> la expande conservando los valores
+                    existentes <Cita k="microsoft2018declararmatrices" loc="Declarar una matriz dinámica" />.
+                    Esta rutina hace las dos cosas, una después de la otra:
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={REDIM_Y_PRESERVE.vba} />
+
+                <p>
+                    La casilla nueva del primer <span className="inline-code">ReDim Preserve</span> salió en
+                    cero, y el <span className="inline-code">ReDim</span> sin <span className="inline-code">Preserve</span> dejó
+                    en cero las tres, aunque el tamaño no cambió. Los dos resultados son de esta ejecución
+                    en Excel.
+                </p>
+                <p>
+                    <span className="inline-code">Preserve</span> tiene dos límites. Con él solo se puede cambiar el
+                    tamaño de la última dimensión, y solo moviendo el límite superior: cambiar el inferior
+                    causa un error <Cita k="microsoft2019redim" loc="Remarks" />. Y si la matriz se hace más
+                    pequeña, los datos de los elementos eliminados se
+                    pierden <Cita k="microsoft2019redim" loc="Remarks" />.
+                </p>
+
+                <h3>Guardar solo los ingresos</h3>
+                <p>
+                    Este es el cierre bien escrito. De siete movimientos se guardan los positivos, que no
+                    se sabe cuántos son hasta haberlos recorrido:
+                </p>
+
+                <CodeTabs bloques={SOLO_INGRESOS} titulo="De siete movimientos, solo los ingresos" />
+
+                <Fuente ilustrativo />
+
+                <p>
+                    En VBA hay tres pasos por cada ingreso: contar uno más, agrandar el arreglo
+                    con <span className="inline-code">Preserve</span> y guardar en la casilla nueva. El
+                    contador <span className="inline-code">n</span> hace de tamaño y de índice de la última
+                    casilla, porque el arreglo empieza en 1.
+                </p>
+                <p>
+                    Python y R no tienen un <span className="inline-code">ReDim</span>: la lista y el vector
+                    crecen. En Python se pueden añadir ítems al final de la lista con el
+                    método <span className="inline-code">append()</span> <Cita k="psf2026introduccion" loc="3.1.3. Listas" />.
+                    En R, <span className="inline-code">c()</span> aplicada a vectores devuelve un vector que resulta de concatenar sus
+                    argumentos uno tras otro <Cita k="rcoreteam2026introduccion" loc="2.1 Vectors and assignment" />,
+                    y por eso <span className="inline-code">c(ingresos, valor)</span> es el vector anterior con un
+                    elemento más. El pseudocódigo del curso escribe <span className="inline-code">Agregar(ingresos, valor)</span>.
+                </p>
+                <p>
+                    R tiene además otra manera de crecer, que conviene reconocer porque no avisa. A un
+                    objeto ya creado se le pueden añadir componentes dándole un índice fuera de su intervalo
+                    anterior <Cita k="rcoreteam2026introduccion" loc="3.2 Changing the length of an object" />.
+                    En esta ejecución, las casillas intermedias quedaron en <span className="inline-code">NA</span>:
+                </p>
+
+                <CodeBlock lang="r" plegable={false} code={CRECE_R.r} />
+
+                <p>
+                    Es la otra cara de lo que mostró la sección 2. Leer la sexta de cinco casillas daba
+                    {' '}<span className="inline-code">NA</span> sin detenerse; escribir en la quinta de dos agranda el
+                    vector sin detenerse. En VBA y en Python las dos cosas detienen el programa.
+                </p>
+
+                <Ejercicio tipo="E1"><TablaTraza
+                    titulo="Otros seis movimientos"
+                    enunciado={<>La rutina es la que aparta los ingresos, con los movimientos de otro día. Para cada vuelta del primer ciclo, escriba <strong>cuántos elementos tiene <span className="inline-code">ingresos</span> al terminar la vuelta y cuál es el último que se guardó</strong>. Use — si todavía no se ha guardado ninguno. Los valores son los mismos en los cuatro lenguajes.</>}
+                    codigo={TRAZA_INGRESOS}
+                    columnas={[
+                        { clave: 'vuelta', titulo: 'Vuelta' },
+                        { clave: 'leido', titulo: 'Se lee' },
+                        { clave: 'tamano', titulo: 'Elementos' },
+                        { clave: 'ultimo', titulo: 'Último guardado' },
+                    ]}
+                    ocultas={['tamano', 'ultimo']}
+                    exigeRespuesta
+                    filas={[
+                        { vuelta: '1', leido: '200000', tamano: '1', ultimo: '200000' },
+                        { vuelta: '2', leido: '-50000', tamano: '1', ultimo: '200000' },
+                        { vuelta: '3', leido: '300000', tamano: '2', ultimo: '300000' },
+                        { vuelta: '4', leido: '-80000', tamano: '2', ultimo: '300000' },
+                        { vuelta: '5', leido: '-20000', tamano: '2', ultimo: '300000' },
+                        { vuelta: '6', leido: '150000', tamano: '3', ultimo: '150000' },
+                    ]}
+                    pista="En las vueltas en que el movimiento es negativo no se entra al condicional: el arreglo queda como estaba."
+                /></Ejercicio>
+
+                <Ejercicio tipo="E3"><DetectaError
+                    titulo="El cierre que informó 510 000"
+                    enunciado={<>Es la rutina de la motivación. De siete movimientos debe apartar los ingresos y totalizarlos; los cuatro ingresos suman 1 660 000. Corre sin ningún mensaje. <strong>Ubique la línea, diga qué clase de error es y anticipe qué total informa.</strong></>}
+                    lineas={ERROR_REDIM_LINEAS}
+                    lineaCorrecta={ERROR_REDIM_LINEA_OK}
+                    tipos={[
+                        'De índice: se guarda en una casilla que no existe.',
+                        'De reemplazo: cada ingreso que se guarda borra los que ya estaban.',
+                        'De condición: el condicional deja pasar los egresos.',
+                        'De inicialización: el total no empieza en cero.',
+                    ]}
+                    tipoCorrecto={1}
+                    consecuencias={[
+                        'Se detiene con un error y no informa ningún total.',
+                        'Informa 1 660 000: guardar de otra manera no cambia la suma.',
+                        'Informa 510 000: solo queda el último ingreso.',
+                        'Informa 350 000: solo queda el primer ingreso.',
+                    ]}
+                    consecuenciaCorrecta={2}
+                    explicacion={ERROR_REDIM_EXPLICACION}
+                    impacto={<>El cierre informa menos de la tercera parte de lo que entró, 510 000 de 1 660 000, y nada falla: el arreglo existe, tiene valores y se puede sumar. En VBA la diferencia entre la rutina buena y la mala es una palabra, <span className="inline-code">Preserve</span>; en los otros lenguajes, la diferencia entre añadir y reemplazar.</>}
+                /></Ejercicio>
+
+                <Box type="tip" label="Lo que queda de esta sección">
+                    En VBA un arreglo dinámico se declara con los paréntesis vacíos y recibe su tamaño
+                    con <span className="inline-code">ReDim</span>. Cada <span className="inline-code">ReDim</span> pierde lo
+                    que había, salvo que lleve <span className="inline-code">Preserve</span>. En Python la lista
+                    crece con <span className="inline-code">append</span>, y en R el vector crece al concatenar. En
+                    los tres, añadir y reemplazar se escriben parecido y hacen cosas opuestas.
                 </Box>
             </div>
         );
@@ -5501,9 +5889,10 @@ End Sub`,
     <script type="application/json" id="lp-referencias">
 {
   "v": 2,
-  "huella": "4cfd97fe93de45adaf2a8633527c7f531f178d57875758a1a8f0a6636ef63e6c",
-  "sello": "b737e6d7309c1bb2c4184f2a196ae1d4fe9c8d3967dfab196cfa8f60f80e3be0",
+  "huella": "092dc88720770236e3a15452b47050b20d8601dc88c128cd1844a45e60d9692e",
+  "sello": "77a80582e9b74f1d1da83c52041b2911e3e12183b3f6cdcaeeb8f886fbcba97a",
   "orden": [
+    "microsoft2017yadimensionada",
     "microsoft2018foreach",
     "microsoft2018optionbase",
     "microsoft2018ubound",
@@ -5512,6 +5901,7 @@ End Sub`,
     "microsoft2018usingarrays",
     "microsoft2019value",
     "microsoft2019dimensiones",
+    "microsoft2019redim",
     "microsoft2019subindice",
     "psf2026introduccion",
     "psf2026controlflujo",
@@ -5526,6 +5916,12 @@ End Sub`,
     "rcoreteam2026introduccion"
   ],
   "entradas": {
+    "microsoft2017yadimensionada": {
+      "autor": "Microsoft",
+      "anio": "2017",
+      "html": "Microsoft. (2017, junio 8). \u003cem>La matriz ya se ha dimensionado\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/array-already-dimensioned\">https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/array-already-dimensioned\u003c/a>",
+      "plano": "Microsoft. (2017, junio 8). La matriz ya se ha dimensionado. Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/array-already-dimensioned"
+    },
     "microsoft2018foreach": {
       "autor": "Microsoft",
       "anio": "2018a",
@@ -5574,11 +5970,17 @@ End Sub`,
       "html": "Microsoft. (2019b, junio 8). \u003cem>Número de dimensiones incorrecto\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions\">https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions\u003c/a>",
       "plano": "Microsoft. (2019b, junio 8). Número de dimensiones incorrecto. Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions"
     },
-    "microsoft2019subindice": {
+    "microsoft2019redim": {
       "autor": "Microsoft",
       "anio": "2019c",
-      "html": "Microsoft. (2019c, agosto 14). \u003cem>Subscript out of range (Error 9)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\u003c/a>",
-      "plano": "Microsoft. (2019c, agosto 14). Subscript out of range (Error 9). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9"
+      "html": "Microsoft. (2019c, junio 27). \u003cem>ReDim statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/redim-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/redim-statement\u003c/a>",
+      "plano": "Microsoft. (2019c, junio 27). ReDim statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/redim-statement"
+    },
+    "microsoft2019subindice": {
+      "autor": "Microsoft",
+      "anio": "2019d",
+      "html": "Microsoft. (2019d, agosto 14). \u003cem>Subscript out of range (Error 9)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\u003c/a>",
+      "plano": "Microsoft. (2019d, agosto 14). Subscript out of range (Error 9). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9"
     },
     "psf2026introduccion": {
       "autor": "Python Software Foundation",
