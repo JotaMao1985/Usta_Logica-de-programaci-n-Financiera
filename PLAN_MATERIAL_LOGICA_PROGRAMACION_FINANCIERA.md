@@ -5436,3 +5436,43 @@ el iPhone.
   cuestionario, y ver el capítulo a 320 px (eso pasa en el sitio publicado).
 - **Comprobado tras el arreglo:** `verificar.py --con-salidas --con-pandoc` en verde;
   sondas `file`, `375` y `320`; las cuatro piezas tocadas, por DOM en los cuatro lenguajes.
+
+### Librería y verificador: los dos pendientes del capítulo 7 · 2026-12-03
+
+Con la orden del docente de proceder con lo abierto. En la rama `claude/cap07-fase11`,
+**sin fusionar**: espera su punto de control.
+
+- **Regla 33 de `verificar.py`, nueva (aviso):** el código de un `TablaTraza` o de un
+  `Comparador` no trae líneas de salida. Sigue la propiedad hasta el texto (literal,
+  constante, `CONSTANTE.vba`, constante definida con otra); lo que pasa por `sinSalida`
+  se da por limpio; `salida-ok` en la línea o en la anterior la calla.
+- **Prueba negativa,** sobre copias del capítulo 7, siete casos: quitar `sinSalida` de
+  una traza avisa; quitarlo de la constante del comparador avisa; un `'>` y un `//>` en
+  un literal en el sitio avisan; el indulto en la línea anterior calla y dos líneas
+  antes no; una traza escrita dentro de un comentario no avisa.
+- **Lo que cazó la prueba en la propia regla:** la primera versión limpiaba el cuerpo
+  con `_sin_comentarios`, que borra desde `//`, y con eso borraba las `//>` del
+  pseudocódigo: un literal con `//>` pasaba sin aviso. Ahora quita solo los comentarios
+  de bloque.
+- **Lo que la regla encontró en capítulos ya publicados:** las tres trazas del
+  capítulo 1 recibían el bloque con su salida. En «¿En qué vuelta se rompe?» el
+  `Falso` final era la celda oculta de la tercera vuelta; en la de las divisiones
+  sucesivas, `10110` era el `binario` de la última fila; en la de la meta de ahorro,
+  el `3` era una columna visible y no regalaba nada. Las tres pasan ahora por
+  `sinSalida`, copiado como auxiliar local al capítulo 1. El comparador de tasas del
+  capítulo 3 muestra las tasas que escribe cada versión, que son el dato con que se
+  responde: indultado con `salida-ok`.
+- **Límite declarado:** la traza de las divisiones sucesivas sigue teniendo `10110` a
+  la vista en el `CodeTabs` de arriba, que es el bloque del que parte. La regla no mira
+  eso, y cambiarlo es rediseñar el ejercicio.
+- **LP-CORE, dos textos:** `OrdenaPasos` decía «los pasos de la izquierda» y
+  `Emparejamiento` «un elemento de la izquierda y luego en su pareja de la derecha»; en
+  un teléfono las dos columnas van una sobre otra. Ahora dicen «los pasos disponibles»
+  y «un elemento de la primera lista y luego en su pareja de la segunda». Ensamblado y
+  reestampado en los siete capítulos.
+- **Comprobado:** `verificar.py --con-salidas --con-pandoc`, los siete en verde y sin
+  avisos de la regla 33; sondas `file`, `375` y `320` del capítulo 1; por DOM, las tres
+  trazas del capítulo 1 sin salida en los cuatro lenguajes y los dos textos nuevos.
+- **Sin decidir:** `sinSalida` vive copiado en dos capítulos. Llevarlo a LP-CORE, o
+  hacer que `TablaTraza` quite la salida por su cuenta, es un cambio de la librería que
+  no se hizo.

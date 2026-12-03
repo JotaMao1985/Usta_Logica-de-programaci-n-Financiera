@@ -1006,7 +1006,7 @@
                                         </button>
                                     );
                                 })}
-                                {!secuencia.length && <p className="text-xs text-gray-500 italic text-center py-3" style={{ margin: 0 }}>Haga clic en los pasos de la izquierda, en el orden correcto</p>}
+                                {!secuencia.length && <p className="text-xs text-gray-500 italic text-center py-3" style={{ margin: 0 }}>Haga clic en los pasos disponibles, en el orden correcto</p>}
                             </div>
                         </div>
                     </div>
@@ -1101,7 +1101,7 @@
                     <SelectorLenguaje disponibles={langs} activo={langActivo} onCambiar={cambiarLang} />
                     <p className="text-xs text-gray-500 mb-3">
                         <i className="fas fa-hand-pointer mr-1"></i>
-                        Haga clic en un elemento de la izquierda y luego en su pareja de la derecha. Para deshacer, haga clic sobre cualquiera de los dos.
+                        Haga clic en un elemento de la primera lista y luego en su pareja de la segunda. Para deshacer, haga clic sobre cualquiera de los dos.
                     </p>
 
                     <div className="grid md:grid-cols-2 gap-4">

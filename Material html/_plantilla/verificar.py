@@ -3,7 +3,7 @@
 Verificador estructural de los capítulos de Lógica de Programación Financiera.
 
 Comprueba dos cosas una sola vez —la 13 sobre la plantilla y la 29 sobre
-`_fuentes/referencias.json`— y treinta sobre cada archivo HTML de capítulo:
+`_fuentes/referencias.json`— y treinta y una sobre cada archivo HTML de capítulo:
 
   1. DERIVA — que el bloque LP-CORE (la librería de componentes) sea
      byte a byte idéntico al de `_plantilla/lp-base.html`.
@@ -148,6 +148,15 @@ Comprueba dos cosas una sola vez —la 13 sobre la plantilla y la 29 sobre
      Superintendencia, el Banco de la República…) o una norma (una ley, una
      circular, un estándar) sin citarla ni declararla ilustrativa. Es un AVISO:
      nombrarla no siempre es afirmar algo de ella, y eso no lo decide una regla.
+ 33. TRAZA O COMPARADOR CON SALIDA — que el código que reciben `TablaTraza`
+     (`codigo`) y `Comparador` (`a.codigo`, `b.codigo`) no traiga líneas de
+     salida (`//>`, `#>`, `'>`). En una traza, la salida final es la última
+     fila que el estudiante debe llenar; en un comparador, lo que escribe cada
+     versión suele ser justo lo que se pregunta. Es un AVISO: un comparador
+     puede mostrar la salida a propósito, y entonces se indulta con
+     `salida-ok` y la razón en la línea del componente o en la anterior. Nació en el capítulo 7,
+     al mirarlo en el teléfono: tres trazas y un comparador mostraban su
+     respuesta con las treinta y dos reglas en verde.
 
 Uso:
     python3 _plantilla/verificar.py                 # todos los capítulos
@@ -1427,6 +1436,86 @@ def e3_sin_consecuencia(texto, cuerpo, desplazamiento):
     return fallos
 
 
+# ------------------------------- 33 · trazas y comparadores con su salida
+# El código de una traza o de un comparador es material del ejercicio, no un
+# bloque de demostración: si trae `#> 760250`, trae la respuesta. Se resuelve
+# el valor de la propiedad hasta el texto: un literal en el sitio, una
+# constante, `CONSTANTE.vba`, o una constante definida a partir de otra. Lo
+# que pase por `sinSalida(...)` se da por limpio, que es lo que hace esa
+# función. Prueba negativa del 2026-12-03, sobre copias del capítulo 7: quitar
+# `sinSalida` de una traza avisa en los cuatro lenguajes; quitarlo de la
+# constante `CMP_CELDA_TEXTO` avisa por las dos versiones del comparador; un
+# `'>` dentro de un literal en el sitio avisa; con `salida-ok` en la línea del
+# componente o en la anterior, calla, y dos líneas antes no; una traza con
+# salida escrita dentro de un comentario no avisa; y un `//>` en un literal en
+# el sitio sí (con `_sin_comentarios` no avisaba: borra desde `//`).
+LINEA_DE_SALIDA = re.compile(r"^[ \t]*(//>|#>|'>)", re.M)
+
+
+def _definicion_de(texto, nombre):
+    """Texto con que se define `const nombre = …`, o None."""
+    m = re.search(r"\bconst\s+" + re.escape(nombre) + r"\s*=\s*", texto)
+    if not m:
+        return None
+    resto = texto[m.end():]
+    if resto.startswith("{"):
+        cierre = re.search(r"\n\s{0,12}\};", resto)
+        return resto[:cierre.start()] if cierre else resto[:8000]
+    if resto.startswith("`"):
+        cierre = re.search(r"(?<!\\)`", resto[1:])
+        return resto[:cierre.end() + 1] if cierre else resto[:8000]
+    return resto[:resto.find(";")] if ";" in resto else resto[:400]
+
+
+def _salidas_en(texto, expresion, visto=()):
+    """Prefijos de salida que trae el código al que apunta `expresion`."""
+    e = expresion.strip()
+    if "sinSalida(" in e:
+        return set()
+    if e.startswith("`") or e.startswith("{"):
+        return set(LINEA_DE_SALIDA.findall(e))
+    m = re.match(r"([A-Za-z_][A-Za-z0-9_]*)(?:\.(\w+))?", e)
+    if not m or m.group(1) in visto:
+        return set()
+    definicion = _definicion_de(texto, m.group(1))
+    if definicion is None:
+        return set()
+    if m.group(2) and definicion.startswith("{"):
+        campo = re.search(r"\b" + m.group(2) + r"\s*:\s*`((?:[^`\\]|\\.)*)`", definicion, re.S)
+        definicion = "`" + campo.group(1) + "`" if campo else ""
+    return _salidas_en(texto, definicion, visto + (m.group(1),))
+
+
+def ejercicio_con_su_salida(texto, cuerpo, desplazamiento):
+    avisos = []
+    # Solo los comentarios de bloque: `_sin_comentarios` borraría también las
+    # líneas `//>` del pseudocódigo, que son justo lo que se busca.
+    limpio = re.sub(r"/\*.*?\*/", lambda c: re.sub(r"[^\n]", " ", c.group(0)), cuerpo, flags=re.S)
+    for componente in ("TablaTraza", "Comparador"):
+        for ini, bloque in bloques_con_posicion(limpio, componente):
+            n = linea_de(texto, desplazamiento + ini)
+            if "salida-ok" in "\n".join(texto.splitlines()[max(n - 2, 0):n]):
+                continue
+            if componente == "TablaTraza":
+                expresiones = [valor_de_prop(bloque, "codigo")]
+            else:
+                expresiones = []
+                for lado in ("a", "b"):
+                    v = valor_de_prop(bloque, lado) or ""
+                    c = re.search(r"\bcodigo\s*:\s*", v)
+                    expresiones.append(v[c.end():] if c else None)
+            prefijos = set()
+            for e in expresiones:
+                if e:
+                    prefijos |= _salidas_en(texto, e)
+            if prefijos:
+                avisos.append(
+                    f"línea {n}: el código del `{componente}` trae líneas de salida "
+                    f"({', '.join(sorted(prefijos))}); si es la respuesta que se pide, "
+                    f"páselo por `sinSalida`, y si se muestra a propósito, `salida-ok`")
+    return avisos
+
+
 # --------------------------------------------- 25 · cotejo del pseudocódigo
 # Las `//>` no las ejecuta nada: el pseudocódigo no es ejecutable. Las `#>` de
 # Python del mismo bloque sí (regla 9), así que cotejarlas con ellas comprueba
@@ -2305,6 +2394,10 @@ def verificar(ruta, hash_base, revisar_cuota=True, con_salidas=False, fnt=None, 
     p31, a31 = afirmaciones_sin_registro(ruta, texto, fnt)
     problemas += [f"afirmaciones — {f}" for f in p31]
     avisos += a31
+
+    # 33 · el código de una traza o de un comparador no trae su salida (aviso)
+    for f in ejercicio_con_su_salida(texto, cuerpo, desplazamiento):
+        avisos.append(f"salida a la vista — {f}")
 
     # 30 y 32 · figuras sin fuente, y entidades o normas sin cita (avisos)
     avisos += fuentes_sin_declarar(ruta)
