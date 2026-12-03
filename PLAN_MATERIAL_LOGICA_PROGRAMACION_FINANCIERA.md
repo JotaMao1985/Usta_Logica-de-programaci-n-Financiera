@@ -5361,3 +5361,23 @@ el iPhone.
   `320`; los siete ejercicios nuevos por DOM con respuesta buena y mala.
 - **Cuota:** E1 3, E2 3, E3 2, E4 2, E5 1, E7 2, E8 2. Falta el E6, que va en la
   evaluación. Quedan por escribir la portada y la evaluación (fase 10).
+
+### Tarea 17 · Capítulo 7, fase 10: portada, evaluación y glosario · 2026-12-02
+
+- **Portada:** motivación, ficha del syllabus, mapa de las siete secciones, de dónde
+  viene el capítulo (las tres promesas y los cuatro usos sin explicar), la tabla con las
+  siete convenciones del pseudocódigo de arreglos y el aviso de con qué se ejecutó. Sin
+  citas: remisiones, un caso inventado y declarado, y lo ejecutado.
+- **Evaluación:** un E6 que cruza los cuatro lenguajes (la misma operación escrita en
+  cada uno), el cuestionario de diez preguntas, un glosario de 25 términos y «Lo que
+  viene», cotejado con el plan del capítulo 8 (§5): funciones, `Sub` frente a `Function`
+  y paso de argumentos.
+- **Cuota completa:** 16 ejercicios (E1 3, E2 3, E3 2, E4 2, E5 1, E6 1, E7 2, E8 2).
+- **Comprobado:** `verificar.py --con-salidas --con-pandoc` en verde para los siete
+  capítulos; ningún residuo de la plantilla ni del esqueleto; el cuestionario respondido
+  entero, 10 de 10, y 9 de 10 con una mala a propósito; el E6, 7 de 7 en los cuatro
+  lenguajes y 5 de 7 con dos cambiadas; la sonda en `file`, `375`, `320`, `sin-almacen`,
+  `sin-cdnjs` y `sin-tailwind`.
+- **Pendiente (fases 11 y 12):** coherencia hacia atrás (la frase «ordenarlos» del
+  capítulo 5 y las promesas ya cumplidas), `index.html`, borradores del banco, recorrido
+  en el iPhone, lectura crítica final y fusión.

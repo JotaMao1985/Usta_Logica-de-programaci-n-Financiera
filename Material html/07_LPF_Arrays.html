@@ -3484,16 +3484,145 @@ End Sub`,
         ];
 
         /* ============================================================
-           ESQUELETO — fase 1 del plan de la Tarea 17 (2026-12-01)
-           Las siete secciones del plan maestro, vacías. Cada una se escribe
-           entera en su fase: motivación, texto con citas, código ejecutado
-           (el VBA, en Excel) y ejercicios.
+           PORTADA — fase 10 del plan de la Tarea 17.
+           Ninguna cita: remisión al syllabus (fila «ARRAYS», RA2, horas,
+           evaluación y recursos), remisión a los capítulos 1, 2, 5 y 6
+           (los usos de arreglos que este capítulo explica), un caso
+           inventado y declarado, y lo ejecutado para el capítulo.
         ============================================================ */
         const PortadaSection = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Este capítulo todavía no está escrito. No está enlazado desde el índice del curso.
+                <Motivacion icon="fa-layer-group"
+                    gancho="¿Qué es una variable que guarda cuarenta mil valores, y cómo se llega al que uno necesita?">
+                    Una macro de cartera totaliza cada mañana los saldos de 40 000 créditos. Quien la
+                    escribió no declaró 40 000 variables: declaró una, con 40 000 casillas, y un ciclo
+                    que pasa por todas. Usted lleva seis capítulos leyendo variables así,
+                    {' '}<span className="inline-code">cartera[i]</span>, <span className="inline-code">cuota[i]</span>,
+                    {' '}<span className="inline-code">datos(1 To 5, 1 To 1)</span>, sin que nadie le haya dicho qué
+                    son ni por qué una empieza en 0 y otra en 1.
+                </Motivacion>
+
+                <Ilustrativo>
+                    La macro de cartera es un caso inventado. Los 40 000 créditos son los de la sección 5
+                    del capítulo 2; los tres nombres son de los capítulos 2, 1 y 6.
+                </Ilustrativo>
+
+                <Box type="tip" label="Cómo estudiar este capítulo">
+                    Este material es <strong>autónomo</strong>: se avanza a ritmo propio con los botones
+                    <em> Anterior / Siguiente</em>, y el navegador <strong>recuerda la última lección</strong>,
+                    así que se puede pausar y retomar. Conviene intentar cada ejercicio <em>antes</em> de
+                    ver la retroalimentación. En los bloques de cuatro pestañas, mire al menos dos: en
+                    este capítulo los lenguajes difieren justo en lo que se está enseñando.
                 </Box>
+
+                <h3>Identificación</h3>
+                <div className="overflow-x-auto">
+                    {/* fuente-ok: ficha del capítulo; lo que viene del syllabus se coteja como remisión */}
+                    <table>
+                        <tbody>
+                            <tr><th>Asignatura</th><td>{CONFIG.asignatura}</td></tr>
+                            <tr><th>Capítulo</th><td>{CONFIG.numero} — {CONFIG.titulo}</td></tr>
+                            <tr><th>Contenido del syllabus</th><td>{CONFIG.contenidoSyllabus}</td></tr>
+                            <tr><th>Resultado de aprendizaje</th><td>{CONFIG.ra} — «Interpreta el lenguaje de programación utilizado por las empresas del sector financiero que son intensivos en tecnología»</td></tr>
+                            <tr><th>Tiempo estimado</th><td>{CONFIG.horas} horas</td></tr>
+                            <tr><th>Evaluación asociada</th><td>Cuestionario Moodle «Arreglos (arrays)»</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Qué se lleva de aquí</h3>
+                <p>
+                    Al terminar el capítulo debería poder leer una declaración de arreglo y decir cuántas
+                    casillas tiene y cuál es la primera; seguir un recorrido y decir qué queda en el
+                    acumulador; reconocer cuándo un ciclo se queda corto o se pasa; leer una tabla por
+                    fila y por columna en los cuatro lenguajes; distinguir añadir de reemplazar cuando un
+                    arreglo crece; y explicar por qué una macro lee un rango entero de la hoja en vez de
+                    ir celda por celda.
+                </p>
+
+                <Pipeline steps={[
+                    { num: 1, title: 'Del dato suelto al arreglo', desc: 'Por qué un resultado que se guarda vale más que uno que se escribe' },
+                    { num: 2, title: 'Una dimensión', desc: 'Declarar, numerar las casillas y preguntar los límites' },
+                    { num: 3, title: 'Recorrer y acumular', desc: 'Por índice o por elemento; sumar, encontrar, comparar' },
+                    { num: 4, title: 'Dos dimensiones', desc: 'Filas y columnas, y los dos ciclos que las recorren' },
+                    { num: 5, title: 'Cambiar de tamaño', desc: 'ReDim, Preserve, y la diferencia entre añadir y reemplazar' },
+                    { num: 6, title: 'Del rango al arreglo', desc: 'Leer la hoja de un viaje, trabajar en memoria y devolver' },
+                    { num: 7, title: 'Casos financieros', desc: 'Un flujo, un plan de pagos y una matriz de covarianzas' },
+                ]} />
+
+                <h3>De dónde viene este capítulo</h3>
+                <p>
+                    Cuatro capítulos usaron arreglos sin explicarlos, y tres le dejaron una promesa a
+                    este. El capítulo 1 dijo que cada lenguaje numera las posiciones a su modo y que el
+                    curso lo explicaría más adelante: es la sección 2. El capítulo 5 cerró su sección 5
+                    diciendo que guardar los resultados para compararlos pedía un arreglo: son las
+                    secciones 1 y 3. Y el capítulo 6 mostró que la hoja entrega y recibe valores en
+                    bloque, y anunció que aquí volvería la diferencia de tiempos: es la sección 6.
+                </p>
+
+                <Box type="info" label="Un cambio de orden frente al syllabus">
+                    El syllabus lista este contenido antes que el entorno de VBA. El material los
+                    invirtió, como avisó la portada del capítulo 6: a juicio del docente, no se puede
+                    codificar un arreglo en un entorno que todavía no se conoce. Las horas de cada
+                    contenido no cambian.
+                </Box>
+
+                <h3>Los cuatro lenguajes, en este capítulo</h3>
+                <p>
+                    Las secciones 1 a 5 y la 7 traen las cuatro pestañas, porque un arreglo existe en los
+                    cuatro lenguajes. No es lo mismo en cada uno: VBA tiene arreglos que se declaran,
+                    Python tiene listas y R tiene vectores y matrices. Donde un comportamiento es de un
+                    solo lenguaje, el bloque va solo en ese. La sección 6 es solo de VBA, porque trata la
+                    hoja de Excel.
+                </p>
+
+                <h3>El pseudocódigo de los arreglos</h3>
+                <p>
+                    Los capítulos anteriores no tenían una notación para arreglos. Esta es la que usa el
+                    capítulo; cada línea se presenta en la sección donde hace falta.
+                </p>
+                <div className="overflow-x-auto">
+                    <table>
+                        <thead>
+                            <tr><th>Se escribe</th><th>Quiere decir</th><th>Sección</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span className="inline-code">cuotas &lt;- [310000, 295000]</span></td><td>Crea un arreglo con esos valores. La primera casilla es la 1.</td><td>2</td></tr>
+                            <tr><td><span className="inline-code">cuotas[2]</span></td><td>El elemento de la casilla 2.</td><td>1 y 2</td></tr>
+                            <tr><td><span className="inline-code">Longitud(cuotas)</span></td><td>Cuántos elementos tiene.</td><td>2</td></tr>
+                            <tr><td><span className="inline-code">Para Cada valor En cuotas Hacer</span></td><td>Un ciclo que da en cada vuelta un elemento.</td><td>3</td></tr>
+                            <tr><td><span className="inline-code">tabla[2, 3]</span></td><td>El elemento de la fila 2 y la columna 3.</td><td>4</td></tr>
+                            <tr><td><span className="inline-code">Filas(tabla)</span>, <span className="inline-code">Columnas(tabla)</span></td><td>Cuántas filas y cuántas columnas tiene.</td><td>4</td></tr>
+                            <tr><td><span className="inline-code">Agregar(cuotas, valor)</span></td><td>Añade un elemento al final.</td><td>5</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <Fuente propia>con las convenciones de este capítulo</Fuente>
+
+                <Box type="warn" label="Con qué se ejecutó">
+                    Todo el código de Python y de R que declara una salida se ejecutó, y la salida es la
+                    que dio. Todo el VBA se ejecutó en Excel para Mac, en libros nuevos. Donde el texto
+                    dice «en esta ejecución», es porque la documentación leída no lo afirma y se comprobó
+                    así; en otro equipo o con otra versión podría salir distinto. Lo que no se ejecutó se
+                    dice en su lugar.
+                </Box>
+
+                <Box type="tip" label="Los recursos del syllabus">
+                    La fila de este contenido en el syllabus remite a dos videos de YouTube, «VBA Excel
+                    Matrices de una dimensión» y «Curso VBA Excel. Matrices de dos dimensiones I», y a un
+                    cuestionario en Moodle, que es su evaluación. Los videos dicen «matrices» donde este
+                    capítulo dice «arreglos».
+                </Box>
+
+                <CalloutPro tema="info" titulo="Los ejercicios de este capítulo" subtitulo="Dieciséis ejercicios y un cuestionario integrador" icon="fa-brain">
+                    Ninguno pide <strong>escribir un programa desde cero</strong>. Piden lo que pide el
+                    resultado de aprendizaje: <strong>interpretar</strong>. Aquí se ejercita
+                    {' '}<strong>seguir</strong> un recorrido vuelta por vuelta, <strong>anticipar</strong> lo que
+                    escribe una rutina, <strong>encontrar</strong> el límite o la palabra que decide un
+                    error, <strong>comparar</strong> dos maneras de hacer lo mismo, <strong>ordenar</strong> y
+                    {' '}<strong>relacionar</strong> piezas de código, <strong>decir</strong> qué significa una
+                    cifra y <strong>argumentar</strong> una decisión de diseño.
+                </CalloutPro>
             </div>
         );
 
@@ -6307,10 +6436,217 @@ End Sub`,
             </div>
         );
 
+        /* ============================================================
+           EVALUACIÓN Y GLOSARIO — fase 10 del plan de la Tarea 17.
+           El E6 cruza los cuatro lenguajes: la misma operación, escrita
+           en cada uno. Las diez preguntas del cuestionario repiten casos
+           ejecutados en las secciones, con otras cifras donde se puede.
+        ============================================================ */
+        const EMPAREJA_CAP07 = {
+            pseudo: ['Longitud(cuotas)', 'cuotas[Longitud(cuotas)]', 'Agregar(cuotas, valor)', 'Para Cada valor En cuotas Hacer',
+                'Para i <- 1 Hasta Longitud(cuotas) Hacer', 'tabla[2, 3]', 'Columnas(tabla)'],
+            python: ['len(cuotas)', 'cuotas[len(cuotas) - 1]', 'cuotas.append(valor)', 'for valor in cuotas:',
+                'for i in range(len(cuotas)):', 'tabla[1][2]', 'len(tabla[0])'],
+            r: ['length(cuotas)', 'cuotas[length(cuotas)]', 'cuotas <- c(cuotas, valor)', 'for (valor in cuotas) {',
+                'for (i in seq_along(cuotas)) {', 'tabla[2, 3]', 'ncol(tabla)'],
+            vba: ['UBound(cuotas) - LBound(cuotas) + 1', 'cuotas(UBound(cuotas))', 'ReDim Preserve cuotas(1 To n)', 'For Each valor In cuotas',
+                'For i = LBound(cuotas) To UBound(cuotas)', 'tabla(2, 3)', 'UBound(tabla, 2) - LBound(tabla, 2) + 1'],
+        };
+
+        /* Los términos del capítulo, con definiciones coherentes con lo que
+           dice cada sección. En orden alfabético. */
+        const GLOSARIO_CAP07 = [
+            ['Acumulador', 'Variable que recuerda algo entre una vuelta y la siguiente de un recorrido: una suma, el mayor visto hasta ahora o la primera vez que algo pasó.'],
+            ['Arreglo', 'Variable que guarda varios valores bajo un solo nombre. Cada valor ocupa una casilla y se pide con un índice.'],
+            ['Arreglo dinámico', 'En VBA, el que se declara con los paréntesis vacíos y recibe su tamaño después, con ReDim, mientras el código corre.'],
+            ['byrow', 'Argumento de matrix, en R. Si no se indica, la matriz se llena por columnas; con byrow = TRUE se llena por filas.'],
+            ['Casilla', 'Cada uno de los lugares de un arreglo. En una matriz, el cruce de una fila y una columna.'],
+            ['CurrentRegion', 'Propiedad de un Range que devuelve la región que lo rodea, delimitada por filas y columnas en blanco. Aquí se usó para saber cuántas filas tenía una tabla.'],
+            ['Elemento', 'El valor que hay en una casilla de un arreglo.'],
+            ['Error 9', 'En VBA, «Subscript out of range»: se pidió una casilla que está fuera de los límites del arreglo. Salió igual con una dimensión y con dos.'],
+            ['For Each', 'Ciclo de VBA que repite sus instrucciones para cada elemento de un arreglo. La variable que recibe el elemento tiene que ser Variant.'],
+            ['IndexError', 'En Python, el error que se produce al pedir de una lista un índice que está fuera de rango.'],
+            ['Índice', 'El número que dice cuál casilla de un arreglo se pide. En el pseudocódigo del curso y en R el primero es 1; en Python, 0; en VBA, el que diga la declaración.'],
+            ['LBound y UBound', 'Funciones de VBA que devuelven el menor y el mayor índice de una dimensión de un arreglo. El tamaño es el mayor menos el menor, más uno.'],
+            ['Lista', 'En Python, lo que hace el trabajo del arreglo: valores entre corchetes, numerados desde 0, que crece con append.'],
+            ['Longitud', 'En el pseudocódigo del curso, cuántos elementos tiene un arreglo. En Python es len y en R, length.'],
+            ['Matriz', 'En este curso, el arreglo de dos dimensiones: filas y columnas. Se pide con dos índices, primero la fila. La documentación de Microsoft en español llama matriz a cualquier arreglo.'],
+            ['NA', 'En R, la marca de dato faltante. Es lo que entregó un vector cuando se le pidió una casilla más allá de la última, sin detenerse.'],
+            ['Option Base', 'Instrucción de VBA que, al comienzo de un módulo, cambia el primer índice por omisión de sus arreglos. Ninguna rutina del curso la usa; hay que buscarla al leer macros ajenas.'],
+            ['Preserve', 'Palabra que, puesta en un ReDim, conserva los valores que el arreglo ya tenía. Solo permite cambiar el límite superior de la última dimensión.'],
+            ['Recorrido por elemento', 'El que da en cada vuelta el valor de una casilla, sin su posición. Sirve para leer; en las ejecuciones del capítulo, asignarle a su variable no cambió el arreglo.'],
+            ['Recorrido por índice', 'El que da en cada vuelta una posición, con la que se pide la casilla. Sirve para leer, para cambiar el arreglo y para saber dónde está cada valor.'],
+            ['ReDim', 'Instrucción de VBA que le da tamaño a un arreglo dinámico o se lo cambia. Sin Preserve, los valores que tenía se pierden.'],
+            ['Resize', 'Propiedad de un Range que devuelve otro rango con el número de filas y de columnas que se le indique. Aquí se usó para escribir un arreglo en un rango de su mismo tamaño.'],
+            ['Tamaño', 'Cuántas casillas tiene un arreglo. Una matriz tiene uno por dimensión, y su número de elementos es el producto.'],
+            ['To', 'Cláusula de una declaración de VBA que fija los dos límites de una dimensión: (1 To 12). Sin ella, el número de la declaración es el último índice y el primero es 0.'],
+            ['Vector', 'En R, lo que hace el trabajo del arreglo de una dimensión: una colección ordenada de valores, numerados desde 1. Las operaciones aritméticas se le aplican elemento por elemento.'],
+        ];
+
         const EvaluacionSection = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    La evaluación y el glosario se escriben en la fase 10.
+                <Motivacion icon="fa-graduation-cap"
+                    gancho="Casi todos los errores de este capítulo caben en una pregunta: ¿de dónde a dónde va este arreglo?">
+                    Le entregan una macro que totaliza una cartera y un total que no cuadra por el valor
+                    exacto de un crédito. La macro no tiene errores de sintaxis ni se detiene. Entre la
+                    línea que declara el arreglo y la línea que lo recorre hay un número que no coincide,
+                    y nadie más lo va a encontrar por usted.
+                </Motivacion>
+
+                <Ilustrativo>
+                    La macro y la cartera son un caso inventado para esta sección.
+                </Ilustrativo>
+
+                <Ejercicio tipo="E6"><Emparejamiento
+                    enunciado="Relacione cada expresión con lo que hace. Son siete operaciones del capítulo; cambie de pestaña y verá la misma operación escrita en otro lenguaje."
+                    etiquetaIzq="Expresión"
+                    etiquetaDer="Qué hace"
+                    izquierda={EMPAREJA_CAP07}
+                    derecha={[
+                        'Recorre el arreglo dando en cada vuelta un valor, no una posición.',
+                        'Entrega cuántos elementos tiene el arreglo.',
+                        'Entrega el elemento de la segunda fila y la tercera columna de una tabla.',
+                        'Agranda el arreglo para un valor más, conservando los que había.',
+                        'Entrega cuántas columnas tiene una tabla.',
+                        'Entrega el último elemento, sin escribir su número.',
+                        'Recorre el arreglo dando en cada vuelta una posición.',
+                    ]}
+                    solucion={[1, 5, 3, 0, 6, 2, 4]}
+                /></Ejercicio>
+
+                <Quiz titulo="Evaluación · Capítulo 07 — Arreglos" preguntas={[
+                    {
+                        seccion: 'cap1',
+                        pregunta: 'El simulador de plazos del capítulo 5 calculaba los intereses de tres plazos y no podía restar el primero del tercero. ¿Por qué?',
+                        opciones: [
+                            { texto: 'Porque el ciclo de fuera terminaba antes de llegar al tercer plazo.', correcta: false },
+                            { texto: 'Porque acumulaba cada plazo en la misma variable, y el nuevo borraba el anterior.', correcta: true },
+                            { texto: 'Porque los intereses eran de tipo Double y la resta perdía los centavos.', correcta: false },
+                            { texto: 'Porque escribir un resultado en pantalla lo borra de la memoria del programa.', correcta: false },
+                        ],
+                        justificacion: 'Una variable guarda un valor. El simulador volvía a poner su acumulador en cero al empezar cada plazo, así que al calcular el tercero ya no tenía el primero. La sección 1 lo arregla con un arreglo de tres casillas: cada plazo guarda su resultado en la suya, y los tres siguen ahí cuando el ciclo termina.',
+                    },
+                    {
+                        seccion: 'cap2',
+                        pregunta: 'Un módulo de VBA sin Option Base declara Dim saldos(6) As Currency. ¿Cuántas casillas tiene el arreglo?',
+                        opciones: [
+                            { texto: 'Seis: el número de la declaración es el tamaño.', correcta: false },
+                            { texto: 'Cinco: van de la 1 a la 5, porque la 6 no se incluye.', correcta: false },
+                            { texto: 'Siete: van de la 0 a la 6.', correcta: true },
+                            { texto: 'Ninguna hasta que se le asigne un valor a alguna.', correcta: false },
+                        ],
+                        justificacion: 'Sin la cláusula To, el número de la declaración es el último índice y el primero es 0. De 0 a 6 hay 6 − 0 + 1 = 7 casillas. Es el caso de la macro que promediaba doce cuotas entre trece. Por eso el curso declara siempre los dos límites: Dim saldos(1 To 6).',
+                    },
+                    {
+                        seccion: 'cap2',
+                        pregunta: 'Un arreglo tiene cinco cuotas y el programa pide la sexta. Según las ejecuciones de la sección 2, ¿cuál de los tres lenguajes no se detuvo?',
+                        opciones: [
+                            { texto: 'VBA: escribió un cero, el valor de una casilla sin llenar.', correcta: false },
+                            { texto: 'Python: devolvió la última cuota, como hace con el índice −1.', correcta: false },
+                            { texto: 'Ninguno: los tres se detuvieron en la línea del error.', correcta: false },
+                            { texto: 'R: entregó NA, su marca de dato faltante, y siguió.', correcta: true },
+                        ],
+                        justificacion: 'VBA se detuvo con el error 9 y Python con IndexError. R entregó NA y siguió, y la operación que usó ese valor dio NA también. Con una matriz R sí se detuvo, como mostró la sección 4.',
+                    },
+                    {
+                        seccion: 'cap3',
+                        pregunta: 'Un arreglo se recorre por elemento y, dentro del ciclo, a la variable del ciclo se le asigna su doble. ¿Qué pasó con el arreglo en las ejecuciones de la sección 3?',
+                        opciones: [
+                            { texto: 'No cambió en ninguno de los tres lenguajes.', correcta: true },
+                            { texto: 'Se duplicó en los tres lenguajes, casilla por casilla.', correcta: false },
+                            { texto: 'Se duplicó en VBA, pero no en Python ni en R.', correcta: false },
+                            { texto: 'Los tres se detuvieron con un error de asignación.', correcta: false },
+                        ],
+                        justificacion: 'La variable de un recorrido por elemento recibe el valor de la casilla, no la casilla. En VBA, en Python y en R, asignarle no cambió el arreglo. Para duplicar las cuotas hubo que recorrer por índice y asignarle a cada casilla.',
+                    },
+                    {
+                        seccion: 'cap3',
+                        pregunta: 'La rutina del mes de recuperación recibe el flujo −900 000, 400 000, 600 000, −200 000, 300 000. ¿Qué valor queda en mes?',
+                        opciones: [
+                            { texto: '2: es el mes del primer flujo positivo.', correcta: false },
+                            { texto: '3: es la primera vez que el acumulado no es negativo.', correcta: true },
+                            { texto: '4: es el último mes con un flujo negativo.', correcta: false },
+                            { texto: '5: es el mes en que el acumulado es mayor.', correcta: false },
+                        ],
+                        justificacion: 'Los acumulados son −900 000, −500 000, 100 000, −100 000 y 200 000. En la vuelta 3 el acumulado deja de ser negativo y mes, que valía 0, pasa a 3. En la vuelta 5 vuelve a ser positivo, pero mes ya no vale 0 y la condición no lo deja cambiar.',
+                    },
+                    {
+                        seccion: 'cap4',
+                        pregunta: 'Una rutina declara Dim tabla(1 To 4, 1 To 6) As Double. ¿Cuántos elementos tiene y qué devuelve UBound(tabla, 2)?',
+                        opciones: [
+                            { texto: 'Diez elementos, y devuelve 4.', correcta: false },
+                            { texto: 'Veinticuatro elementos, y devuelve 4.', correcta: false },
+                            { texto: 'Veinticuatro elementos, y devuelve 6.', correcta: true },
+                            { texto: 'Diez elementos, y devuelve 6.', correcta: false },
+                        ],
+                        justificacion: 'El número de elementos de una matriz es el producto de sus dos tamaños: 4 × 6 = 24. El segundo argumento de UBound dice de cuál dimensión se pregunta, y la segunda llega hasta 6.',
+                    },
+                    {
+                        seccion: 'cap4',
+                        pregunta: 'En R, los doce valores del recaudo se le dieron a matrix con nrow = 3 y sin byrow. La casilla [2, 3] dio 240 y no 225. ¿Por qué?',
+                        opciones: [
+                            { texto: 'Porque en R la primera fila es la 0, y la [2, 3] es la tercera.', correcta: false },
+                            { texto: 'Porque R cambia el orden de los dos índices en una matriz.', correcta: false },
+                            { texto: 'Porque faltaba decir ncol = 4, y R hizo una matriz de 3 por 3.', correcta: false },
+                            { texto: 'Porque sin byrow la matriz se llena por columnas, no por filas.', correcta: true },
+                        ],
+                        justificacion: 'Si no se le indica otra cosa, matrix reparte los valores columna por columna. La matriz resultante es válida y tiene tres filas y cuatro columnas, pero las cifras quedaron en otras casillas. Con byrow = TRUE la casilla [2, 3] dio 225.',
+                    },
+                    {
+                        seccion: 'cap5',
+                        pregunta: 'Un arreglo dinámico de VBA tiene dos pagos guardados, 350 000 y 420 000. Se ejecuta ReDim pagos(1 To 3), sin Preserve. ¿Qué quedó en sus tres casillas?',
+                        opciones: [
+                            { texto: 'Cero en las tres.', correcta: true },
+                            { texto: '350 000, 420 000 y cero.', correcta: false },
+                            { texto: 'Cero, 350 000 y 420 000.', correcta: false },
+                            { texto: 'Nada: se detuvo con el error 9.', correcta: false },
+                        ],
+                        justificacion: 'Así salió en la sección 5. Cada ReDim pierde los valores que el arreglo tenía, aunque el tamaño nuevo sea mayor. Con ReDim Preserve habrían quedado 350 000, 420 000 y un cero en la casilla nueva.',
+                    },
+                    {
+                        seccion: 'cap6',
+                        pregunta: 'Un arreglo de una dimensión guarda 100, 200 y 300. Se ejecuta Range("F2:F4").Value = lista. Según la ejecución de la sección 6, ¿qué quedó en F2, F3 y F4?',
+                        opciones: [
+                            { texto: '100, 200 y 300, uno en cada celda.', correcta: false },
+                            { texto: '100 en F2, y las otras dos vacías.', correcta: false },
+                            { texto: '100 en las tres celdas.', correcta: true },
+                            { texto: 'Un valor de error en las tres.', correcta: false },
+                        ],
+                        justificacion: 'El arreglo de una dimensión no bajó por las filas: las tres celdas quedaron con el primer valor. Para llenar una columna de celdas hizo falta una matriz de tres filas y una columna, declarada con (1 To 3, 1 To 1). Es la razón del Dim datos(1 To 5, 1 To 1) del capítulo 6.',
+                    },
+                    {
+                        seccion: 'cap7',
+                        pregunta: 'En el valor presente del flujo, el exponente es i − 1 en el pseudocódigo, en R y en VBA, y es i en Python. ¿Por qué?',
+                        opciones: [
+                            { texto: 'Porque Python descuenta un período menos que los otros lenguajes.', correcta: false },
+                            { texto: 'Porque en Python el operador de potencia es distinto del de los demás.', correcta: false },
+                            { texto: 'Porque el flujo de Python tiene una casilla menos que el de VBA.', correcta: false },
+                            { texto: 'Porque en Python la primera casilla es la 0, y el primer flujo no se descuenta.', correcta: true },
+                        ],
+                        justificacion: 'El primer flujo es de hoy y su exponente debe ser 0. En Python el índice de la primera casilla ya es 0; en los otros tres es 1, y hay que restarle uno. Los cuatro bloques dieron el mismo valor presente, 796 419,94.',
+                    },
+                ]} />
+
+                <h3>Glosario del capítulo</h3>
+                <div className="overflow-x-auto">
+                    <table>
+                        <thead>
+                            <tr><th>Término</th><th>Definición</th></tr>
+                        </thead>
+                        <tbody>
+                            {GLOSARIO_CAP07.map(([t, d], i) => (
+                                <tr key={i}><th style={{ whiteSpace: 'nowrap' }}>{t}</th><td>{d}</td></tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+                <Fuente propia>con las definiciones de este capítulo</Fuente>
+
+                <Box type="tip" label="Lo que viene">
+                    El capítulo 8, según el plan del curso, tratará las funciones: partir un problema en
+                    piezas con nombre, la diferencia entre <span className="inline-code">Sub</span> y
+                    {' '}<span className="inline-code">Function</span> y cómo se le pasan los datos a una rutina.
+                    Allí se verá qué pasa cuando lo que se le pasa es un arreglo.
                 </Box>
 
                 <Referencias />
