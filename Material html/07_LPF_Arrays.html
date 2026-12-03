@@ -4751,9 +4751,9 @@ Next valor`,
                     b={{ etiqueta: 'Versión B · por elemento', codigo: CMP_POR_ELEMENTO }}
                     pregunta="¿Dejan el mismo valor en total? Y si mañana se pide además el mes en que el acumulado deja de ser negativo, ¿cuál de las dos lo permite sin añadir un contador?"
                     opciones={[
-                        { texto: 'El mismo total; y solo A lo permite, porque en A la variable del ciclo es la posición.', correcta: true, justificacion: 'Las dos suman cada elemento una vez y en el mismo orden: con el flujo de la sección dieron 860 000. La diferencia está en lo que la variable del ciclo guarda. En A es el índice, y con él se sabe en qué casilla se está. En B es el valor: para saber en qué mes va, habría que llevar un contador aparte.' },
                         { texto: 'El mismo total; y solo B lo permite, porque en B la variable del ciclo es el valor del mes.', correcta: false, justificacion: 'En B la variable del ciclo es el valor de la casilla, 350 000 por ejemplo, no el número del mes. Con el valor solo no se sabe en qué posición estaba.' },
                         { texto: 'Totales distintos: B se salta la primera casilla, porque Para Cada empieza en la segunda.', correcta: false, justificacion: 'El recorrido por elemento pasa por todos los elementos, empezando por el primero. Ejecutado con el flujo de la sección, dio el mismo 860 000.' },
+                        { texto: 'El mismo total; y solo A lo permite, porque en A la variable del ciclo es la posición.', correcta: true, justificacion: 'Las dos suman cada elemento una vez y en el mismo orden: con el flujo de la sección dieron 860 000. La diferencia está en lo que la variable del ciclo guarda. En A es el índice, y con él se sabe en qué casilla se está. En B es el valor: para saber en qué mes va, habría que llevar un contador aparte.' },
                         { texto: 'Totales distintos: A depende de dónde empiece el índice en cada lenguaje, y B no.', correcta: false, justificacion: 'A toma sus límites del arreglo en los cuatro lenguajes, así que visita todas las casillas cualquiera que sea el primer índice. Lo que cambia entre lenguajes es el número de la casilla, no cuáles se visitan.' },
                     ]}
                 /></Ejercicio>
@@ -5110,8 +5110,8 @@ End Sub`,
                 <Ejercicio tipo="E2"><MCQ
                     pregunta={<>Una rutina de VBA declara <span className="inline-code">Dim pagos(1 To 12, 1 To 3) As Currency</span>, con una fila por mes y una columna por producto. ¿Qué escribe <span className="inline-code">Debug.Print UBound(pagos, 2) & " " & UBound(pagos)</span>?</>}
                     opciones={[
-                        { texto: '3 12: la segunda dimensión llega hasta 3 y, sin segundo argumento, se pregunta por la primera.', correcta: true, justificacion: 'UBound(pagos, 2) pregunta por la segunda dimensión, la de los productos, que va de 1 a 3. UBound(pagos) no dice cuál, y entonces se supone la primera, la de los meses, que va de 1 a 12. La matriz tiene 12 × 3 = 36 elementos, pero ninguna de las dos llamadas pregunta eso.' },
                         { texto: '12 3: el segundo argumento pide la segunda fila, y sin él se piden las columnas.', correcta: false, justificacion: 'El segundo argumento no es una fila: es el número de la dimensión. La dimensión 2 es la de las columnas, que llega hasta 3.' },
+                        { texto: '3 12: la segunda dimensión llega hasta 3 y, sin segundo argumento, se pregunta por la primera.', correcta: true, justificacion: 'UBound(pagos, 2) pregunta por la segunda dimensión, la de los productos, que va de 1 a 3. UBound(pagos) no dice cuál, y entonces se supone la primera, la de los meses, que va de 1 a 12. La matriz tiene 12 × 3 = 36 elementos, pero ninguna de las dos llamadas pregunta eso.' },
                         { texto: '3 36: sin segundo argumento, UBound devuelve el total de elementos.', correcta: false, justificacion: 'UBound devuelve siempre el mayor índice de una dimensión, nunca el total. Sin segundo argumento se supone la dimensión 1, que llega hasta 12.' },
                         { texto: '2 12: la segunda dimensión es la número 2.', correcta: false, justificacion: 'El 2 es el argumento, no la respuesta. La respuesta es el mayor índice de esa dimensión, que según la declaración es 3.' },
                     ]}
@@ -5222,7 +5222,8 @@ End Sub`,
            Fase 7 del plan de la Tarea 17. De siete movimientos de una
            cuenta se guardan solo los ingresos, que no se sabe cuántos son
            hasta recorrerlos. ReDim y ReDim Preserve en VBA; en Python y
-           en R la lista y el vector crecen. Movimientos inventados.
+           en R la lista y el vector crecen. Movimientos inventados. Python
+           y R, con la regla 9; el VBA, en Excel con el arnés 45174473be.
         ============================================================ */
         const SOLO_INGRESOS = {
             pseudo: `Inicio
@@ -5616,33 +5617,693 @@ End Sub`,
             </div>
         );
 
-        // Sección 6 — «Del rango al arreglo». Por escribir en la fase 8 del plan
-        // (PLAN_TAREA17_CAPITULO_07.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           SECCIÓN 6 — DEL RANGO AL ARREGLO
+           Fase 8 del plan de la Tarea 17. Solo VBA, como la sección 5 del
+           capítulo 6: lo que enseña es de Excel. Leer un rango en un
+           arreglo, trabajar en memoria y escribir el resultado de un solo
+           viaje. Los cinco créditos de la tabla son inventados. Ejecutado
+           en Excel para Mac el 2026-12-02, en un libro nuevo, con el arnés
+           45174473be: la matriz que entregó la hoja empezó en 1, una celda
+           sola no entregó un arreglo y el arreglo de una dimensión dejó
+           100, 100 y 100 en el rango vertical.
+        ============================================================ */
+        const INTERESES_EN_BLOQUE = {
+            vba: `Option Explicit
+
+Sub InteresesDelMes()
+    Dim datos As Variant, intereses() As Variant
+    Dim n As Long, i As Long
+
+    ' La tabla del ejemplo: cinco créditos, su saldo y su tasa mensual
+    Range("A1:C1").Value = Array("Credito", "Saldo", "Tasa")
+    Range("A2:C2").Value = Array(1001, 12000000, 0.012)
+    Range("A3:C3").Value = Array(1002, 8500000, 0.015)
+    Range("A4:C4").Value = Array(1003, 20000000, 0.011)
+    Range("A5:C5").Value = Array(1004, 3200000, 0.02)
+    Range("A6:C6").Value = Array(1005, 15750000, 0.013)
+
+    ' 1. Leer: un solo viaje a la hoja
+    n = Range("A1").CurrentRegion.Rows.Count - 1      ' filas, sin el encabezado
+    datos = Range("A2").Resize(n, 3).Value
+    Debug.Print "Filas: de " & LBound(datos, 1) & " a " & UBound(datos, 1)
+    '> Filas: de 1 a 5
+    Debug.Print "Columnas: de " & LBound(datos, 2) & " a " & UBound(datos, 2)
+    '> Columnas: de 1 a 3
+
+    ' 2. Trabajar: todo en memoria
+    ReDim intereses(1 To n, 1 To 1)
+    For i = 1 To n
+        intereses(i, 1) = datos(i, 2) * datos(i, 3)
+    Next i
+
+    ' 3. Escribir: otro viaje, y ninguno más
+    Range("D1").Value = "Interes"
+    Range("D2").Resize(n, 1).Value = intereses
+    Debug.Print "Interes del tercer credito: " & Range("D4").Value
+    '> Interes del tercer credito: 220000
+End Sub`,
+        };
+
+        // Una celda sola no entrega un arreglo. Usa la tabla que dejó el bloque anterior.
+        const UNA_CELDA = {
+            vba: `Option Explicit
+
+Sub UnaCeldaYVarias()
+    Dim varias As Variant, una As Variant
+
+    varias = Range("B2:B6").Value
+    una = Range("B2").Value
+
+    If IsArray(varias) Then Debug.Print "B2:B6 entrega un arreglo"
+    '> B2:B6 entrega un arreglo
+    Debug.Print "Columnas: de " & LBound(varias, 2) & " a " & UBound(varias, 2)
+    '> Columnas: de 1 a 1
+    If Not IsArray(una) Then Debug.Print "B2 sola entrega un valor: " & una
+    '> B2 sola entrega un valor: 12000000
+End Sub`,
+        };
+
+        // Lo que pasa al escribir un arreglo que no tiene la forma del rango.
+        const FORMA_DEL_RANGO = {
+            vba: `Option Explicit
+
+Sub LaFormaDelRango()
+    Dim lista(1 To 3) As Variant, columna(1 To 3, 1 To 1) As Variant
+    Dim i As Long
+
+    For i = 1 To 3
+        lista(i) = i * 100
+        columna(i, 1) = i * 100
+    Next i
+
+    Range("F2:F4").Value = lista        ' una dimensión, hacia abajo
+    Debug.Print Range("F2").Value & " " & Range("F3").Value & " " & Range("F4").Value
+    '> 100 100 100
+
+    Range("G2:G4").Value = columna      ' tres filas y una columna
+    Debug.Print Range("G2").Value & " " & Range("G3").Value & " " & Range("G4").Value
+    '> 100 200 300
+
+    Range("H2:H6").Value = columna      ' un rango más largo que el arreglo
+    If IsError(Range("H6").Value) Then Debug.Print "H6 quedo con un valor de error"
+    '> H6 quedo con un valor de error
+End Sub`,
+        };
+
+        /* E4 · los intereses, celda por celda y en bloque. Las dos usan la
+           tabla que dejó INTERESES_EN_BLOQUE y escriben en la columna D. Van como
+           objetos de un lenguaje para que `ejecutar_vba.py` las ejecute. */
+        const EJEC_HOJA_CELDA = {
+            vba: `Option Explicit
+
+Sub PorCelda()
+    Dim i As Long, total As Double
+
+    For i = 2 To 6
+        Cells(i, 4).Value = Cells(i, 2).Value * Cells(i, 3).Value
+    Next i
+
+    For i = 2 To 6
+        total = total + Cells(i, 4).Value
+    Next i
+    Debug.Print "Total: " & total
+    '> Total: 760250
+End Sub`,
+        };
+        const EJEC_HOJA_BLOQUE = {
+            vba: `Option Explicit
+
+Sub EnBloque()
+    Dim datos As Variant, intereses(1 To 5, 1 To 1) As Variant
+    Dim i As Long, total As Double
+
+    datos = Range("B2:C6").Value
+    For i = 1 To 5
+        intereses(i, 1) = datos(i, 1) * datos(i, 2)
+        total = total + intereses(i, 1)
+    Next i
+    Range("D2:D6").Value = intereses
+
+    Debug.Print "Total: " & total
+    '> Total: 760250
+End Sub`,
+        };
+
+        // El Comparador recibe el texto, con lang="vba"; el objeto es para el arnés.
+        const CMP_CELDA_TEXTO = EJEC_HOJA_CELDA.vba;
+        const CMP_BLOQUE_TEXTO = EJEC_HOJA_BLOQUE.vba;
+
         const Cap6Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
+                <Motivacion icon="fa-right-left"
+                    gancho="¿Cómo se trae una tabla entera de la hoja, se trabaja en memoria y se devuelve de un solo viaje?">
+                    La sección 5 del capítulo 6 midió lo que cuesta ir a la hoja: dejar 100 000 valores
+                    celda por celda tardó 3,90 segundos, y en un bloque, 0,053. Aquella rutina solo
+                    escribía un número por fila. La analista que debe liquidar los intereses del mes
+                    necesita el viaje completo: leer el saldo y la tasa de cada crédito, calcular y
+                    devolver el resultado. Celda por celda son tres viajes por crédito.
+                </Motivacion>
+
+                <h3>Por qué esta sección es solo de VBA</h3>
+                <p>
+                    Como la sección 5 del capítulo 6, esta trata algo que es de Excel: la hoja. Python y R
+                    no tienen una hoja abierta de donde leer, y el pseudocódigo del curso no tiene celdas.
+                    Los bloques van en una sola pestaña, y todos se ejecutaron en un libro nuevo de Excel
+                    para Mac.
+                </p>
+                <p>
+                    El capítulo 6 llamó viaje a cada <span className="inline-code">.Value</span>. La
+                    recomendación de Microsoft es reducir el número de veces que se transfieren datos
+                    entre Excel y el código: en lugar de recorrer las celdas de una en una, se pueden
+                    obtener o establecer los valores de todo un rango en una línea, con
+                    un <span className="inline-code">Variant</span> que contenga una matriz
+                    bidimensional <Cita k="microsoft2025rendimiento" loc="Leer y escribir grandes bloques de datos en una sola operación" />.
+                    Esa matriz es la de la sección 4. El patrón tiene tres pasos: leer, trabajar y
+                    escribir.
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={INTERESES_EN_BLOQUE.vba} />
+
+                <Fuente ilustrativo />
+
+                <h3>Leer: la hoja entrega una matriz que empieza en 1</h3>
+                <p>
+                    Las seis primeras líneas solo ponen la tabla del ejemplo en la hoja, una fila cada
+                    una. Usan la función <span className="inline-code">Array</span>, que devuelve
+                    un <span className="inline-code">Variant</span> que contiene una
+                    matriz <Cita k="microsoft2018array" loc="En este artículo" />; aquí sirve para escribir una
+                    fila de valores en una línea.
+                </p>
+                <p>
+                    El paso 1 trae los saldos y las tasas. La variable que recibe la tabla se declara
+                    {' '}<span className="inline-code">As Variant</span>, sin paréntesis: no es un arreglo que el
+                    código dimensione, sino una variable a la que la hoja le entrega uno. En esta ejecución
+                    la matriz llegó con las filas de la 1 a la 5 y las columnas de la 1 a la 3. Ninguna de
+                    las páginas de Microsoft leídas para este capítulo dice desde qué índice empieza esa
+                    matriz; aquí se afirma porque se le preguntó
+                    con <span className="inline-code">LBound</span>.
+                </p>
+                <p>
+                    Dos piezas evitan escribir el tamaño de la tabla.
+                    {' '}<span className="inline-code">CurrentRegion</span> devuelve la región actual, que es un
+                    rango delimitado por cualquier combinación de filas en blanco y columnas en
+                    blanco <Cita k="microsoft2019currentregion" loc="En este artículo" />: alrededor
+                    de <span className="inline-code">A1</span>, la tabla entera. Y <span className="inline-code">Resize</span> devuelve
+                    un rango con otro tamaño, con el número de filas y de columnas que se le
+                    indiquen <Cita k="microsoft2019resize" loc="Parameters" />.
+                </p>
+                <p>
+                    Una sola celda es otra cosa. <span className="inline-code">IsArray</span> devuelve
+                    {' '}<span className="inline-code">True</span> si la variable es una
+                    matriz <Cita k="microsoft2018isarray" loc="Observaciones" />, y con ella se le preguntó a la
+                    hoja:
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={UNA_CELDA.vba} />
+
+                <p>
+                    Una columna de cinco celdas llegó como matriz de cinco filas y una columna. Una celda
+                    sola llegó como un valor suelto. Una rutina que lee «el rango que haya» y luego
+                    pide <span className="inline-code">datos(1, 1)</span> falla el día en que el rango tiene
+                    una sola celda.
+                </p>
+
+                <h3>Trabajar: en memoria</h3>
+                <p>
+                    El paso 2 no toca la hoja. Recorre las filas de la matriz leída y guarda cada interés
+                    en otra matriz, que se dimensiona con <span className="inline-code">ReDim</span> porque su
+                    tamaño depende de cuántos créditos había. Tiene una sola columna, pero se declara con
+                    dos dimensiones, <span className="inline-code">(1 To n, 1 To 1)</span>, por lo que sigue.
+                </p>
+
+                <h3>Escribir: el arreglo tiene que tener la forma del rango</h3>
+                <p>
+                    Asignarle una matriz bidimensional a <span className="inline-code">Value</span> copia los valores en el
+                    rango en una sola operación, y si el rango de destino es mayor que la matriz, las
+                    celdas que sobran reciben un valor de
+                    error <Cita k="microsoft2019value" loc="Comentarios" />. Esta rutina prueba tres casos:
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={FORMA_DEL_RANGO.vba} />
+
+                <p>
+                    El primero es el que explica el <span className="inline-code">Dim datos(1 To 5, 1 To 1)</span> del
+                    capítulo 6. Un arreglo de una dimensión, escrito sobre un rango vertical, no bajó por
+                    las filas: en esta ejecución las tres celdas quedaron con el primer valor. La matriz
+                    de tres filas y una columna sí dejó un valor en cada celda. Y el rango más largo que
+                    la matriz quedó con valores de error en las celdas que sobraban, como dice la página.
+                    Ninguno de los tres casos detuvo la rutina.
+                </p>
+
+                <Box type="info" label="Value y Value2">
+                    En los ejemplos de Microsoft se lee con <span className="inline-code">Value2</span>. La única
+                    diferencia con <span className="inline-code">Value</span> es
+                    que <span className="inline-code">Value2</span> no usa los tipos de datos de moneda y de
+                    fecha <Cita k="microsoft2019value2" loc="Comentarios" />. Este capítulo
+                    usa <span className="inline-code">Value</span>, como el capítulo 6, y no probó la diferencia.
+                </Box>
+
+                <Ejercicio tipo="E4"><Comparador
+                    titulo="Los intereses del mes, de dos maneras"
+                    enunciado={<>La hoja tiene la tabla de la sección: cinco créditos, con el saldo en la columna B y la tasa en la C, de la fila 2 a la 6. Las dos rutinas calculan el interés de cada uno y lo dejan en la columna D. Cuente como viaje cada uso de <span className="inline-code">.Value</span> que va a la hoja. <strong>Compárelas y responda.</strong></>}
+                    a={{ etiqueta: 'Versión A · celda por celda', codigo: CMP_CELDA_TEXTO }}
+                    b={{ etiqueta: 'Versión B · en bloque', codigo: CMP_BLOQUE_TEXTO }}
+                    lang="vba"
+                    pregunta="¿Dejan lo mismo en la columna D? ¿Cuántos viajes hace cada una hasta dejarla escrita, sin contar el ciclo que suma el total en A?"
+                    opciones={[
+                        { texto: 'Lo mismo; A hace 5 viajes y B hace 2.', correcta: false, justificacion: 'En cada vuelta de A hay tres .Value: dos que leen, el del saldo y el de la tasa, y uno que escribe. Son 3 × 5 = 15.' },
+                        { texto: 'Distinto: B deja toda la columna con el primer interés, porque escribe un arreglo.', correcta: false, justificacion: 'Eso pasaría con un arreglo de una dimensión. El de B se declara con cinco filas y una columna, (1 To 5, 1 To 1), que es la forma del rango D2:D6.' },
+                        { texto: 'Lo mismo; las dos hacen 10 viajes, porque B también lee las diez celdas.', correcta: false, justificacion: 'B lee diez celdas, pero en un solo viaje: Range("B2:C6").Value las trae todas a la vez. Lo que se cuenta es cuántas veces se va a la hoja, no cuántas celdas se traen.' },
+                        { texto: 'Lo mismo; A hace 15 viajes y B hace 2.', correcta: true, justificacion: 'Las dos multiplican los mismos saldos por las mismas tasas, y en Excel las dos informaron el mismo total, 760 250. En A cada vuelta lee dos celdas y escribe una: tres viajes por crédito, quince para cinco. B lee la tabla una vez y escribe la columna una vez, sin importar cuántos créditos haya. Con 40 000 créditos, A haría 120 000 viajes y B seguiría en 2.' },
+                    ]}
+                /></Ejercicio>
+
+                <Box type="tip" label="Lo que queda de esta sección">
+                    Leer un rango de varias celdas entrega una matriz de dos dimensiones, que en estas
+                    ejecuciones empezó en 1; una celda sola entrega un valor. Se trabaja sobre la matriz
+                    y se escribe de un solo viaje, con un arreglo que tenga la forma del rango: filas y
+                    columnas, aunque la columna sea una.
                 </Box>
             </div>
         );
 
-        // Sección 7 — «Casos financieros». Por escribir en la fase 9 del plan
-        // (PLAN_TAREA17_CAPITULO_07.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           SECCIÓN 7 — CASOS FINANCIEROS
+           Fase 9 del plan de la Tarea 17. Tres casos con datos inventados:
+           el valor presente de un flujo (un vector), el plan de pagos
+           guardado (una matriz que se llena) y la matriz de covarianzas
+           (una matriz que se calcula). COVARIANZAS y la MatrizPortafolio
+           están arriba, con los artefactos. La lectura financiera de la
+           matriz va como criterio del docente (decisión 6 del plan). Python
+           y R, con la regla 9; el VBA, en Excel con el arnés 45174473be.
+        ============================================================ */
+        const VPN_DEL_FLUJO = {
+            pseudo: `Inicio
+    // El flujo de la sección 3, traído a hoy con el 1,5 % mensual
+    flujo <- [-800000, 350000, 420000, 380000, 510000]
+    tasa  <- 0.015
+    vpn   <- 0
+
+    Para i <- 1 Hasta Longitud(flujo) Hacer
+        vpn <- vpn + flujo[i] / (1 + tasa) ^ (i - 1)
+    FinPara
+
+    Escribir "VPN: ", vpn
+    //> VPN: 796419.94
+Fin`,
+            python: `# El flujo de la sección 3, traído a hoy con el 1,5 % mensual
+flujo = [-800000, 350000, 420000, 380000, 510000]
+tasa  = 0.015
+vpn   = 0
+
+for i in range(len(flujo)):
+    vpn = vpn + flujo[i] / (1 + tasa) ** i
+
+print(f"VPN: {vpn:.2f}")
+#> VPN: 796419.94`,
+            r: `# El flujo de la sección 3, traído a hoy con el 1,5 % mensual
+flujo <- c(-800000, 350000, 420000, 380000, 510000)
+tasa  <- 0.015
+vpn   <- 0
+
+for (i in seq_along(flujo)) {
+  vpn <- vpn + flujo[i] / (1 + tasa) ^ (i - 1)
+}
+
+cat(sprintf("VPN: %.2f\\n", vpn))
+#> VPN: 796419.94`,
+            vba: `Option Explicit
+
+Sub ValorPresenteDelFlujo()
+    ' El flujo de la sección 3, traído a hoy con el 1,5 % mensual
+    Dim flujo(1 To 5) As Double, tasa As Double, vpn As Double
+    Dim i As Integer
+
+    flujo(1) = -800000
+    flujo(2) = 350000
+    flujo(3) = 420000
+    flujo(4) = 380000
+    flujo(5) = 510000
+    tasa = 0.015
+
+    For i = LBound(flujo) To UBound(flujo)
+        vpn = vpn + flujo(i) / (1 + tasa) ^ (i - 1)
+    Next i
+
+    Debug.Print "VPN: " & Format(vpn, "0.00")
+    '> VPN: 796419.94
+End Sub`,
+        };
+
+        // El plan de pagos de la sección 4 del capítulo 5, ahora guardado en una matriz.
+        const PLAN_EN_MATRIZ = {
+            pseudo: `Inicio
+    capital <- 3000000
+    tasa    <- 0.015
+    n       <- 4
+    cuota   <- capital * tasa / (1 - (1 + tasa) ^ (-n))
+
+    // Una fila por cuota; columnas: 1 interés, 2 abono, 3 saldo
+    plan  <- [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
+    saldo <- capital
+    Para k <- 1 Hasta n Hacer
+        plan[k, 1] <- saldo * tasa
+        plan[k, 2] <- cuota - plan[k, 1]
+        saldo      <- saldo - plan[k, 2]
+        plan[k, 3] <- saldo
+    FinPara
+
+    // El plan sigue ahí: se puede preguntar por cualquier celda
+    intereses <- 0
+    Para k <- 1 Hasta n Hacer
+        intereses <- intereses + plan[k, 1]
+    FinPara
+    Escribir "Saldo tras la cuota 2: ", plan[2, 3]
+    //> Saldo tras la cuota 2: 1522331.27
+    Escribir "Intereses: ", intereses
+    //> Intereses: 113337.43
+Fin`,
+            python: `capital = 3_000_000
+tasa    = 0.015
+n       = 4
+cuota   = capital * tasa / (1 - (1 + tasa) ** (-n))
+
+# Una fila por cuota; columnas: 0 interés, 1 abono, 2 saldo
+plan  = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
+saldo = capital
+for k in range(n):
+    plan[k][0] = saldo * tasa
+    plan[k][1] = cuota - plan[k][0]
+    saldo      = saldo - plan[k][1]
+    plan[k][2] = saldo
+
+# El plan sigue ahí: se puede preguntar por cualquier celda
+intereses = 0
+for k in range(n):
+    intereses = intereses + plan[k][0]
+print(f"Saldo tras la cuota 2: {plan[1][2]:.2f}")
+#> Saldo tras la cuota 2: 1522331.27
+print(f"Intereses: {intereses:.2f}")
+#> Intereses: 113337.43`,
+            r: `capital <- 3000000
+tasa    <- 0.015
+n       <- 4
+cuota   <- capital * tasa / (1 - (1 + tasa) ^ (-n))
+
+# Una fila por cuota; columnas: 1 interés, 2 abono, 3 saldo
+plan  <- matrix(0, nrow = n, ncol = 3)
+saldo <- capital
+for (k in 1:n) {
+  plan[k, 1] <- saldo * tasa
+  plan[k, 2] <- cuota - plan[k, 1]
+  saldo      <- saldo - plan[k, 2]
+  plan[k, 3] <- saldo
+}
+
+# El plan sigue ahí: se puede preguntar por cualquier celda
+intereses <- 0
+for (k in 1:n) {
+  intereses <- intereses + plan[k, 1]
+}
+cat(sprintf("Saldo tras la cuota 2: %.2f\\n", plan[2, 3]))
+#> Saldo tras la cuota 2: 1522331.27
+cat(sprintf("Intereses: %.2f\\n", intereses))
+#> Intereses: 113337.43`,
+            vba: `Option Explicit
+
+Sub PlanEnUnaMatriz()
+    Dim capital As Double, tasa As Double, cuota As Double
+    Dim saldo As Double, intereses As Double
+    Dim n As Integer, k As Integer
+    Dim plan() As Double
+
+    capital = 3000000
+    tasa = 0.015
+    n = 4
+    cuota = capital * tasa / (1 - (1 + tasa) ^ (-n))
+
+    ' Una fila por cuota; columnas: 1 interés, 2 abono, 3 saldo
+    ReDim plan(1 To n, 1 To 3)
+    saldo = capital
+    For k = 1 To n
+        plan(k, 1) = saldo * tasa
+        plan(k, 2) = cuota - plan(k, 1)
+        saldo = saldo - plan(k, 2)
+        plan(k, 3) = saldo
+    Next k
+
+    ' El plan sigue ahí: se puede preguntar por cualquier celda
+    For k = 1 To n
+        intereses = intereses + plan(k, 1)
+    Next k
+    Debug.Print "Saldo tras la cuota 2: " & Format(plan(2, 3), "0.00")
+    '> Saldo tras la cuota 2: 1522331.27
+    Debug.Print "Intereses: " & Format(intereses, "0.00")
+    '> Intereses: 113337.43
+End Sub`,
+        };
+
+        /* E1 · un plan de abono constante, para que las cifras se puedan
+           seguir a mano. Ejecutado: intereses 12 000, 8 000 y 4 000;
+           saldos 800 000, 400 000 y 0. */
+        const TRAZA_PLAN = {
+            pseudo: `Inicio
+    capital <- 1200000
+    tasa    <- 0.01
+    n       <- 3
+    abono   <- capital / n
+
+    // Una fila por cuota; columnas: 1 interés, 2 saldo
+    plan  <- [[0, 0], [0, 0], [0, 0]]
+    saldo <- capital
+    Para k <- 1 Hasta n Hacer
+        plan[k, 1] <- saldo * tasa
+        saldo      <- saldo - abono
+        plan[k, 2] <- saldo
+    FinPara
+
+    Escribir plan[3, 1], " ", plan[3, 2]
+    //> 4000 0
+Fin`,
+            python: `capital = 1_200_000
+tasa    = 0.01
+n       = 3
+abono   = capital / n
+
+# Una fila por cuota; columnas: 0 interés, 1 saldo
+plan  = [[0, 0], [0, 0], [0, 0]]
+saldo = capital
+for k in range(n):
+    plan[k][0] = saldo * tasa
+    saldo      = saldo - abono
+    plan[k][1] = saldo
+
+print(round(plan[2][0]), round(plan[2][1]))
+#> 4000 0`,
+            r: `capital <- 1200000
+tasa    <- 0.01
+n       <- 3
+abono   <- capital / n
+
+# Una fila por cuota; columnas: 1 interés, 2 saldo
+plan  <- matrix(0, nrow = n, ncol = 2)
+saldo <- capital
+for (k in 1:n) {
+  plan[k, 1] <- saldo * tasa
+  saldo      <- saldo - abono
+  plan[k, 2] <- saldo
+}
+
+cat(sprintf("%d %d\\n", round(plan[3, 1]), round(plan[3, 2])))
+#> 4000 0`,
+            vba: `Option Explicit
+
+Sub PlanDeAbonoConstante()
+    Dim capital As Currency, tasa As Double, abono As Currency, saldo As Currency
+    Dim n As Integer, k As Integer
+    Dim plan(1 To 3, 1 To 2) As Currency
+
+    capital = 1200000
+    tasa = 0.01
+    n = 3
+    abono = capital / n
+
+    ' Una fila por cuota; columnas: 1 interés, 2 saldo
+    saldo = capital
+    For k = 1 To n
+        plan(k, 1) = saldo * tasa
+        saldo = saldo - abono
+        plan(k, 2) = saldo
+    Next k
+
+    Debug.Print plan(3, 1) & " " & plan(3, 2)
+    '> 4000 0
+End Sub`,
+        };
+
         const Cap7Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita. Lo que sigue es su artefacto, puesto aquí en la
-                    fase 2 para poder probarlo, y el código que produjo sus cifras.
-                </Box>
+                <Motivacion icon="fa-briefcase"
+                    gancho="¿Qué cambia cuando un resultado deja de ser un número y pasa a ser un arreglo que se puede volver a consultar?">
+                    A un analista le piden tres cosas en una mañana: cuánto vale hoy el flujo de un
+                    proyecto, cuál es el saldo de un crédito después de la segunda cuota y cuáles dos de
+                    cuatro activos se movieron en sentidos opuestos. Las tres respuestas salen de datos
+                    que ya estaban calculados. Lo que hace falta es que hayan quedado guardados en un
+                    orden que permita ir por ellos.
+                </Motivacion>
+
+                <Ilustrativo>
+                    Los tres casos de esta sección usan datos inventados: el flujo del proyecto, el
+                    crédito y las rentabilidades de cuatro activos, que tampoco existen. Se eligieron
+                    para que las cuentas se puedan seguir.
+                </Ilustrativo>
+
+                <h3>Caso 1 · El flujo de caja es un vector</h3>
+                <p>
+                    La sección 3 sumó las cinco cifras del flujo como si fueran del mismo día, y el
+                    ejercicio que la cerraba lo advirtió. La sección 7 del capítulo 5 ya dijo cómo se
+                    corrige: el valor presente de un pago es el pago dividido
+                    por <span className="inline-code">(1 + tasa)</span> elevado al número de períodos que
+                    faltan. Con el flujo en un arreglo, el índice dice cuántos períodos son.
+                </p>
+
+                <CodeTabs bloques={VPN_DEL_FLUJO} titulo="El valor presente del flujo" />
+
+                <p>
+                    La primera cifra del flujo es de hoy y no se descuenta: su exponente es 0. Por eso en
+                    el pseudocódigo, en R y en VBA el exponente es <span className="inline-code">i - 1</span>,
+                    y en Python es <span className="inline-code">i</span> a secas: allí la primera casilla ya
+                    es la 0. Es la diferencia de la sección 2, y aquí cambiaría el resultado: con el
+                    exponente corrido en un período, todas las cifras quedarían descontadas un mes de más.
+                </p>
+                <p>
+                    Sumado sin descontar, el flujo dejaba 860 000. Al 1,5 % mensual, su valor presente es
+                    796 419,94.
+                </p>
+
+                <h3>Caso 2 · El plan de pagos es una matriz</h3>
+                <p>
+                    El plan de pagos de la sección 4 del capítulo 5 escribía una fila por cuota y la
+                    olvidaba, como el simulador con que empezó este capítulo. Guardado en una matriz, con
+                    una fila por cuota y una columna por concepto, el plan se puede consultar después. La
+                    cuota fija se calcula con la misma fórmula que el capítulo 5 tomó como dada.
+                </p>
+
+                <CodeTabs bloques={PLAN_EN_MATRIZ} titulo="El plan de pagos, guardado" />
+
+                <p>
+                    Las dos preguntas del final no recalculan nada. El saldo después de la segunda cuota
+                    es una celda, la de la fila 2 y la columna 3. Los intereses totales son la suma de
+                    una columna. En VBA la matriz se dimensiona
+                    con <span className="inline-code">ReDim</span>, porque el número de filas es el plazo, que
+                    es un dato; es la matriz que la sección 6 escribiría en la hoja de un solo viaje.
+                </p>
+
+                <Ejercicio tipo="E1"><TablaTraza
+                    titulo="Un plan de abono constante"
+                    enunciado={<>Este plan paga el capital en tres abonos iguales y cobra el interés sobre el saldo. Para cada vuelta del ciclo, escriba <strong>lo que queda guardado en las dos columnas de la fila de esa cuota</strong>. Los valores son los mismos en los cuatro lenguajes; lo que cambia es el número de la columna.</>}
+                    codigo={TRAZA_PLAN}
+                    columnas={[
+                        { clave: 'cuota', titulo: 'Cuota' },
+                        { clave: 'interes', titulo: 'Interés guardado' },
+                        { clave: 'saldo', titulo: 'Saldo guardado' },
+                    ]}
+                    ocultas={['interes', 'saldo']}
+                    exigeRespuesta
+                    filas={[
+                        { cuota: '1', interes: '12000', saldo: '800000' },
+                        { cuota: '2', interes: '8000', saldo: '400000' },
+                        { cuota: '3', interes: '4000', saldo: '0' },
+                    ]}
+                    pista="El interés de cada cuota se calcula sobre el saldo que había antes de abonar, y el saldo se guarda después de abonar."
+                /></Ejercicio>
+
+                <h3>Caso 3 · Una matriz que se calcula</h3>
+                <p>
+                    El tercer caso parte de una matriz y produce otra. Los datos son la rentabilidad
+                    mensual de cuatro activos durante seis meses: seis filas y cuatro columnas. El
+                    resultado es una matriz de cuatro por cuatro, con una celda por cada par de activos.
+                    Cada celda se calcula igual: se toma, mes a mes, cuánto se apartó cada uno de los dos
+                    activos de su propia media, se multiplican los dos apartamientos, se suman los seis
+                    productos y se divide entre los meses menos uno. A ese número se le llama covarianza.
+                </p>
+
+                <CodeTabs bloques={COVARIANZAS} titulo="El cálculo de la matriz, en código" />
+
+                <p>
+                    Son tres ciclos anidados: dos recorren los pares de activos y el tercero, los meses.
+                    R trae una función para esto, <span className="inline-code">cov</span>, y al ejecutarla
+                    sobre los mismos datos dio la misma matriz que los tres ciclos.
+                </p>
 
                 <MatrizPortafolio
                     activos={PORTAFOLIO_ACTIVOS}
                     matriz={PORTAFOLIO_COVAR}
                     nota={<Fuente ilustrativo />}
                 />
-                <CodeTabs bloques={COVARIANZAS} titulo="El cálculo de la matriz, en código" />
+
+                <p>
+                    Tres cosas se leen en la matriz sin saber finanzas, solo mirando el cálculo. Es
+                    simétrica: la celda de Brisa con Cobre y la de Cobre con Brisa multiplican los mismos
+                    números en otro orden. En la diagonal los dos activos son el mismo, así que cada
+                    producto es un número por sí mismo y ninguna celda de la diagonal puede ser negativa.
+                    Y fuera de la diagonal el signo dice algo: una celda negativa quiere decir que
+                    pesaron más los meses en que un activo estuvo por encima de su media mientras el otro
+                    estaba por debajo.
+                </p>
+
+                <Ejercicio tipo="E7"><MCQ
+                    pregunta={<>En la matriz, la celda de Andina con Cobre vale −1,67 y la de Andina con Brisa vale 1,42. ¿Qué dicen esos dos signos sobre lo que pasó en los seis meses?</>}
+                    opciones={[
+                        { texto: 'Que Cobre perdió dinero durante los seis meses, mientras que Brisa y Andina ganaron en todos ellos.', correcta: false, justificacion: 'La celda no dice si un activo ganó o perdió: compara cada rentabilidad con la media de ese mismo activo. Cobre tuvo meses de rentabilidad positiva y aun así su celda con Andina es negativa.' },
+                        { texto: 'Que Andina rentó 1,67 puntos menos que Cobre y 1,42 puntos más que Brisa, sumando los seis meses.', correcta: false, justificacion: 'Ninguna celda es una resta de rentabilidades. Es una suma de productos de apartamientos, dividida entre los meses menos uno.' },
+                        { texto: 'Que Andina y Cobre se apartaron de sus medias en sentidos opuestos, y Andina y Brisa, en el mismo.', correcta: true, justificacion: 'Cada celda suma seis productos de apartamientos. Un producto es negativo cuando un activo está por encima de su media y el otro por debajo. En los datos del ejemplo eso pasó entre Andina y Cobre en los seis meses, y por eso la suma es negativa. Entre Andina y Brisa pesaron más los productos positivos: meses en que los dos estuvieron del mismo lado de su media.' },
+                        { texto: 'Nada todavía: el signo de cada celda depende del orden en que se escriban los dos activos del par.', correcta: false, justificacion: 'La matriz es simétrica: la celda de Cobre con Andina vale lo mismo, −1,67. Cambiar el orden cambia la celda que se mira, no el número.' },
+                    ]}
+                /></Ejercicio>
+
+                <Box type="info" label="Criterio del docente">
+                    Lo que una celda negativa significa para quien arma un portafolio es materia de otro
+                    curso, y este material no tiene una fuente leída para afirmarlo. A juicio del
+                    docente, lo que sí le toca a este capítulo es lo anterior: saber qué fila y qué
+                    columna se están leyendo, cómo se calculó la celda y qué puede y qué no puede decir
+                    su signo. Seis meses de datos inventados no dicen nada sobre ningún activo real.
+                </Box>
+
+                <Ejercicio tipo="E8"><Reto
+                    titulo="¿Dieciséis celdas o diez?"
+                    solucion={<>
+                        <p>
+                            Lo que sigue es el criterio del docente, no la única respuesta admisible.
+                        </p>
+                        <p>
+                            <strong>A favor de guardar la mitad.</strong> El cálculo es el doble de largo de lo
+                            necesario: de las dieciséis celdas, seis repiten a otras seis. Con cuatro activos no
+                            se nota; con quinientos son 250 000 celdas, de las cuales 124 750 son repetidas. Se
+                            puede calcular solo cuando la columna no es menor que la fila y copiar el resultado
+                            a la celda espejo.
+                        </p>
+                        <p>
+                            <strong>A favor de guardarla entera.</strong> Quien lee la matriz pide una celda por
+                            fila y columna, y no tiene por qué recordar cuál mitad se guardó. Una matriz
+                            completa se recorre con dos ciclos iguales, se escribe en la hoja con la forma que
+                            la sección 6 pide y se revisa a simple vista: si dos celdas espejo no coinciden,
+                            hay un error. Una respuesta razonable es calcular la mitad y guardar todo.
+                        </p>
+                    </>}>
+                    Un compañero observa que la matriz de cuatro activos guarda dieciséis números, pero
+                    solo diez son distintos, porque es simétrica. Propone calcular y guardar solo esos
+                    diez. Diga en cuatro o cinco líneas qué se gana, qué se pierde y qué haría usted.
+                </Reto></Ejercicio>
+
+                <Box type="tip" label="Lo que queda de esta sección">
+                    Un flujo es un vector, y su índice es el período. Un plan de pagos es una matriz
+                    que se llena una vez y se consulta muchas. Una matriz de covarianzas es una matriz que
+                    se calcula con tres ciclos, y se lee por fila y por columna antes de interpretarla.
+                    En los tres casos, lo que el arreglo aporta es que el resultado quedó guardado y en
+                    orden.
+                </Box>
             </div>
         );
 
@@ -5889,20 +6550,26 @@ End Sub`,
     <script type="application/json" id="lp-referencias">
 {
   "v": 2,
-  "huella": "092dc88720770236e3a15452b47050b20d8601dc88c128cd1844a45e60d9692e",
-  "sello": "77a80582e9b74f1d1da83c52041b2911e3e12183b3f6cdcaeeb8f886fbcba97a",
+  "huella": "f82b5e1211e2b5405fbbe52e876803d05e53f1892c0ae8ffc84e230cd7830fff",
+  "sello": "5f1c5e5592b99d59747d3fd0443146e6c18f2e0f651b59923436369a2c40b3fb",
   "orden": [
     "microsoft2017yadimensionada",
     "microsoft2018foreach",
     "microsoft2018optionbase",
+    "microsoft2018array",
+    "microsoft2018isarray",
     "microsoft2018ubound",
     "microsoft2018lbound",
     "microsoft2018declararmatrices",
     "microsoft2018usingarrays",
+    "microsoft2019currentregion",
     "microsoft2019value",
+    "microsoft2019value2",
+    "microsoft2019resize",
     "microsoft2019dimensiones",
     "microsoft2019redim",
     "microsoft2019subindice",
+    "microsoft2025rendimiento",
     "psf2026introduccion",
     "psf2026controlflujo",
     "psf2026estructuras",
@@ -5934,53 +6601,89 @@ End Sub`,
       "html": "Microsoft. (2018b, diciembre 3). \u003cem>Option Base statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement\u003c/a>",
       "plano": "Microsoft. (2018b, diciembre 3). Option Base statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement"
     },
-    "microsoft2018ubound": {
+    "microsoft2018array": {
       "autor": "Microsoft",
       "anio": "2018c",
-      "html": "Microsoft. (2018c, diciembre 13). \u003cem>Función UBound (Visual Basic para Aplicaciones)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function\">https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function\u003c/a>",
-      "plano": "Microsoft. (2018c, diciembre 13). Función UBound (Visual Basic para Aplicaciones). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function"
+      "html": "Microsoft. (2018c, diciembre 11). \u003cem>Función Array (Visual Basic para Aplicaciones)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/array-function\">https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/array-function\u003c/a>",
+      "plano": "Microsoft. (2018c, diciembre 11). Función Array (Visual Basic para Aplicaciones). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/array-function"
+    },
+    "microsoft2018isarray": {
+      "autor": "Microsoft",
+      "anio": "2018d",
+      "html": "Microsoft. (2018d, diciembre 13). \u003cem>Función IsArray (Visual Basic para Aplicaciones)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/isarray-function\">https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/isarray-function\u003c/a>",
+      "plano": "Microsoft. (2018d, diciembre 13). Función IsArray (Visual Basic para Aplicaciones). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/isarray-function"
+    },
+    "microsoft2018ubound": {
+      "autor": "Microsoft",
+      "anio": "2018e",
+      "html": "Microsoft. (2018e, diciembre 13). \u003cem>Función UBound (Visual Basic para Aplicaciones)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function\">https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function\u003c/a>",
+      "plano": "Microsoft. (2018e, diciembre 13). Función UBound (Visual Basic para Aplicaciones). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function"
     },
     "microsoft2018lbound": {
       "autor": "Microsoft",
-      "anio": "2018d",
-      "html": "Microsoft. (2018d, diciembre 13). \u003cem>LBound function (Visual Basic for Applications)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function\u003c/a>",
-      "plano": "Microsoft. (2018d, diciembre 13). LBound function (Visual Basic for Applications). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function"
+      "anio": "2018f",
+      "html": "Microsoft. (2018f, diciembre 13). \u003cem>LBound function (Visual Basic for Applications)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function\u003c/a>",
+      "plano": "Microsoft. (2018f, diciembre 13). LBound function (Visual Basic for Applications). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function"
     },
     "microsoft2018declararmatrices": {
       "autor": "Microsoft",
-      "anio": "2018e",
-      "html": "Microsoft. (2018e, diciembre 21). \u003cem>Declaración de matrices (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\">https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\u003c/a>",
-      "plano": "Microsoft. (2018e, diciembre 21). Declaración de matrices (VBA). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays"
+      "anio": "2018g",
+      "html": "Microsoft. (2018g, diciembre 21). \u003cem>Declaración de matrices (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\">https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\u003c/a>",
+      "plano": "Microsoft. (2018g, diciembre 21). Declaración de matrices (VBA). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays"
     },
     "microsoft2018usingarrays": {
       "autor": "Microsoft",
-      "anio": "2018f",
-      "html": "Microsoft. (2018f, diciembre 26). \u003cem>Using arrays (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\u003c/a>",
-      "plano": "Microsoft. (2018f, diciembre 26). Using arrays (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays"
+      "anio": "2018h",
+      "html": "Microsoft. (2018h, diciembre 26). \u003cem>Using arrays (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\u003c/a>",
+      "plano": "Microsoft. (2018h, diciembre 26). Using arrays (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays"
+    },
+    "microsoft2019currentregion": {
+      "autor": "Microsoft",
+      "anio": "2019a",
+      "html": "Microsoft. (2019a, mayo 10). \u003cem>Propiedad Range.CurrentRegion (Excel)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/api/excel.range.currentregion\">https://learn.microsoft.com/es-es/office/vba/api/excel.range.currentregion\u003c/a>",
+      "plano": "Microsoft. (2019a, mayo 10). Propiedad Range.CurrentRegion (Excel). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/api/excel.range.currentregion"
     },
     "microsoft2019value": {
       "autor": "Microsoft",
-      "anio": "2019a",
-      "html": "Microsoft. (2019a, mayo 11). \u003cem>Propiedad Range.Value (Excel)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/api/excel.range.value\">https://learn.microsoft.com/es-es/office/vba/api/excel.range.value\u003c/a>",
-      "plano": "Microsoft. (2019a, mayo 11). Propiedad Range.Value (Excel). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/api/excel.range.value"
+      "anio": "2019b",
+      "html": "Microsoft. (2019b, mayo 11). \u003cem>Propiedad Range.Value (Excel)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/api/excel.range.value\">https://learn.microsoft.com/es-es/office/vba/api/excel.range.value\u003c/a>",
+      "plano": "Microsoft. (2019b, mayo 11). Propiedad Range.Value (Excel). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/api/excel.range.value"
+    },
+    "microsoft2019value2": {
+      "autor": "Microsoft",
+      "anio": "2019c",
+      "html": "Microsoft. (2019c, mayo 11). \u003cem>Propiedad Range.Value2 (Excel)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/api/excel.range.value2\">https://learn.microsoft.com/es-es/office/vba/api/excel.range.value2\u003c/a>",
+      "plano": "Microsoft. (2019c, mayo 11). Propiedad Range.Value2 (Excel). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/api/excel.range.value2"
+    },
+    "microsoft2019resize": {
+      "autor": "Microsoft",
+      "anio": "2019d",
+      "html": "Microsoft. (2019d, mayo 11). \u003cem>Range.Resize property (Excel)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/api/excel.range.resize\">https://learn.microsoft.com/en-us/office/vba/api/excel.range.resize\u003c/a>",
+      "plano": "Microsoft. (2019d, mayo 11). Range.Resize property (Excel). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/api/excel.range.resize"
     },
     "microsoft2019dimensiones": {
       "autor": "Microsoft",
-      "anio": "2019b",
-      "html": "Microsoft. (2019b, junio 8). \u003cem>Número de dimensiones incorrecto\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions\">https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions\u003c/a>",
-      "plano": "Microsoft. (2019b, junio 8). Número de dimensiones incorrecto. Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions"
+      "anio": "2019e",
+      "html": "Microsoft. (2019e, junio 8). \u003cem>Número de dimensiones incorrecto\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions\">https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions\u003c/a>",
+      "plano": "Microsoft. (2019e, junio 8). Número de dimensiones incorrecto. Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/wrong-number-of-dimensions"
     },
     "microsoft2019redim": {
       "autor": "Microsoft",
-      "anio": "2019c",
-      "html": "Microsoft. (2019c, junio 27). \u003cem>ReDim statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/redim-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/redim-statement\u003c/a>",
-      "plano": "Microsoft. (2019c, junio 27). ReDim statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/redim-statement"
+      "anio": "2019f",
+      "html": "Microsoft. (2019f, junio 27). \u003cem>ReDim statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/redim-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/redim-statement\u003c/a>",
+      "plano": "Microsoft. (2019f, junio 27). ReDim statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/redim-statement"
     },
     "microsoft2019subindice": {
       "autor": "Microsoft",
-      "anio": "2019d",
-      "html": "Microsoft. (2019d, agosto 14). \u003cem>Subscript out of range (Error 9)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\u003c/a>",
-      "plano": "Microsoft. (2019d, agosto 14). Subscript out of range (Error 9). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9"
+      "anio": "2019g",
+      "html": "Microsoft. (2019g, agosto 14). \u003cem>Subscript out of range (Error 9)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\u003c/a>",
+      "plano": "Microsoft. (2019g, agosto 14). Subscript out of range (Error 9). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9"
+    },
+    "microsoft2025rendimiento": {
+      "autor": "Microsoft",
+      "anio": "2025",
+      "html": "Microsoft. (2025, noviembre 11). \u003cem>Rendimiento de Excel: Sugerencias para salvar los obstáculos de rendimiento\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/excel/concepts/excel-performance/excel-tips-for-optimizing-performance-obstructions\">https://learn.microsoft.com/es-es/office/vba/excel/concepts/excel-performance/excel-tips-for-optimizing-performance-obstructions\u003c/a>",
+      "plano": "Microsoft. (2025, noviembre 11). Rendimiento de Excel: Sugerencias para salvar los obstáculos de rendimiento. Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/excel/concepts/excel-performance/excel-tips-for-optimizing-performance-obstructions"
     },
     "psf2026introduccion": {
       "autor": "Python Software Foundation",

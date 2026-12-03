@@ -5329,3 +5329,35 @@ el iPhone.
 - **Cuota al cierre de la fase 6:** E1 1, E2 3, E3 1, E4 1, E5 1, E7 1, E8 1. Faltan
   dos E1, un E3 (`ReDim`), un E6 y un E7, repartidos entre las secciones 5 a 7 y la
   evaluación.
+
+### Tarea 17 · Capítulo 7, fases 7, 8 y 9: secciones 5, 6 y 7 · 2026-12-02
+
+- **Sección 5, «Arreglos que cambian de tamaño»:** de siete movimientos se guardan los
+  ingresos, que no se sabe cuántos son. `ReDim` y `ReDim Preserve`; `append` en Python y
+  `c()` en R; en R, asignar más allá del final agranda el vector y deja `NA`. Nueve citas;
+  E1 y el E3 de `ReDim` sin `Preserve`, en los cuatro lenguajes (en Python, R y
+  pseudocódigo el error equivalente es reemplazar en vez de añadir).
+- **Sección 6, «Del rango al arreglo»:** solo VBA. Leer un rango en una matriz, trabajar
+  en memoria y escribir de un viaje; `CurrentRegion`, `Resize`, `IsArray`. Siete citas y
+  un E4. No repite la gráfica de tiempos del capítulo 6: remite a ella.
+- **Sección 7, «Casos financieros»:** el VPN de un flujo (vector), el plan de pagos
+  guardado (matriz) y la matriz de covarianzas, con la `MatrizPortafolio`. Sin citas:
+  todo es ejecutado, derivado, ilustrativo, remisión al capítulo 5 o criterio del
+  docente. E1, E7 y E8. La lectura financiera de la matriz no se afirma (decisión 6).
+- **Verificador sin contexto (Opus), 16 frases:** 13 respaldadas tal cual y 3 reescritas.
+- **Ejecutado en Excel y no citado**, porque ninguna página leída lo dice: la matriz que
+  entrega `Range.Value` empezó en 1 en las dos dimensiones; una celda sola no entregó un
+  arreglo; un arreglo de una dimensión escrito en un rango vertical dejó el primer valor
+  en todas las celdas; la casilla nueva de un `ReDim Preserve` salió en 0.
+- **No ejecutado:** `ReDim` sobre un arreglo de tamaño fijo. Es un error de compilación,
+  que impediría correr todo el módulo del arnés; la sección solo cita la página.
+- **Lo que cazó el verificador del repositorio:** seis de once claves estaban en la
+  opción «a», una clave era más larga que sus distractores y un `Comparador` de solo VBA
+  estaba declarado como objeto de lenguajes. Las tres, corregidas.
+- **Convención nueva del pseudocódigo:** `Agregar(arreglo, valor)`.
+- **VBA en Excel:** arnés `45174473be`, 26 bloques comparados y uno mostrado (el E3,
+  510 000). Todo coincide; cinco bloques, salvo la coma decimal regional.
+- **Comprobado:** `verificar.py --con-salidas --con-pandoc`; sondas `file`, `375` y
+  `320`; los siete ejercicios nuevos por DOM con respuesta buena y mala.
+- **Cuota:** E1 3, E2 3, E3 2, E4 2, E5 1, E7 2, E8 2. Falta el E6, que va en la
+  evaluación. Quedan por escribir la portada y la evaluación (fase 10).
