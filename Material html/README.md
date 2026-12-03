@@ -152,7 +152,7 @@ regenerar, y copiar el mismo cambio al `head` de los demás capítulos: `migrar.
 no lo estampa. La comprobación 20 de `verificar.py` exige que todos los `head`
 sean el del 1 salvo el `<title>` y la descripción.
 
-`verificar.py` comprueba treinta y dos cosas —la 13 sobre la plantilla, la 29
+`verificar.py` comprueba treinta y tres cosas —la 13 sobre la plantilla, la 29
 sobre `_fuentes/referencias.json`, las demás sobre cada capítulo— y devuelve ≠ 0
 si algo falla. Una opción que no conoce lo hace salir con 2, sin verificar
 nada: hasta el 2026-11-10 la ignoraba, y un `--con-salida` sin la ese daba verde
@@ -486,6 +486,36 @@ Las vigilan siete reglas:
     Desde el 2026-11-17 incluye «la norma», «la ley» y «la regulación» dichas sin
     nombre —no «la ley de Moore»— y la UVT: el capítulo 4 atribuía a «la norma» algo
     que ninguna decía, y daba por vigente una base «de 4 UVT» que había cambiado.
+
+### La salida no va en el código de una traza ni de un comparador (regla 33)
+
+El código que reciben `TablaTraza` (`codigo`) y `Comparador` (`a.codigo`,
+`b.codigo`) es material del ejercicio. Si trae las líneas `//>`, `#>` o `'>`,
+trae la respuesta: en una traza, la salida final es la última fila que el
+estudiante llena. Cuando el ejercicio reutiliza un bloque auditado —que debe
+conservar su salida, porque es lo que ejecutan `ejecutar_salidas.py` y
+`ejecutar_vba.py`—, el código se pasa por `sinSalida`, un auxiliar local del
+capítulo (está en el 1 y en el 7; no es de LP-CORE):
+
+```jsx
+<TablaTraza codigo={sinSalida(META_AHORRO)} … />
+const CMP_CELDA_TEXTO = sinSalida(EJEC_HOJA_CELDA.vba);
+```
+
+La regla 33 avisa —no falla— cuando encuentra salida en ese código, siguiendo
+la propiedad hasta el texto: un literal, una constante, `CONSTANTE.vba`. Un
+comparador que muestra la salida a propósito, porque es el dato con que se
+responde, se indulta con `salida-ok` y el motivo, en la línea del componente o
+en la anterior:
+
+```jsx
+{/* salida-ok: las tasas que escribe cada versión son el dato con que se responde */}
+<Comparador … />
+```
+
+Lo que la regla no ve: una salida que el estudiante tiene a la vista en un
+`CodeTabs` de la misma lección. En el capítulo 1, la traza de las divisiones
+sucesivas ya no muestra `10110`, pero el bloque de arriba sí.
 
 La 30 y la 32 viven en `comprobar_fuentes.js` y salen resumidas, una línea por
 regla y capítulo. Lo ya revisado se calla con `fuente-ok` y el motivo en un

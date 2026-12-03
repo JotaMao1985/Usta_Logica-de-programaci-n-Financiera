@@ -2005,7 +2005,7 @@
                                         </button>
                                     );
                                 })}
-                                {!secuencia.length && <p className="text-xs text-gray-500 italic text-center py-3" style={{ margin: 0 }}>Haga clic en los pasos de la izquierda, en el orden correcto</p>}
+                                {!secuencia.length && <p className="text-xs text-gray-500 italic text-center py-3" style={{ margin: 0 }}>Haga clic en los pasos disponibles, en el orden correcto</p>}
                             </div>
                         </div>
                     </div>
@@ -2100,7 +2100,7 @@
                     <SelectorLenguaje disponibles={langs} activo={langActivo} onCambiar={cambiarLang} />
                     <p className="text-xs text-gray-500 mb-3">
                         <i className="fas fa-hand-pointer mr-1"></i>
-                        Haga clic en un elemento de la izquierda y luego en su pareja de la derecha. Para deshacer, haga clic sobre cualquiera de los dos.
+                        Haga clic en un elemento de la primera lista y luego en su pareja de la segunda. Para deshacer, haga clic sobre cualquiera de los dos.
                     </p>
 
                     <div className="grid md:grid-cols-2 gap-4">
@@ -5012,6 +5012,7 @@ Debug.Print Round(efectivaA, 6), Round(efectivaB, 6)
                     pista="El paso 3 es el que hay que mirar: la variable que guarda el salario base pasa a guardar otra cosa, y las líneas siguientes no tienen forma de saberlo. Después de ese paso, salario ya no significa lo que su nombre dice."
                 />
 
+                {/* salida-ok: las tasas que escribe cada versión son el dato con que se responde; la pregunta es si llevan a la misma decisión */}
                 <Comparador
                     enunciado="Dos maneras de decidir cuál de las dos ofertas —1,8 % mensual, o 24 % nominal anual con capitalización mensual— le cuesta menos al cliente."
                     a={{ etiqueta: 'Versión A · comparar las mensuales', codigo: CMP_MENSUALES }}

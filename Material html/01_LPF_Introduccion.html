@@ -2004,7 +2004,7 @@
                                         </button>
                                     );
                                 })}
-                                {!secuencia.length && <p className="text-xs text-gray-500 italic text-center py-3" style={{ margin: 0 }}>Haga clic en los pasos de la izquierda, en el orden correcto</p>}
+                                {!secuencia.length && <p className="text-xs text-gray-500 italic text-center py-3" style={{ margin: 0 }}>Haga clic en los pasos disponibles, en el orden correcto</p>}
                             </div>
                         </div>
                     </div>
@@ -2099,7 +2099,7 @@
                     <SelectorLenguaje disponibles={langs} activo={langActivo} onCambiar={cambiarLang} />
                     <p className="text-xs text-gray-500 mb-3">
                         <i className="fas fa-hand-pointer mr-1"></i>
-                        Haga clic en un elemento de la izquierda y luego en su pareja de la derecha. Para deshacer, haga clic sobre cualquiera de los dos.
+                        Haga clic en un elemento de la primera lista y luego en su pareja de la segunda. Para deshacer, haga clic sobre cualquiera de los dos.
                     </p>
 
                     <div className="grid md:grid-cols-2 gap-4">
@@ -3292,6 +3292,14 @@ End Sub`,
         /* E1 · la traza del ciclo anterior, una fila por vuelta. Los valores
            NO cambian con el lenguaje: que sean los mismos en los cuatro es
            justamente lo que el ejercicio hace ver. */
+        // El mismo código, sin las líneas de salida declarada: lo que recibe una
+        // traza. El bloque completo, con su salida, es lo que audita
+        // `ejecutar_salidas.py`; mostrada en la traza, la salida regala la última
+        // fila (regla 33 de `verificar.py`). La misma función que en el capítulo 7.
+        const sinSalida = (codigo) => (typeof codigo === 'string'
+            ? codigo.split('\n').filter(l => !/^\s*(\/\/>|#>|'>)/.test(l)).join('\n')
+            : Object.fromEntries(Object.entries(codigo).map(([lang, texto]) => [lang, sinSalida(texto)])));
+
         const TRAZA_CONVERSION = [
             { paso: '1.ª vuelta', numero: '11', residuo: '0', binario: '0' },
             { paso: '2.ª vuelta', numero: '5', residuo: '1', binario: '10' },
@@ -3430,7 +3438,7 @@ End Sub`,
                 <TablaTraza
                     titulo="Traza de las divisiones sucesivas"
                     enunciado={<>El ciclo anterior arranca con <span className="inline-code">numero = 22</span> y <span className="inline-code">binario</span> vacío. Complete el estado de las variables <strong>al terminar cada vuelta</strong> del ciclo.</>}
-                    codigo={CONVERSION_BASES}
+                    codigo={sinSalida(CONVERSION_BASES)}
                     columnas={[
                         { clave: 'paso', titulo: 'Vuelta' },
                         { clave: 'numero', titulo: 'numero' },
@@ -4664,7 +4672,7 @@ End Sub`,
                 <TablaTraza
                     titulo="¿Cuántos meses hasta la meta?"
                     enunciado={<>Un ahorro de $1 000 000 crece al 2 % mensual y la meta es $1 050 000. Complete el estado <strong>al terminar cada vuelta</strong>, incluida la columna <span className="inline-code">saldo &lt; meta</span>, que decide si hay otra vuelta.</>}
-                    codigo={META_AHORRO}
+                    codigo={sinSalida(META_AHORRO)}
                     columnas={[
                         { clave: 'paso', titulo: 'Vuelta' },
                         { clave: 'saldo', titulo: 'saldo' },
@@ -5106,7 +5114,7 @@ End Sub`,
                 <TablaTraza
                     titulo="¿En qué vuelta se rompe?"
                     enunciado={<>El ciclo acumula 0,1 tres veces. En cada vuelta se compara la suma con el valor que <em>debería</em> tener (0,1 · 0,2 · 0,3). La suma ya aparece, redondeada a dos decimales: complete el resultado de la comparación.</>}
-                    codigo={ACUMULA_DECIMOS}
+                    codigo={sinSalida(ACUMULA_DECIMOS)}
                     columnas={[
                         { clave: 'paso', titulo: 'Vuelta' },
                         { clave: 'suma', titulo: 'suma (2 decimales)' },
