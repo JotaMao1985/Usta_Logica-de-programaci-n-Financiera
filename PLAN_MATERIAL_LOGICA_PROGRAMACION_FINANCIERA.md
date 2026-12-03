@@ -5270,3 +5270,33 @@ el iPhone.
   sus valores como `[a, b, c]` y una matriz como `m[fila, columna]`; el VBA de
   `COVARIANZAS` llena la matriz con varias asignaciones por línea, separadas por `:`.
 - **El verificador sigue en 12 fallos**, todos por secciones sin escribir.
+
+### Tarea 17 · Capítulo 7, fases 3 y 4: secciones 1 y 2 · 2026-12-02
+
+- **Sección 1, «Del dato suelto al arreglo»:** abre con el simulador de plazos del
+  capítulo 5, que escribía cada resultado y lo olvidaba; ahora los guarda en un arreglo
+  (`SIM_GUARDA`, cuatro lenguajes). Seis citas, un E2 y un E8. Cumple las promesas de
+  `05…:6546` y `06…:5946`.
+- **Sección 2, «Arreglos de una dimensión»:** la macro de `Dim cuotas(12)` que promedia
+  entre trece; `To`, `LBound`, `UBound`, tamaño; cada lenguaje numera a su modo, con el
+  `IndicesInteractivo`; índices negativos en Python y en R; `Option Base` solo para leer
+  macros ajenas; la casilla que no existe en los tres lenguajes. Diecinueve citas, un E2 y
+  un E3 en cuatro lenguajes. Cumple la promesa de `01…:3849` y explica `memoria[0]`.
+- **Verificador sin contexto (Opus), 25 frases:** 20 respaldadas tal cual; 5 se
+  reescribieron con su redacción («cómo se llega» decía más que «dar valor»; «las demás
+  variables»; «se escribe» por «puede escribirse»; «solo afecta a las matrices» sin «al
+  límite inferior»; «da la salida» y «advierte»).
+- **Ejecutado y no citado**, porque ninguna página lo dice: la casilla sin asignar de un
+  arreglo `Currency` vale 0; `IndexError: list index out of range`; en R, la sexta de
+  cinco da `NA` y no detiene nada.
+- **No ejecutado, y dicho así en el texto:** el fragmento de `Option Base 1`. La
+  instrucción vale para todo el módulo y el arnés pone todos los bloques en uno.
+- **Convenciones del pseudocódigo, fijadas en un recuadro de la sección 2:** `[a, b, c]`
+  crea el arreglo, las casillas se cuentan desde 1 y `Longitud(x)` da el tamaño.
+- **VBA en Excel:** arnés `2fe20ad19f`, ocho bloques; 25 líneas declaradas coinciden y
+  el E3 informa 1 150 000, como dice su explicación.
+- **Comprobado:** `verificar.py --con-salidas --con-pandoc` sin fallos de fuentes ni de
+  salidas (quedan los de cuota y los de las secciones 3 a 7, portada y evaluación);
+  sondas `file`, `375` y `320`; los cuatro ejercicios conducidos por DOM, el E3 en los
+  cuatro lenguajes y con una respuesta mala. La sonda de 375 dio una vez «no montó» y
+  pasó al repetirla.

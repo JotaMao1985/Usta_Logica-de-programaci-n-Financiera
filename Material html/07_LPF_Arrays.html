@@ -3501,9 +3501,8 @@ End Sub`,
            SECCIÓN 1 — DEL DATO SUELTO AL ARREGLO
            Fase 3 del plan de la Tarea 17. El simulador de plazos de la
            sección 5 del capítulo 5, que escribía cada resultado y lo
-           olvidaba, ahora los guarda. Python y R, ejecutados (regla 9). El
-           VBA está POR EJECUTAR en Excel: se corre junto con el de la
-           sección 2, al cierre de la fase 4.
+           olvidaba, ahora los guarda. Ejecutado en los cuatro lenguajes (el VBA,
+           en Excel, el 2026-12-02 con el arnés 2fe20ad19f).
         ============================================================ */
         const SIM_GUARDA = {
             pseudo: `Inicio
@@ -3811,15 +3810,317 @@ End Sub`,
             </div>
         );
 
-        // Sección 2 — «Arreglos de una dimensión». Por escribir en la fase 4 del plan
-        // (PLAN_TAREA17_CAPITULO_07.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           SECCIÓN 2 — ARREGLOS DE UNA DIMENSIÓN
+           Fase 4 del plan de la Tarea 17. Crear el arreglo, desde dónde
+           se cuenta, LBound y UBound, Option Base (solo para leer macros
+           ajenas) y la casilla que no existe. INDICES_LIMITES, que
+           alimenta el IndicesInteractivo, está arriba, con los artefactos.
+           Python y R, con la regla 9; el VBA, en Excel el 2026-12-02 con
+           el arnés 2fe20ad19f: «Error 9 - Subscript out of range», trece
+           casillas con `Dim cuotas(12)` y la casilla 0 en cero salieron así.
+        ============================================================ */
+
+        // El caso de la motivación. Solo VBA: lo ejecuta `ejecutar_vba.py`.
+        const PROMEDIO_TRECE = {
+            vba: `Option Explicit
+
+Sub PromedioDeLasCuotas()
+    Dim cuotas(12) As Currency, suma As Currency, i As Integer
+
+    For i = 1 To 12
+        cuotas(i) = 250000
+        suma = suma + cuotas(i)
+    Next i
+
+    Debug.Print "Va de " & LBound(cuotas) & " a " & UBound(cuotas)
+    '> Va de 0 a 12
+    Debug.Print "Casillas: " & UBound(cuotas) - LBound(cuotas) + 1
+    '> Casillas: 13
+    Debug.Print "La casilla 0, que nadie llenó, vale " & cuotas(0)
+    '> La casilla 0, que nadie llenó, vale 0
+    Debug.Print "Promedio: " & Format(suma / (UBound(cuotas) - LBound(cuotas) + 1), "0.00")
+    '> Promedio: 230769.23
+End Sub`,
+        };
+
+        // Cuántos elementos hay y cuál es el último, sin escribir el número.
+        const TAMANO_Y_ULTIMA = {
+            pseudo: `Inicio
+    cuotas <- [310000, 295000, 280000, 265000, 250000]
+    n <- Longitud(cuotas)
+
+    Escribir "Elementos: ", n
+    //> Elementos: 5
+    Escribir "Ultima: ", cuotas[n]
+    //> Ultima: 250000
+Fin`,
+            python: `cuotas = [310000, 295000, 280000, 265000, 250000]
+n = len(cuotas)
+
+print("Elementos:", n)
+#> Elementos: 5
+print("Ultima:", cuotas[n - 1])
+#> Ultima: 250000`,
+            r: `cuotas <- c(310000, 295000, 280000, 265000, 250000)
+n <- length(cuotas)
+
+cat("Elementos:", n, "\\n")
+#> Elementos: 5
+cat("Ultima:", cuotas[n], "\\n")
+#> Ultima: 250000`,
+            vba: `Option Explicit
+
+Sub TamanoYUltima()
+    Dim cuotas(1 To 5) As Currency, n As Long
+
+    cuotas(1) = 310000
+    cuotas(2) = 295000
+    cuotas(3) = 280000
+    cuotas(4) = 265000
+    cuotas(5) = 250000
+    n = UBound(cuotas) - LBound(cuotas) + 1
+
+    Debug.Print "Elementos: " & n
+    '> Elementos: 5
+    Debug.Print "Ultima: " & cuotas(UBound(cuotas))
+    '> Ultima: 250000
+End Sub`,
+        };
+
+        // El mismo índice negativo, en los dos lenguajes que lo aceptan.
+        const NEGATIVO_PYTHON = {
+            python: `cuotas = [310000, 295000, 280000, 265000, 250000]
+
+print(cuotas[-1])
+#> 250000
+print(cuotas[-2])
+#> 265000`,
+        };
+        const NEGATIVO_R = {
+            r: `cuotas <- c(310000, 295000, 280000, 265000, 250000)
+
+print(cuotas[-1])
+#> [1] 295000 280000 265000 250000`,
+        };
+
+        // La sexta de cinco cuotas. En Python no declara salida: se detiene.
+        const FUERA_PYTHON = {
+            python: `cuotas = [310000, 295000, 280000, 265000, 250000]
+
+print(cuotas[5])`,
+        };
+        const FUERA_R = {
+            r: `cuotas <- c(310000, 295000, 280000, 265000, 250000)
+
+print(cuotas[6])
+#> [1] NA
+print(cuotas[6] + 1000)
+#> [1] NA`,
+        };
+        const FUERA_VBA = {
+            vba: `Option Explicit
+
+Sub LaSextaCuota()
+    Dim cuotas(1 To 5) As Currency
+
+    On Error GoTo Fallo
+    cuotas(5) = 250000
+    Debug.Print "Sexta: " & cuotas(6)
+    Exit Sub
+
+Fallo:
+    Debug.Print "Error"; Err.Number; "- "; Err.Description
+    '> Error 9 - Subscript out of range
+End Sub`,
+        };
+
+        // Lo que la página de Option Base muestra en su ejemplo. No se ejecutó:
+        // la instrucción vale para todo el módulo, y el arnés de pruebas pone
+        // todos los bloques en uno solo.
+        const OPTION_BASE_AJENA = `Option Base 1
+
+Sub MacroHeredada()
+    Dim cuotas(12) As Currency      ' aquí va de 1 a 12
+End Sub`;
+
+        /* E3 · el total de cinco cuotas con un límite del ciclo copiado de otro
+           lenguaje. Ejecutado: pseudocódigo, R y VBA informan 1 150 000 (falta
+           la quinta); Python, 1 090 000 (falta la primera). El real es
+           1 400 000. El VBA, con `--incluir ERROR_SUMA_LINEAS`. */
+        const ERROR_SUMA_LINEAS = {
+            pseudo: [
+                'Inicio',
+                '    cuotas <- [310000, 295000, 280000, 265000, 250000]',
+                '    total <- 0',
+                '    Para i <- 1 Hasta 4 Hacer',
+                '        total <- total + cuotas[i]',
+                '    FinPara',
+                '    Escribir "Total del acuerdo: ", total',
+                'Fin',
+            ],
+            python: [
+                'cuotas = [310000, 295000, 280000, 265000, 250000]',
+                'total = 0',
+                'for i in range(1, len(cuotas)):',
+                '    total = total + cuotas[i]',
+                'print("Total del acuerdo:", total)',
+            ],
+            r: [
+                'cuotas <- c(310000, 295000, 280000, 265000, 250000)',
+                'total <- 0',
+                'for (i in 1:4) {',
+                '  total <- total + cuotas[i]',
+                '}',
+                'cat("Total del acuerdo:", total, "\\n")',
+            ],
+            vba: [
+                'Sub TotalDelAcuerdo()',
+                '    Dim cuotas(1 To 5) As Currency, total As Currency, i As Integer',
+                '    cuotas(1) = 310000',
+                '    cuotas(2) = 295000',
+                '    cuotas(3) = 280000',
+                '    cuotas(4) = 265000',
+                '    cuotas(5) = 250000',
+                '    For i = 1 To 4',
+                '        total = total + cuotas(i)',
+                '    Next i',
+                '    Debug.Print "Total del acuerdo: " & total',
+                'End Sub',
+            ],
+        };
+        const ERROR_SUMA_LINEA_OK = { pseudo: 4, python: 3, r: 3, vba: 8 };
+        const explicacionSuma = (linea, mala, buena, queFalta, informa) => (
+            <>
+                La <strong>línea {linea}</strong>, <span className="inline-code">{mala}</span>. Cada casilla que el
+                ciclo visita existe, y por eso nada falla; pero el ciclo no las visita todas. {queFalta} El programa
+                informa {informa} y no 1 400 000. El arreglo es <span className="inline-code">{buena}</span>, que toma
+                los límites del arreglo en vez de escribirlos.
+            </>
+        );
+        const ERROR_SUMA_EXPLICACION = {
+            pseudo: explicacionSuma(4, 'Para i <- 1 Hasta 4 Hacer', 'Para i <- 1 Hasta Longitud(cuotas) Hacer', 'El 4 viene de un lenguaje que cuenta desde 0, donde la última de cinco casillas es la 4; aquí la última es la 5, y se queda sin sumar.', '1 150 000'),
+            python: explicacionSuma(3, 'for i in range(1, len(cuotas)):', 'for i in range(len(cuotas)):', 'El 1 viene de un lenguaje que cuenta desde 1; en Python la primera casilla es la 0, y se queda sin sumar.', '1 090 000'),
+            r: explicacionSuma(3, 'for (i in 1:4) {', 'for (i in seq_along(cuotas)) {', 'El 4 viene de un lenguaje que cuenta desde 0, donde la última de cinco casillas es la 4; en R la última es la 5, y se queda sin sumar.', '1 150 000'),
+            vba: explicacionSuma(8, 'For i = 1 To 4', 'For i = LBound(cuotas) To UBound(cuotas)', 'El 4 viene de un lenguaje que cuenta desde 0, donde la última de cinco casillas es la 4; este arreglo va de 1 a 5, y la quinta se queda sin sumar.', '1 150 000'),
+        };
+
         const Cap2Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita. Lo que sigue es su artefacto, puesto aquí en la
-                    fase 2 para poder probarlo, y el código que produjo sus cifras.
+                <Motivacion icon="fa-list-ol"
+                    gancho="Si el arreglo se declaró con un 12, ¿por qué tiene trece casillas?">
+                    Una analista hereda una macro que promedia las doce cuotas de un crédito, todas de
+                    250 000. La declaración dice <span className="inline-code">Dim cuotas(12)</span>, el ciclo
+                    llena de la 1 a la 12 y el promedio divide la suma entre el número de casillas. El
+                    resultado es 230 769,23. Ninguna cifra está mal escrita. El arreglo tiene trece
+                    casillas, y la primera, que nadie llenó, vale cero.
+                </Motivacion>
+
+                <h3>Crear el arreglo</h3>
+                <p>
+                    En la sección 1 el arreglo apareció ya creado. En VBA se declara, como cualquier
+                    variable, y la diferencia es que normalmente hay que decir su tamaño. Una matriz con
+                    el tamaño especificado es de tamaño fijo; una cuyo tamaño puede cambiar mientras el
+                    programa corre es dinámica <Cita k="microsoft2018declararmatrices" loc="En este artículo" />.
+                    Esta sección trata las de tamaño fijo; las dinámicas son la sección 5. Si la
+                    declaración no dice de qué tipo son los elementos, son
+                    {' '}<span className="inline-code">Variant</span> <Cita k="microsoft2018declararmatrices" loc="Declarar una matriz fija" />.
+                    Por eso las declaraciones de este capítulo terminan
+                    en <span className="inline-code">As Currency</span> o <span className="inline-code">As Double</span>,
+                    como las de cualquier variable desde el capítulo 6.
+                </p>
+                <p>
+                    En Python y en R no hay declaración: la lista y el vector nacen al escribir sus
+                    valores, como en la sección 1. El pseudocódigo del curso hace lo mismo.
+                </p>
+
+                <Box type="info" label="El pseudocódigo de este capítulo">
+                    Tres convenciones, que valen de aquí en adelante. Un arreglo se crea escribiendo sus
+                    valores entre corchetes: <span className="inline-code">cuotas &lt;- [310000, 295000, 280000]</span>.
+                    Sus casillas se cuentan desde 1. Y <span className="inline-code">Longitud(cuotas)</span> dice
+                    cuántas tiene.
                 </Box>
+
+                <h3>Desde dónde se cuenta</h3>
+                <p>
+                    El número entre paréntesis de la macro no es el tamaño. Según Microsoft, por omisión
+                    una matriz se indexa empezando en cero, de modo que el límite superior de una matriz
+                    de 365 elementos es 364 y no 365 <Cita k="microsoft2018usingarrays" loc="In this article" />.
+                    El 12 de la macro es entonces el índice de la última casilla, y la primera es la 0.
+                    Esta es la macro de la analista, ejecutada:
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={PROMEDIO_TRECE.vba} />
+
+                <p>
+                    Las doce cuotas suman 3 000 000. Entre doce, el promedio es 250 000; entre trece, 230 769,23.
+                    La casilla 0 vale cero sin que nadie se lo haya asignado: así la mostró Excel en esta
+                    ejecución, igual que el capítulo 6 mostró que una variable numérica recién declarada
+                    vale cero.
+                </p>
+                <p>
+                    La misma página ofrece otra opción: el límite inferior se puede fijar de forma explícita con
+                    la cláusula <span className="inline-code">To</span> <Cita k="microsoft2018usingarrays" loc="Changing the lower bound" />.
+                    {' '}<span className="inline-code">Dim cuotas(1 To 12) As Currency</span> tiene doce casillas, de
+                    la 1 a la 12, y lo dice en la propia línea.
+                </p>
+
+                <Box type="info" label="Criterio del docente">
+                    En este curso todo arreglo de VBA se declara con sus dos límites, y el primero es 1:
+                    {' '}<span className="inline-code">Dim cuotas(1 To 12)</span>. Las cuotas, los meses y las filas
+                    de la hoja se cuentan desde 1, y la declaración queda diciendo lo mismo que el
+                    pseudocódigo. Es una convención de este material, no una regla de VBA.
+                </Box>
+
+                <h3>Preguntarle al arreglo por sus límites</h3>
+                <p>
+                    Los límites no hay que recordarlos: se preguntan.
+                    {' '}<span className="inline-code">LBound</span> devuelve el menor subíndice disponible para la
+                    dimensión indicada de una matriz <Cita k="microsoft2018lbound" loc="In this article" />,
+                    y <span className="inline-code">UBound</span>, el mayor <Cita k="microsoft2018ubound" loc="En este artículo" />.
+                    Las dos se usan juntas para determinar el tamaño de una matriz <Cita k="microsoft2018ubound" loc="Observaciones" />.
+                    La cuenta es la de cualquier intervalo de enteros: el mayor menos el menor, más uno. De 0 a 12
+                    hay 12 − 0 + 1 = 13 casillas; de 1 a 12, 12 − 1 + 1 = 12.
+                </p>
+                <p>
+                    Python y R no tienen límite inferior que preguntar, porque en cada uno es siempre el
+                    mismo. Preguntan directamente el tamaño:
+                    {' '}<span className="inline-code">len()</span> sirve para las
+                    listas <Cita k="psf2026introduccion" loc="3.1.3. Listas" />,
+                    y <span className="inline-code">length(x)</span> es el número de elementos
+                    de <span className="inline-code">x</span> <Cita k="rcoreteam2026introduccion" loc="2.2 Vector arithmetic" />.
+                </p>
+
+                <CodeTabs bloques={TAMANO_Y_ULTIMA} titulo="Cuántas cuotas hay y cuál es la última" />
+
+                <p>
+                    Ninguna de las cuatro versiones escribe el 5. Si mañana el acuerdo tiene ocho cuotas,
+                    cambia la línea que crea el arreglo y las demás siguen sirviendo. Compare la línea de
+                    la última cuota en las cuatro pestañas: tres piden la casilla <span className="inline-code">n</span> y
+                    Python pide la <span className="inline-code">n - 1</span>.
+                </p>
+
+                <Ejercicio tipo="E2"><MCQ
+                    pregunta={<>Un módulo de VBA, sin ninguna instrucción <span className="inline-code">Option Base</span>, declara <span className="inline-code">Dim pagos(24) As Currency</span>. ¿Qué escribe <span className="inline-code">Debug.Print UBound(pagos) - LBound(pagos) + 1</span>?</>}
+                    opciones={[
+                        { texto: '24: el número de la declaración es el tamaño.', correcta: false, justificacion: 'El número de la declaración es el índice de la última casilla, no cuántas hay. Sería el tamaño si la primera fuera la 1, y sin la cláusula To la primera es la 0.' },
+                        { texto: '25: las casillas van de la 0 a la 24.', correcta: true, justificacion: 'Sin la cláusula To, la primera casilla es la 0 y el 24 es la última. La cuenta es 24 − 0 + 1 = 25. Es el caso de la macro de las trece casillas, con otro número.' },
+                        { texto: '23: se descuentan la primera y la última.', correcta: false, justificacion: 'La fórmula no descuenta ninguna: resta los dos límites y suma uno, justamente para contar los dos extremos.' },
+                        { texto: '1: LBound y UBound devuelven lo mismo en un arreglo recién declarado.', correcta: false, justificacion: 'Los límites los fija la declaración, no lo que se haya guardado. Un arreglo recién declarado ya tiene todas sus casillas.' },
+                    ]}
+                /></Ejercicio>
+
+                <h3>Cada lenguaje numera a su modo</h3>
+                <p>
+                    El capítulo 1 lo dejó anunciado: cada lenguaje numera las posiciones a su modo. En
+                    Python, <span className="inline-code">s[i]</span> es el elemento i-ésimo
+                    de <span className="inline-code">s</span> contando desde el
+                    origen 0 <Cita k="psf2026tipos" loc="Common Sequence Operations" />. En R, un índice entero
+                    positivo tiene que estar entre 1 y la longitud del vector,
+                    y <span className="inline-code">x[6]</span> es el sexto
+                    componente <Cita k="rcoreteam2026introduccion" loc="2.7 Index vectors; selecting and modifying subsets of a data set" />.
+                    VBA numera desde donde diga la declaración. El pseudocódigo del curso, desde 1.
+                </p>
 
                 <IndicesInteractivo
                     nombre="cuotas"
@@ -3827,6 +4128,120 @@ End Sub`,
                     nota={<Fuente ilustrativo />}
                 />
                 <CodeTabs bloques={INDICES_LIMITES} titulo="Las mismas cinco cuotas, en código" />
+
+                <p>
+                    El valor es el mismo en los cinco casos; lo que cambia es el número con que se pide.
+                    Eso explica el <span className="inline-code">memoria[0]</span> del capítulo 1: aquel arreglo
+                    representaba la memoria del computador, y su índice era una dirección, que empieza en
+                    cero. Aquí los índices cuentan cuotas, y la primera cuota es la 1.
+                </p>
+                <p>
+                    Python y R aceptan además índices negativos, y los entienden al revés. En Python, un
+                    índice negativo es relativo al final de la
+                    secuencia <Cita k="psf2026tipos" loc="Common Sequence Operations" />:
+                    {' '}<span className="inline-code">cuotas[-1]</span> es la última cuota. En R, un índice negativo
+                    indica los valores que se excluyen, no los que se
+                    incluyen <Cita k="rcoreteam2026introduccion" loc="2.7 Index vectors; selecting and modifying subsets of a data set" />:
+                    {' '}<span className="inline-code">cuotas[-1]</span> es todo el vector menos la primera.
+                </p>
+
+                <CodeBlock lang="python" plegable={false} code={NEGATIVO_PYTHON.python} />
+                <CodeBlock lang="r" plegable={false} code={NEGATIVO_R.r} />
+
+                <h3>Option Base, para leer macros ajenas</h3>
+                <p>
+                    Hay otra manera de cambiar el primer índice en VBA, y conviene reconocerla porque
+                    aparece en macros heredadas. <span className="inline-code">Option Base</span> se usa a nivel
+                    de módulo para declarar el límite inferior por omisión de los subíndices de las
+                    matrices <Cita k="microsoft2018optionbase" loc="In this article" />. Como la base por omisión es 0,
+                    la instrucción nunca es obligatoria; si se usa, debe ir antes de cualquier procedimiento, y
+                    solo afecta al límite inferior de las matrices del módulo donde está <Cita k="microsoft2018optionbase" loc="Remarks" />.
+                    En el ejemplo de esa página, con <span className="inline-code">Option Base 1</span> un arreglo
+                    declarado solo con su límite superior empieza en 1 <Cita k="microsoft2018optionbase" loc="Example" />.
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={OPTION_BASE_AJENA} />
+
+                <p>
+                    Este fragmento no se ejecutó para el capítulo; lo que dice su comentario es lo que
+                    muestra el ejemplo de Microsoft. La misma página señala que la
+                    cláusula <span className="inline-code">To</span> es una forma más flexible de controlar el
+                    intervalo de los subíndices <Cita k="microsoft2018optionbase" loc="Remarks" />.
+                </p>
+
+                <Box type="warn" label="Antes de leer un arreglo de una macro ajena">
+                    A juicio del docente, <span className="inline-code">Dim cuotas(12)</span> no se puede leer
+                    sola: su primera casilla depende de una línea que está al comienzo del módulo, quizá
+                    cientos de líneas más arriba. Mire primero si el módulo
+                    dice <span className="inline-code">Option Base 1</span>. Ninguna rutina de este curso la usa.
+                </Box>
+
+                <h3>Pedir una casilla que no existe</h3>
+                <p>
+                    El acuerdo tiene cinco cuotas y el programa pide la sexta. Los tres lenguajes responden
+                    distinto. En VBA, los elementos de una matriz solo son accesibles dentro de sus
+                    intervalos definidos, y un subíndice mayor o menor que el intervalo posible produce el
+                    error 9 <Cita k="microsoft2019subindice" loc="In this article" />:
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={FUERA_VBA.vba} />
+
+                <p>
+                    Python lanza <span className="inline-code">IndexError</span> cuando un subíndice de una
+                    secuencia está fuera de
+                    rango <Cita k="psf2026excepciones" loc="Concrete exceptions > exception IndexError" />.
+                    Este bloque se detuvo en su última línea con el
+                    mensaje <span className="inline-code">IndexError: list index out of range</span>; recuerde que
+                    en Python la sexta casilla sería la 5:
+                </p>
+
+                <CodeBlock lang="python" plegable={false} code={FUERA_PYTHON.python} />
+
+                <p>
+                    R no se detiene. En esta ejecución respondió <span className="inline-code">NA</span>, su
+                    marca de dato faltante, y siguió; la operación que usó ese valor
+                    dio <span className="inline-code">NA</span> también:
+                </p>
+
+                <CodeBlock lang="r" plegable={false} code={FUERA_R.r} />
+
+                <Box type="warn" label="El que no avisa">
+                    A juicio del docente, de las tres respuestas la de R es la que más cuidado pide. VBA y
+                    Python detienen el programa en la línea del error. R entrega
+                    un <span className="inline-code">NA</span> que viaja por los cálculos siguientes, y el
+                    problema se nota lejos de donde ocurrió.
+                </Box>
+
+                <Ejercicio tipo="E3"><DetectaError
+                    titulo="Un total que no llega"
+                    enunciado={<>La rutina suma las cinco cuotas de un acuerdo de pago, que valen 1 400 000 en total. Se tradujo desde otro lenguaje, y quien la tradujo copió un límite del ciclo sin ajustarlo. Corre sin ningún mensaje. <strong>Ubique la línea, diga qué clase de error es y anticipe qué pasa con el total.</strong></>}
+                    lineas={ERROR_SUMA_LINEAS}
+                    lineaCorrecta={ERROR_SUMA_LINEA_OK}
+                    tipos={[
+                        'De sintaxis: el lenguaje rechaza la línea y la rutina no arranca.',
+                        'De índice: el ciclo pide una casilla que no existe.',
+                        'De límites: el ciclo no recorre todas las casillas.',
+                        'De inicialización: el total no tenía valor cuando se le sumó.',
+                    ]}
+                    tipoCorrecto={2}
+                    consecuencias={[
+                        'Se detiene con un error de índice y no informa ningún total.',
+                        'Informa un total mayor que el real: una cuota se suma dos veces.',
+                        'Informa un total menor que el real: una cuota no se suma.',
+                        'Informa el total correcto: el límite del ciclo no cambia la suma.',
+                    ]}
+                    consecuenciaCorrecta={2}
+                    explicacion={ERROR_SUMA_EXPLICACION}
+                    impacto={<>Al cliente se le informa una deuda menor que la que firmó, y el programa no dio ninguna señal. Un índice fuera de rango habría detenido la rutina en VBA y en Python; un ciclo que se queda corto no detiene nada en ningún lenguaje. Por eso los límites del ciclo se le preguntan al arreglo en vez de escribirse a mano.</>}
+                /></Ejercicio>
+
+                <Box type="tip" label="Lo que queda de esta sección">
+                    El número de una declaración de VBA sin <span className="inline-code">To</span> es el último
+                    índice, no el tamaño. En este curso los arreglos de VBA se declaran
+                    con <span className="inline-code">(1 To n)</span>. Python cuenta desde 0; R y el pseudocódigo,
+                    desde 1. Los límites y el tamaño se le preguntan al arreglo. Y pedir una casilla que no
+                    existe detiene a VBA y a Python, pero no a R.
+                </Box>
             </div>
         );
 
@@ -4147,32 +4562,74 @@ End Sub`,
     <script type="application/json" id="lp-referencias">
 {
   "v": 2,
-  "huella": "a67fe7dc009dc4758c9a4ec45c2b59d7825b7398af02829acf7aa8ed9667de4d",
-  "sello": "b8a934816df5a9242429dee291a77e8f0c729ae407accf05a20a7aa8278a9277",
+  "huella": "ac3890e48c95d08a3f96fb92e70caafecf95e656872f62337b48a721b5f930c9",
+  "sello": "8c9d6d2b15c892f5f7d99e234ffdda65b845a27bf9b2d9d152f9b228f0e9040a",
   "orden": [
+    "microsoft2018optionbase",
+    "microsoft2018ubound",
+    "microsoft2018lbound",
     "microsoft2018declararmatrices",
     "microsoft2018usingarrays",
+    "microsoft2019subindice",
     "psf2026introduccion",
+    "psf2026excepciones",
+    "psf2026tipos",
     "rcoreteam2026introduccion"
   ],
   "entradas": {
-    "microsoft2018declararmatrices": {
+    "microsoft2018optionbase": {
       "autor": "Microsoft",
       "anio": "2018a",
-      "html": "Microsoft. (2018a, diciembre 21). \u003cem>Declaración de matrices (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\">https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\u003c/a>",
-      "plano": "Microsoft. (2018a, diciembre 21). Declaración de matrices (VBA). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays"
+      "html": "Microsoft. (2018a, diciembre 3). \u003cem>Option Base statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement\u003c/a>",
+      "plano": "Microsoft. (2018a, diciembre 3). Option Base statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement"
+    },
+    "microsoft2018ubound": {
+      "autor": "Microsoft",
+      "anio": "2018b",
+      "html": "Microsoft. (2018b, diciembre 13). \u003cem>Función UBound (Visual Basic para Aplicaciones)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function\">https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function\u003c/a>",
+      "plano": "Microsoft. (2018b, diciembre 13). Función UBound (Visual Basic para Aplicaciones). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/ubound-function"
+    },
+    "microsoft2018lbound": {
+      "autor": "Microsoft",
+      "anio": "2018c",
+      "html": "Microsoft. (2018c, diciembre 13). \u003cem>LBound function (Visual Basic for Applications)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function\u003c/a>",
+      "plano": "Microsoft. (2018c, diciembre 13). LBound function (Visual Basic for Applications). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lbound-function"
+    },
+    "microsoft2018declararmatrices": {
+      "autor": "Microsoft",
+      "anio": "2018d",
+      "html": "Microsoft. (2018d, diciembre 21). \u003cem>Declaración de matrices (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\">https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays\u003c/a>",
+      "plano": "Microsoft. (2018d, diciembre 21). Declaración de matrices (VBA). Microsoft Learn. https://learn.microsoft.com/es-es/office/vba/language/concepts/getting-started/declaring-arrays"
     },
     "microsoft2018usingarrays": {
       "autor": "Microsoft",
-      "anio": "2018b",
-      "html": "Microsoft. (2018b, diciembre 26). \u003cem>Using arrays (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\u003c/a>",
-      "plano": "Microsoft. (2018b, diciembre 26). Using arrays (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays"
+      "anio": "2018e",
+      "html": "Microsoft. (2018e, diciembre 26). \u003cem>Using arrays (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays\u003c/a>",
+      "plano": "Microsoft. (2018e, diciembre 26). Using arrays (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays"
+    },
+    "microsoft2019subindice": {
+      "autor": "Microsoft",
+      "anio": "2019",
+      "html": "Microsoft. (2019, agosto 14). \u003cem>Subscript out of range (Error 9)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9\u003c/a>",
+      "plano": "Microsoft. (2019, agosto 14). Subscript out of range (Error 9). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/subscript-out-of-range-error-9"
     },
     "psf2026introduccion": {
       "autor": "Python Software Foundation",
-      "anio": "2026",
-      "html": "Python Software Foundation. (2026, diciembre 1). \u003cem>3. Una introducción informal a Python\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/tutorial/introduction.html\">https://docs.python.org/es/3/tutorial/introduction.html\u003c/a>",
-      "plano": "Python Software Foundation. (2026, diciembre 1). 3. Una introducción informal a Python. Documentación de Python 3.15.2. https://docs.python.org/es/3/tutorial/introduction.html"
+      "anio": "2026a",
+      "html": "Python Software Foundation. (2026a, diciembre 1). \u003cem>3. Una introducción informal a Python\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/tutorial/introduction.html\">https://docs.python.org/es/3/tutorial/introduction.html\u003c/a>",
+      "plano": "Python Software Foundation. (2026a, diciembre 1). 3. Una introducción informal a Python. Documentación de Python 3.15.2. https://docs.python.org/es/3/tutorial/introduction.html"
+    },
+    "psf2026excepciones": {
+      "autor": "Python Software Foundation",
+      "anio": "2026b",
+      "html": "Python Software Foundation. (2026b, diciembre 1). \u003cem>Built-in Exceptions\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/builtins/exceptions.html\">https://docs.python.org/es/3/builtins/exceptions.html\u003c/a>",
+      "plano": "Python Software Foundation. (2026b, diciembre 1). Built-in Exceptions. Documentación de Python 3.15.2. https://docs.python.org/es/3/builtins/exceptions.html"
+    },
+    "psf2026tipos": {
+      "autor": "Python Software Foundation",
+      "anio": "2026c",
+      "html": "Python Software Foundation. (2026c, diciembre 1). \u003cem>Built-in Types\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/builtins/stdtypes.html\">https://docs.python.org/es/3/builtins/stdtypes.html\u003c/a>",
+      "plano": "Python Software Foundation. (2026c, diciembre 1). Built-in Types. Documentación de Python 3.15.2. https://docs.python.org/es/3/builtins/stdtypes.html"
     },
     "rcoreteam2026introduccion": {
       "autor": "R Core Team",
