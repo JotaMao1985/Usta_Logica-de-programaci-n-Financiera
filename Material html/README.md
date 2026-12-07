@@ -494,8 +494,9 @@ El código que reciben `TablaTraza` (`codigo`) y `Comparador` (`a.codigo`,
 trae la respuesta: en una traza, la salida final es la última fila que el
 estudiante llena. Cuando el ejercicio reutiliza un bloque auditado —que debe
 conservar su salida, porque es lo que ejecutan `ejecutar_salidas.py` y
-`ejecutar_vba.py`—, el código se pasa por `sinSalida`, un auxiliar local del
-capítulo (está en el 1 y en el 7; no es de LP-CORE):
+`ejecutar_vba.py`—, el código se pasa por `sinSalida`, que es de LP-CORE desde
+el 2026-12-07 (antes era un auxiliar copiado en los capítulos 1 y 7) y admite
+una cadena o un objeto por lenguaje:
 
 ```jsx
 <TablaTraza codigo={sinSalida(META_AHORRO)} … />

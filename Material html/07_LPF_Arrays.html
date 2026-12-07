@@ -1536,6 +1536,16 @@
             return lecturasNumericas(a).some(fa => Math.abs(fa - fb) <= tol);
         };
 
+        // El mismo código, sin las líneas de salida declarada (`//>`, `#>`, `'>`).
+        // Admite una cadena o un objeto por lenguaje. Las trazas y los comparadores
+        // reciben el código así: el bloque completo, con su salida, es lo que
+        // auditan `ejecutar_salidas.py` y `ejecutar_vba.py`, pero mostrada en el
+        // ejercicio la salida regala la última fila o la respuesta (regla 33 de
+        // `verificar.py`).
+        const sinSalida = (codigo) => (typeof codigo === 'string'
+            ? codigo.split('\n').filter(l => !/^\s*(\/\/>|#>|'>)/.test(l)).join('\n')
+            : Object.fromEntries(Object.entries(codigo).map(([lang, texto]) => [lang, sinSalida(texto)])));
+
         const TablaTraza = ({ titulo = 'Prueba de escritorio', enunciado, codigo, lang = 'pseudo', columnas, filas, ocultas = [], pista, exigeRespuesta = false }) => {
             // `codigo` y la columna `instruccion` de cada fila admiten un objeto
             // {pseudo, python, r, vba}. Los VALORES de las variables no: son los
@@ -2814,14 +2824,6 @@
         // Espacio duro en los miles y signo menos tipográfico, como en la prosa.
         const enMiles = (n) => (n < 0 ? '−' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
         const conComa = (x, decimales = 2) => (x < 0 ? '−' : '') + Math.abs(x).toFixed(decimales).replace('.', ',');
-        // El mismo código, sin las líneas de salida declarada. Las trazas y los
-        // comparadores lo reciben así: el bloque completo, con su salida, es lo
-        // que auditan `ejecutar_salidas.py` y `ejecutar_vba.py`, pero mostrada en
-        // el ejercicio la salida regala la última fila o la respuesta (visto en el
-        // iPhone el 2026-12-03).
-        const sinSalida = (codigo) => (typeof codigo === 'string'
-            ? codigo.split('\n').filter(l => !/^\s*(\/\/>|#>|'>)/.test(l)).join('\n')
-            : Object.fromEntries(Object.entries(codigo).map(([lang, texto]) => [lang, sinSalida(texto)])));
         const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo'];
 
         /* ------------------------------------------------------------
