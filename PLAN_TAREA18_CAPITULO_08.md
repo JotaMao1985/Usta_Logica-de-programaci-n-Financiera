@@ -1,0 +1,298 @@
+# Plan · Tarea 18 — Capítulo 8, «Funciones»
+
+**Fecha:** 2026-12-07. **Estado:** presentado; espera la aprobación del docente (punto de
+control 0). No se ha escrito contenido del capítulo.
+
+**Archivo:** `Material html/08_LPF_Funciones.html`. **No existe.**
+
+**Modelo:** `PLAN_TAREA17_CAPITULO_07.md`. Mismo método: cada sección se escribe una sola
+vez, ya con sus citas, su código ejecutado y sus ejercicios probados.
+
+---
+
+## 0. Qué no se reabre
+
+Zotero como autoridad, APA 7 generado, solo se cita lo leído, las seis clases de
+afirmación, los ejercicios de interpretación E1–E8, la librería LP-CORE estampada, la
+paleta institucional, la pestaña `vba` por defecto en los capítulos 6 a 8, el banco de
+Moodle solo en la carpeta del curso (no se sube a GitHub ni se importa a Moodle sin su
+orden).
+
+### Datos del syllabus, textuales
+
+Fila «FUNCIONES» de `Syllabus Logica de Programacion Financiera.xlsx`:
+
+| Campo | Texto |
+|---|---|
+| Contenido | FUNCIONES: tipos según argumentos y retorno, implementación. |
+| Estrategia | Cuestionario en Moodle "Funciones VBA" del link y video de Recursos didácticos. |
+| Horas | 10 horas |
+| Evaluación | Actividad H5P subida en Moodle |
+| Recurso | Link «Funciones» de tutorialspoint (`vba_functions.htm`) y video «Curso VBA Excel Procedimientos Function I» (YouTube) |
+
+Resultado de aprendizaje: RA2. El enlace y el video van a «Para practicar»: no respaldan
+nada (regla 5 de la política).
+
+### Lo que dice el plan maestro (§5, capítulo 8)
+
+Siete secciones: (1) modularidad, (2) `Sub` frente a `Function` y el valor de retorno,
+(3) paso de argumentos, `ByVal` frente a `ByRef`, (4) argumentos opcionales y
+`ParamArray`, (5) ámbito de las variables y función pura, (6) UDF visibles desde la hoja,
+(7) casos: VPN, TIR, cuota fija y tasa efectiva como UDF, contrastadas con las nativas de
+Excel. Tres artefactos: `ByValByRefVisualizer`, `UDFEnAccion`, `DescomposicionSVG`. Ocho
+cloze de Moodle. Gancho (§4 bis): una función usada en cuarenta hojas se corrige una vez.
+
+### Lo que hereda del capítulo 7
+
+- Pseudocódigo con casillas desde 1, `[a, b, c]`, `Longitud(x)`, `Para Cada … En … Hacer`,
+  `m[fila, columna]`, `Filas(m)`, `Columnas(m)`, `Agregar(arreglo, valor)`.
+- VBA con los dos límites declarados (`Dim cuota(1 To 12)`), sin `Option Base`.
+- Python con listas, sin `numpy`; R con vectores y `matrix`.
+- El código de una traza o de un comparador pasa por `sinSalida`, que es de LP-CORE
+  (regla 33).
+- Los artefactos no calculan lo que muestran: copian cifras de bloques ejecutados.
+- Lo ejecutado y no citado se dice así; lo visto en un solo equipo, también.
+
+## 1. Estado medido (2026-12-07, `main` en `d5b5ab9`)
+
+| Qué | Medida |
+|---|---|
+| Archivo del capítulo | no existe |
+| `index.html` | el capítulo 8 figura como pendiente: «Funciones» |
+| `Function`, `ByVal`, `ByRef`, `Optional`, `ParamArray`, `Call`, `Static`, `WorksheetFunction` en el código de los capítulos 1 a 7 | cero apariciones. `Function` solo se nombra en prosa (`06…:4086`, `07…:6691`) |
+| Rutinas de VBA de los capítulos 1 a 7 | todas son `Sub` sin parámetros |
+| `def` en Python y `function(` en R definidos por el material | ninguno |
+| Gramática del pseudocódigo en LP-CORE | ya reconoce `Funcion`, `FinFuncion`, `Procedimiento`, `FinProcedimiento`, `Retornar` y `Llamar` |
+| Icono `FunctionSquare` | ya está en LP-CORE |
+| Arnés `ejecutar_vba.py` | reconoce `Sub`, `Function` y `Property`, y renombra los procedimientos con sufijo `_b<N>`. Nunca ha corrido un bloque con varias rutinas que se llaman entre sí ni una función llamada desde una celda |
+| Referencias en Zotero (`referencias.json`) | 134 |
+| Fuentes leídas que tocan el tema | `microsoft2018sub` (leída), `microsoft2026vbal` (leídas solo las secciones 5.6.9.x), `psf2026controlflujo` y `psf2026faq` (leídas para otros pasajes), `rcoreteam2026lenguaje` y `rcoreteam2026introduccion` |
+| Páginas de `Function`, `Call`, `ByVal`/`ByRef`, `Optional`, `ParamArray`, ámbito, `Static`, UDF, `Application.Volatile`, `WorksheetFunction`, ni de las funciones financieras de Excel | ninguna en Zotero |
+| Libros con capítulo de funciones | Walkenbach 2010, Roman 2002 y Amelot 2007 tienen el acceso sin diligenciar; Joyanes 2003 y Cairó 2005, «impreso». De ninguno hay un pasaje copiado |
+| Fuentes de finanzas (VPN, TIR, criterio de elección) | ninguna en Zotero |
+| Hilo «La cuota fija como función del capítulo 8» en el vault | abierto desde el 2026-11-19 |
+| Banco Moodle | no existe `rmd/cap08` |
+
+## 2. Hallazgos
+
+### H1 · El estudiante lleva siete capítulos llamando funciones que nadie le definió
+
+`MsgBox`, `InputBox`, `UBound`, `Longitud`, `sum`, `len`, `round` y otras. Ha usado
+funciones como cajas cerradas y ha escrito solo rutinas `Sub` sin parámetros. Como en los
+capítulos 6 y 7, este no presenta el tema desde cero: abre lo que ya se usó. La sección 1
+parte de bloques ya publicados (el plan de pagos y la TIR del capítulo 5).
+
+### H2 · Las promesas hechas al capítulo 8 son contrato
+
+| De dónde | Qué promete | Sección que la cumple |
+|---|---|---|
+| Cap. 5, `2810`, `5212`–`5327`, `5725` | La fórmula de la cuota fija «se toma como dada» y «el capítulo 8 la convierte en una función» | 1 y 7 |
+| Cap. 5, `3164` | El VPN de la TIR se calcula con un ciclo dentro del ciclo porque «el pseudocódigo no llama a ninguna función, que son del capítulo 8» | 7 |
+| Cap. 6, `4086`–`4089` | `Sub` no devuelve valor y `Function` sí; las funciones son del capítulo 8 | 2 |
+| Cap. 6, `5615` | Step Over se aprovecha «cuando una rutina llama a otras» | 2 |
+| Cap. 7, `6689`–`6692` | Partir un problema en piezas con nombre, `Sub` frente a `Function`, cómo se pasan los datos y «qué pasa cuando lo que se le pasa es un arreglo» | 1, 2 y 3 |
+
+### H3 · Los cuatro lenguajes no hacen lo mismo, y aquí menos que nunca
+
+| Tema | Lo que hay que decir de cada uno (por verificar en la fuente y ejecutando) |
+|---|---|
+| `Sub` y `Function` | Solo VBA los separa con dos palabras. En Python y en R todo es función; hay que decir qué devuelve la que «no devuelve nada» |
+| `ByVal` y `ByRef` | Solo VBA lo declara. Python y R tienen cada uno su regla, y ninguna es «por valor» ni «por referencia» a secas |
+| Opcionales y `ParamArray` | Valores por defecto y número variable de argumentos existen en Python y en R con otra forma |
+| Ámbito | Niveles de procedimiento y de módulo en VBA; reglas propias en Python y en R |
+| UDF | Solo VBA y Excel. Un solo lenguaje, como la sección 5 del capítulo 6 y la 6 del 7, y se dice por qué |
+
+La sección 3 no se puede traducir línea por línea: el mismo programa da resultados
+distintos según el lenguaje, y esa diferencia es el contenido. El pseudocódigo necesita
+una convención propia para decir cómo se pasa un argumento (decisión 1).
+
+### H4 · Casi no hay fuentes leídas
+
+Hay que leer e importar, a ojo, entre 25 y 35 páginas. La lista exacta, con el
+identificador verificado de cada una, se la presento antes de importar. Temas por buscar:
+
+- **Microsoft, lenguaje VBA:** instrucción `Function`; instrucción `Call`; llamar
+  procedimientos `Sub` y `Function`; escribir un `Sub` y una `Function`; argumentos con
+  nombre y opcionales; `ParamArray`; pasar argumentos de forma eficiente (`ByVal` y
+  `ByRef`); `IsMissing`; ámbito y visibilidad; vida de las variables; `Static`; `Public` y
+  `Private`; `Exit`; el error de tipo en un argumento `ByRef`. De MS-VBAL, las secciones de
+  declaración de procedimientos y de paso de parámetros.
+- **Microsoft, Excel:** funciones personalizadas (qué puede y qué no puede hacer una
+  función llamada desde una celda); `Application.Volatile`; el objeto `WorksheetFunction`
+  y sus métodos de valor presente, tasa interna, pago y tasa efectiva; las páginas de
+  ayuda de las funciones de hoja correspondientes.
+- **Python:** del tutorial, definir funciones, valores por defecto, argumentos por
+  palabra clave y listas de argumentos; ámbitos y espacios de nombres; de las preguntas
+  frecuentes, cómo se pasan los argumentos. Dos de esas páginas ya están en Zotero y solo
+  hay que leer las secciones nuevas.
+- **R:** de *R Language Definition*, funciones, evaluación de argumentos y ámbito; de
+  *An Introduction to R*, escribir funciones propias. Las dos ya están en Zotero.
+- **Libros:** solo se citan si usted hace llegar las páginas (decisión 5).
+
+### H5 · La sección 7 hace afirmaciones de finanzas sin fuente
+
+El E7 del plan maestro pregunta cuál de dos proyectos se elige con VPN positivo y TIR
+distinta. La respuesta es un criterio de evaluación de proyectos, y en Zotero no hay
+nada que lo respalde. Es la misma situación de la matriz de covarianzas del capítulo 7
+(decisión 6). Lo que sí cabe sin fuente de finanzas: datos inventados y declarados, la
+aritmética a la vista y la comparación ejecutada entre la función propia y la nativa.
+
+### H6 · Comparar con las funciones nativas depende de convenciones que hay que leer
+
+El E4 del plan maestro (UDF propia frente a la nativa: ¿dan lo mismo?, ¿cuándo difieren?)
+solo se puede escribir después de leer en la ayuda de Excel qué convención usa cada
+función (en qué periodo descuenta el primer flujo, qué signo devuelve un pago, cuándo se
+rinde una búsqueda iterativa) y de ejecutar las dos en Excel. Ninguna diferencia se
+afirma de memoria. Si una no aparece documentada, se muestra como ejecutada y se dice así.
+
+### H7 · El syllabus pide una clasificación que el plan maestro no nombra
+
+«Tipos según argumentos y retorno»: con o sin argumentos, con o sin valor devuelto. Cabe
+en la sección 2 como una tabla de dos por dos con un ejemplo de cada casilla. El título
+del plan maestro no cambia.
+
+### H8 · Las herramientas no han pasado nunca por este tipo de código
+
+Se mide en la fase 1, antes de escribir ninguna sección:
+
+1. `ejecutar_vba.py` con un bloque de varias rutinas que se llaman entre sí: si el
+   sufijo `_b<N>` renombra también las llamadas, y qué pasa con una variable de módulo,
+   con `Static` y con `Optional`.
+2. Una función llamada desde una celda. El arnés lee la ventana Inmediato; una UDF
+   devuelve su valor a la hoja. Hay que ver si basta con escribir la fórmula desde VBA y
+   leer el valor de la celda, y qué separador de argumentos acepta el Excel de este equipo.
+3. `ejecutar_salidas.py` con definiciones de función en Python y en R.
+4. `TablaTraza` con una traza que cruza dos rutinas (las variables de quien llama y las
+   de la función, a la vez). Si no sirve tal cual, la traza se arma con columnas de los
+   dos ámbitos; si eso tampoco alcanza, es un cambio de LP-CORE y se decide en el punto
+   de control 1.
+5. La gramática del pseudocódigo: si la convención de la decisión 1 pide una palabra
+   que LP-CORE no resalta, añadirla obliga a reestampar los siete capítulos.
+
+### H9 · `UDFEnAccion` no puede ser una hoja donde se escribe cualquier fórmula
+
+Una hoja simulada que acepte lo que el estudiante teclee tendría que calcular en
+JavaScript, y sus cifras no saldrían de Excel. Contradice la regla que dejó el
+capítulo 7. Es la decisión 3.
+
+### H10 · Es el último capítulo
+
+La evaluación no tiene un «Lo que viene». Cierra el curso: hay que decidir qué va ahí
+(decisión 8). Y al cerrar se cotejan el punto de control E del plan maestro (las 34 horas
+del RA2, todo el VBA ejecutado en Excel) y las promesas de los siete capítulos que sigan
+abiertas en el vault.
+
+## 3. Decisiones que le pido
+
+1. **Cómo dice el pseudocódigo que un argumento se pasa por valor o por referencia.**
+   Recomiendo: `Funcion nombre(a, b)` … `Retornar x` … `FinFuncion`, y
+   `Procedimiento` … `FinProcedimiento` para la rutina que no devuelve nada; los
+   argumentos se pasan por valor salvo que el parámetro lleve la marca `Ref`. Así el
+   pseudocódigo dice lo mismo que el VBA con `ByVal` y `ByRef` escritos. La palabra exacta
+   de la marca se fija en el punto de control 1, con la medida de H8.5. Alternativa: que
+   el pseudocódigo no distinga y la sección 3 sea solo de los tres lenguajes.
+2. **`ByVal` y `ByRef` en el VBA del curso.** Recomiendo escribir siempre uno de los dos,
+   como se escriben siempre los dos límites de un arreglo, y enseñar lo que pasa cuando
+   no se escribe ninguno solo para leer macros ajenas (y como el E3 del plan maestro).
+3. **`UDFEnAccion`.** Recomiendo una hoja simulada con fórmulas y argumentos elegidos de
+   una lista, cuyos resultados se copian de la ejecución en Excel; o una hoja libre que
+   calcula en el navegador, declarada como simulación.
+4. **Importar a Zotero** las páginas de H4 que se lean en la fase 1; la lista exacta se
+   la presento antes de importar, como en el capítulo 7.
+5. **Los libros.** ¿Puede hacerme llegar el capítulo de funciones o subprogramas de
+   Joyanes 2003 o Cairó 2005, o el de procedimientos `Function` de Walkenbach 2010 (fotos
+   o escaneo)? Si no, van a «Para profundizar» sin citarse. La misma pregunta quedó sin
+   respuesta en el capítulo 7.
+6. **VPN frente a TIR (el E7 de la sección 7).** Recomiendo mantener el caso con datos
+   inventados, mostrar que los dos indicadores pueden ordenar distinto dos proyectos y
+   redactar el criterio de elección como criterio del docente; o usted aporta una fuente
+   de evaluación de proyectos y se cita.
+7. **Las siete secciones del plan maestro,** ¿se mantienen? Recomiendo mantenerlas, con
+   la tabla de H7 en la sección 2 y el arreglo como argumento en la 3. La recursividad no
+   está en el syllabus ni en el plan maestro: recomiendo dejarla fuera.
+8. **El cierre del curso** en la evaluación, en lugar de «Lo que viene». Recomiendo un
+   recuadro corto que recorra los ocho capítulos con remisiones cotejadas, sin anunciar
+   nada que el curso no tenga.
+9. **El ritmo de los puntos de control.** Recomiendo agrupados: tras la fase 1, tras los
+   artefactos, tras la sección 3 (el tono y el concepto más difícil), tras la 5, tras la
+   7 y el final.
+10. **El banco.** Borradores en el vault y copia a `Banco Moodle/` con su orden, como en
+    los capítulos 6 y 7; sin push. La actividad H5P y el cuestionario de Moodle que nombra
+    el syllabus son suyos: este plan no los produce.
+
+## 4. Fases
+
+Una rama por fase, cada una sobre la anterior, desde `claude/mystifying-hofstadter-781c4b`.
+Nada se fusiona a `main` hasta el cierre.
+
+- **Fase 0 — Plan.** ⏸ Punto de control 0 (este documento).
+- **Fase 1 — Inventario, fuentes, archivo y medidas.** Notas de hilo por cada promesa de
+  H2; lectura de las páginas de H4, con sus pasajes copiados en el vault y cotejados
+  contra la página; lista para importar a Zotero (se presenta, no se importa); ficha
+  `Cap 08` y conceptos; archivo creado desde `lp-base.html` con la demostración retirada,
+  `CONFIG` y `curriculum` contra la fila del syllabus; las cinco medidas de H8; reparto
+  fino de ejercicios. Escribir en el vault desde este worktree pide su permiso.
+  ⏸ **Punto de control 1.** Aquí se para.
+- **Fase 2 — Los tres artefactos**, locales del capítulo, con datos ejecutados en los
+  cuatro lenguajes (VBA en Excel). Sondas a 320 y 375 px. ⏸ Punto de control 2.
+- **Fases 3 a 9 — Una sección por fase**, con motivación, texto citado, código ejecutado
+  en los cuatro lenguajes, ejercicios conducidos hasta el veredicto con respuesta buena
+  y mala, verificador sin contexto para las frases citadas, notas del vault y registro
+  de afirmaciones. ⏸ Tras las fases 5, 7 y 9 (decisión 9).
+- **Fase 10 — Portada, evaluación, glosario y cierre del curso.** E6, cuestionario de
+  diez respondido entero, tabla de convenciones del pseudocódigo de funciones.
+- **Fase 11 — Coherencia hacia atrás, banco y teléfono.** Promesas de H2 cotejadas y sus
+  hilos cerrados; las frases de los capítulos 5, 6 y 7 que digan «según el plan del
+  curso» sobre el capítulo 8, revisadas contra lo escrito; ocho borradores de cloze en el
+  vault; todo el VBA en Excel; sondas en sus modos; recorrido en el iPhone; `index.html`.
+- **Fase 12 — Lectura crítica final y fusión.** Lectores sin contexto que recalculan las
+  cifras de la prosa, los ejercicios y los distractores; punto de control E del plan
+  maestro. ⏸ Punto de control final.
+
+## 5. Secciones y cuota de ejercicios — distribución tentativa
+
+| | E1 | E2 | E3 | E4 | E5 | E6 | E7 | E8 |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Cuota del curso | 3–4 | 2–4 | 2 | 1–2 | 1–2 | 1 | 2 | 1–2 |
+| Previsto | 3 | 3 | 2 | 2 | 1 | 1 | 2 | 2 |
+
+| Sección | Contenido | Artefacto | Ejercicios previstos |
+|---|---|---|---|
+| 1 · Modularidad | La fórmula de la cuota repetida en varias rutinas del capítulo 5; partir en piezas con nombre | `DescomposicionSVG` | E8 |
+| 2 · `Sub` y `Function` | Valor devuelto; cómo se llama cada una; la tabla de H7; Step Over | — | E2, E8 (cinco escenarios) |
+| 3 · Paso de argumentos | `ByVal` y `ByRef`; qué hace Python y qué hace R; el arreglo como argumento | `ByValByRefVisualizer` | E1, E2, E3 (`ByRef` sin querer) |
+| 4 · Opcionales y `ParamArray` | Valor por defecto, argumento omitido, argumentos con nombre, número variable | — | E2, E5 |
+| 5 · Ámbito y función pura | Variable local, de módulo, `Static`; la función que depende de algo que no recibe | — | E1, E3 |
+| 6 · UDF (solo VBA) | Llamar la función desde una celda; lo que una UDF no puede hacer; recálculo | `UDFEnAccion` | E4 (propia frente a nativa) |
+| 7 · Casos financieros | Cuota fija, VPN, TIR que llama al VPN, tasa efectiva; contraste con las nativas | — | E1, E4, E7 ×2 |
+| Evaluación | Cuestionario de diez, glosario, cierre del curso | — | E6 |
+
+Fijos por el plan maestro: el E3 de `ByRef`, el E4 de la UDF frente a la nativa, el E8 de
+los cinco escenarios y el E7 de VPN y TIR. El reparto fino se fija en el punto de
+control 1.
+
+**Cloze de Moodle (8, del plan maestro):** valor devuelto, variable de quien llama tras
+`ByRef`, lo mismo con `ByVal`, `Sub` o `Function`, alcance de una variable de módulo,
+resultado de una UDF de VPN, argumento opcional omitido, orden de evaluación con
+funciones anidadas. Cada clave se rehace ejecutando el código impreso.
+
+## 6. Riesgos
+
+| | Riesgo | Qué se hace |
+|---|---|---|
+| R1 | Capítulo apoyado solo en documentación del fabricante | Decisión 5; se declara en la ficha |
+| R2 | Afirmaciones de finanzas sin fuente en la sección 7 | Decisiones 6 y H6 |
+| R3 | La sección 3 dice de Python o de R algo que solo es cierto de VBA | Cada lenguaje, con su fuente leída y su ejecución; verificador sin contexto |
+| R4 | El arnés no ejecuta rutinas que se llaman, o una UDF desde la celda | Se mide en la fase 1; si hay que cambiar `ejecutar_vba.py`, con su prueba negativa y en el README |
+| R5 | La traza de dos ámbitos o la marca del pseudocódigo obligan a tocar LP-CORE | Se mide en la fase 1 y se decide en el punto de control 1 |
+| R6 | Las ejecuciones en Excel piden control de pantalla y que usted esté presente | Se agrupan al final de cada fase; Excel se cierra sin guardar al terminar |
+| R7 | Otras sesiones trabajan en el repositorio | Rama propia; `git add` con rutas explícitas |
+
+## 7. Lo que este plan no hace
+
+- No sube el banco a GitHub ni toca Moodle; no produce la actividad H5P.
+- No importa nada a Zotero sin presentarle antes la lista.
+- No cambia LP-CORE ni el arnés sin decidirlo en un punto de control.
+- No escribe en el vault desde el worktree sin su permiso.
+- No trata recursividad, clases ni manejo de errores dentro de funciones, salvo que
+  usted lo pida.
