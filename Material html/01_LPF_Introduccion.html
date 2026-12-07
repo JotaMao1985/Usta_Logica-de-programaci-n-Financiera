@@ -1535,6 +1535,16 @@
             return lecturasNumericas(a).some(fa => Math.abs(fa - fb) <= tol);
         };
 
+        // El mismo código, sin las líneas de salida declarada (`//>`, `#>`, `'>`).
+        // Admite una cadena o un objeto por lenguaje. Las trazas y los comparadores
+        // reciben el código así: el bloque completo, con su salida, es lo que
+        // auditan `ejecutar_salidas.py` y `ejecutar_vba.py`, pero mostrada en el
+        // ejercicio la salida regala la última fila o la respuesta (regla 33 de
+        // `verificar.py`).
+        const sinSalida = (codigo) => (typeof codigo === 'string'
+            ? codigo.split('\n').filter(l => !/^\s*(\/\/>|#>|'>)/.test(l)).join('\n')
+            : Object.fromEntries(Object.entries(codigo).map(([lang, texto]) => [lang, sinSalida(texto)])));
+
         const TablaTraza = ({ titulo = 'Prueba de escritorio', enunciado, codigo, lang = 'pseudo', columnas, filas, ocultas = [], pista, exigeRespuesta = false }) => {
             // `codigo` y la columna `instruccion` de cada fila admiten un objeto
             // {pseudo, python, r, vba}. Los VALORES de las variables no: son los
@@ -3292,13 +3302,6 @@ End Sub`,
         /* E1 · la traza del ciclo anterior, una fila por vuelta. Los valores
            NO cambian con el lenguaje: que sean los mismos en los cuatro es
            justamente lo que el ejercicio hace ver. */
-        // El mismo código, sin las líneas de salida declarada: lo que recibe una
-        // traza. El bloque completo, con su salida, es lo que audita
-        // `ejecutar_salidas.py`; mostrada en la traza, la salida regala la última
-        // fila (regla 33 de `verificar.py`). La misma función que en el capítulo 7.
-        const sinSalida = (codigo) => (typeof codigo === 'string'
-            ? codigo.split('\n').filter(l => !/^\s*(\/\/>|#>|'>)/.test(l)).join('\n')
-            : Object.fromEntries(Object.entries(codigo).map(([lang, texto]) => [lang, sinSalida(texto)])));
 
         const TRAZA_CONVERSION = [
             { paso: '1.ª vuelta', numero: '11', residuo: '0', binario: '0' },

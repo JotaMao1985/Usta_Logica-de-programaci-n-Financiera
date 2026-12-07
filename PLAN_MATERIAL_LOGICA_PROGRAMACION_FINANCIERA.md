@@ -5476,3 +5476,22 @@ Con la orden del docente de proceder con lo abierto. En la rama `claude/cap07-fa
 - **Sin decidir:** `sinSalida` vive copiado en dos capítulos. Llevarlo a LP-CORE, o
   hacer que `TablaTraza` quite la salida por su cuenta, es un cambio de la librería que
   no se hizo.
+
+### Librería y flujo de publicación: `sinSalida` a LP-CORE y acciones al día · 2026-12-07
+
+- **Decidido por el docente:** `sinSalida` pasa a LP-CORE como auxiliar que cada traza
+  llama de forma explícita; `TablaTraza` y `Comparador` no cambian de comportamiento.
+- **Hecho:** la función, idéntica, está en `lp-core-extra.jsx`, antes de `TablaTraza`;
+  se quitaron las dos copias locales (capítulos 1 y 7), se ensambló la plantilla y se
+  reestamparon los siete capítulos. Regenerar la plantilla después de estampar el
+  capítulo 1 no mueve un byte. El README (regla 33) dice dónde vive ahora.
+- **Flujo de Pages:** `checkout` v4 → v7, `configure-pages` v5 → v6,
+  `upload-pages-artifact` v3 → v5 y `deploy-pages` v4 → v5, las versiones vigentes
+  según las notas de publicación de cada acción, leídas el 2026-12-07. Las anteriores
+  corrían sobre Node 20, con aviso de obsolescencia. Desde la v4,
+  `upload-pages-artifact` deja fuera los archivos ocultos: `.gitignore`, `.nojekyll` y
+  `.claude/launch.json.example` ya no se publican, y el sitio no los usa.
+- **Comprobado:** `verificar.py --con-salidas --con-pandoc`, los siete en verde y sin
+  avisos; sonda `file` en los siete capítulos y `320` en el 1 y el 7, sin errores de
+  JavaScript. El flujo solo se puede probar publicando: su resultado va en la nota de
+  la fusión.
