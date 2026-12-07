@@ -1,7 +1,9 @@
 # Plan · Tarea 18 — Capítulo 8, «Funciones»
 
 **Fecha:** 2026-12-07. **Estado:** presentado; espera la aprobación del docente (punto de
-control 0). No se ha escrito contenido del capítulo.
+control 0). No se ha escrito contenido del capítulo. Revisado el mismo día con tres
+ajustes que propuso la sesión del capítulo 7 a pedido del docente (H8.6, la lectura por
+tandas de H4 y la decisión 6); siguen siendo propuesta hasta que él decida.
 
 **Archivo:** `Material html/08_LPF_Funciones.html`. **No existe.**
 
@@ -108,8 +110,13 @@ una convención propia para decir cómo se pasa un argumento (decisión 1).
 
 ### H4 · Casi no hay fuentes leídas
 
-Hay que leer e importar, a ojo, entre 25 y 35 páginas. La lista exacta, con el
-identificador verificado de cada una, se la presento antes de importar. Temas por buscar:
+Hay que leer e importar, a ojo, entre 25 y 35 páginas, pero no todas antes del primer
+punto de control. **En la fase 1 se lee solo lo que necesitan las decisiones 1 y 2 y la
+sección 3:** `Function`, la llamada de procedimientos, `ByVal` y `ByRef` (con el caso
+del arreglo como argumento) y cómo pasan los argumentos Python y R; a ojo, entre 8 y 12
+páginas. Lo demás se lee en la fase de su sección. Cada tanda trae su lista para Zotero,
+con el identificador verificado de cada página, y se presenta antes de importar. Temas
+por buscar:
 
 - **Microsoft, lenguaje VBA:** instrucción `Function`; instrucción `Call`; llamar
   procedimientos `Sub` y `Function`; escribir un `Sub` y una `Function`; argumentos con
@@ -168,6 +175,13 @@ Se mide en la fase 1, antes de escribir ninguna sección:
    de control 1.
 5. La gramática del pseudocódigo: si la convención de la decisión 1 pide una palabra
    que LP-CORE no resalta, añadirla obliga a reestampar los siete capítulos.
+6. **El mismo arreglo pasado a una función en los cuatro lenguajes,** modificado dentro
+   y leído después por quien llama. Queda por comprobar si VBA admite un arreglo como
+   parámetro `ByVal`: se lee en la documentación de Microsoft y se ejecuta en Excel; hoy
+   no está verificado y no se afirma. Si no lo admite, el caso que prometió el capítulo 7
+   es justo el que rompe «por valor salvo marca `Ref`» y «siempre `ByVal` o `ByRef`».
+   Por eso las decisiones 1 y 2 se cierran en el punto de control 1, con esta medida a
+   la vista, y no antes.
 
 ### H9 · `UDFEnAccion` no puede ser una hoja donde se escribe cualquier fórmula
 
@@ -190,23 +204,30 @@ abiertas en el vault.
    argumentos se pasan por valor salvo que el parámetro lleve la marca `Ref`. Así el
    pseudocódigo dice lo mismo que el VBA con `ByVal` y `ByRef` escritos. La palabra exacta
    de la marca se fija en el punto de control 1, con la medida de H8.5. Alternativa: que
-   el pseudocódigo no distinga y la sección 3 sea solo de los tres lenguajes.
+   el pseudocódigo no distinga y la sección 3 sea solo de los tres lenguajes. **Hoy solo
+   le pido la dirección; la convención se cierra en el punto de control 1,** con la
+   medida del arreglo (H8.6).
 2. **`ByVal` y `ByRef` en el VBA del curso.** Recomiendo escribir siempre uno de los dos,
    como se escriben siempre los dos límites de un arreglo, y enseñar lo que pasa cuando
    no se escribe ninguno solo para leer macros ajenas (y como el E3 del plan maestro).
+   También se cierra en el punto de control 1: depende de lo que VBA permita con un
+   arreglo (H8.6).
 3. **`UDFEnAccion`.** Recomiendo una hoja simulada con fórmulas y argumentos elegidos de
    una lista, cuyos resultados se copian de la ejecución en Excel; o una hoja libre que
    calcula en el navegador, declarada como simulación.
-4. **Importar a Zotero** las páginas de H4 que se lean en la fase 1; la lista exacta se
-   la presento antes de importar, como en el capítulo 7.
+4. **Importar a Zotero** las páginas de H4 por tandas: la de la fase 1 y luego la de
+   cada sección, cada una con su lista presentada antes de importar.
 5. **Los libros.** ¿Puede hacerme llegar el capítulo de funciones o subprogramas de
    Joyanes 2003 o Cairó 2005, o el de procedimientos `Function` de Walkenbach 2010 (fotos
-   o escaneo)? Si no, van a «Para profundizar» sin citarse. La misma pregunta quedó sin
-   respuesta en el capítulo 7.
-6. **VPN frente a TIR (el E7 de la sección 7).** Recomiendo mantener el caso con datos
-   inventados, mostrar que los dos indicadores pueden ordenar distinto dos proyectos y
-   redactar el criterio de elección como criterio del docente; o usted aporta una fuente
-   de evaluación de proyectos y se cita.
+   o escaneo)? Si no llegan, van a «Para profundizar» sin citarse y no se vuelve a
+   preguntar. La misma pregunta quedó sin respuesta en el capítulo 7.
+6. **VPN frente a TIR (el E7 de la sección 7).** Primero le pido una fuente: ¿puede
+   aportar el capítulo de un texto de evaluación de proyectos o de matemáticas
+   financieras que trate la elección entre proyectos con VPN y TIR? Con las páginas,
+   entra a Zotero, se lee y la sección 7 queda citada. Si no hay fuente antes de la fase
+   de esa sección, el respaldo es el de antes: caso con datos inventados, mostrar que
+   los dos indicadores pueden ordenar distinto dos proyectos y redactar el criterio de
+   elección como criterio del docente.
 7. **Las siete secciones del plan maestro,** ¿se mantienen? Recomiendo mantenerlas, con
    la tabla de H7 en la sección 2 y el arreglo como argumento en la 3. La recursividad no
    está en el syllabus ni en el plan maestro: recomiendo dejarla fuera.
@@ -227,15 +248,18 @@ Nada se fusiona a `main` hasta el cierre.
 
 - **Fase 0 — Plan.** ⏸ Punto de control 0 (este documento).
 - **Fase 1 — Inventario, fuentes, archivo y medidas.** Notas de hilo por cada promesa de
-  H2; lectura de las páginas de H4, con sus pasajes copiados en el vault y cotejados
-  contra la página; lista para importar a Zotero (se presenta, no se importa); ficha
-  `Cap 08` y conceptos; archivo creado desde `lp-base.html` con la demostración retirada,
-  `CONFIG` y `curriculum` contra la fila del syllabus; las cinco medidas de H8; reparto
-  fino de ejercicios. Escribir en el vault desde este worktree pide su permiso.
+  H2; lectura de la primera tanda de H4 (lo que piden las decisiones 1 y 2 y la
+  sección 3), con sus pasajes copiados en el vault y cotejados contra la página; lista
+  para importar a Zotero (se presenta, no se importa); ficha `Cap 08` y conceptos;
+  archivo creado desde `lp-base.html` con la demostración retirada, `CONFIG` y
+  `curriculum` contra la fila del syllabus; las seis medidas de H8; convención del
+  pseudocódigo y regla de `ByVal`/`ByRef` propuestas con esas medidas; reparto fino de
+  ejercicios. Escribir en el vault desde este worktree pide su permiso.
   ⏸ **Punto de control 1.** Aquí se para.
 - **Fase 2 — Los tres artefactos**, locales del capítulo, con datos ejecutados en los
   cuatro lenguajes (VBA en Excel). Sondas a 320 y 375 px. ⏸ Punto de control 2.
-- **Fases 3 a 9 — Una sección por fase**, con motivación, texto citado, código ejecutado
+- **Fases 3 a 9 — Una sección por fase**, con la lectura de sus fuentes y su lista para
+  Zotero al empezar, motivación, texto citado, código ejecutado
   en los cuatro lenguajes, ejercicios conducidos hasta el veredicto con respuesta buena
   y mala, verificador sin contexto para las frases citadas, notas del vault y registro
   de afirmaciones. ⏸ Tras las fases 5, 7 y 9 (decisión 9).
@@ -281,7 +305,8 @@ funciones anidadas. Cada clave se rehace ejecutando el código impreso.
 | | Riesgo | Qué se hace |
 |---|---|---|
 | R1 | Capítulo apoyado solo en documentación del fabricante | Decisión 5; se declara en la ficha |
-| R2 | Afirmaciones de finanzas sin fuente en la sección 7 | Decisiones 6 y H6 |
+| R2 | Afirmaciones de finanzas sin fuente en la sección 7 | Decisión 6 (primero se pide la fuente) y H6 |
+| R8 | La sección 4 (opcionales y `ParamArray`) es la más delgada frente al syllabus | Puede quedar corta; se mira en el punto de control 1 si se funde con la 2 o la 3 |
 | R3 | La sección 3 dice de Python o de R algo que solo es cierto de VBA | Cada lenguaje, con su fuente leída y su ejecución; verificador sin contexto |
 | R4 | El arnés no ejecuta rutinas que se llaman, o una UDF desde la celda | Se mide en la fase 1; si hay que cambiar `ejecutar_vba.py`, con su prueba negativa y en el README |
 | R5 | La traza de dos ámbitos o la marca del pseudocódigo obligan a tocar LP-CORE | Se mide en la fase 1 y se decide en el punto de control 1 |
