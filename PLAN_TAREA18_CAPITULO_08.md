@@ -1,11 +1,12 @@
 # Plan · Tarea 18 — Capítulo 8, «Funciones»
 
-**Fecha:** 2026-12-07. **Estado:** presentado; espera la aprobación del docente (punto de
-control 0). No se ha escrito contenido del capítulo. Revisado el mismo día con tres
-ajustes que propuso la sesión del capítulo 7 a pedido del docente (H8.6, la lectura por
-tandas de H4 y la decisión 6); siguen siendo propuesta hasta que él decida.
+**Fecha:** 2026-12-07. **Estado:** aprobado por el docente el 2026-12-07 («Aprobado,
+fase 1»), con los tres ajustes que propuso la sesión del capítulo 7 (H8.6, la lectura por
+tandas de H4 y la decisión 6). Fase 1 hecha el mismo día; su resultado está en la §8 y
+espera el punto de control 1. Siguen sin respuesta suya: los libros (decisión 5), la
+fuente de VPN y TIR (decisión 6) y el permiso para escribir en el vault.
 
-**Archivo:** `Material html/08_LPF_Funciones.html`. **No existe.**
+**Archivo:** `Material html/08_LPF_Funciones.html`. Esqueleto creado en la fase 1.
 
 **Modelo:** `PLAN_TAREA17_CAPITULO_07.md`. Mismo método: cada sección se escribe una sola
 vez, ya con sus citas, su código ejecutado y sus ejercicios probados.
@@ -321,3 +322,105 @@ funciones anidadas. Cada clave se rehace ejecutando el código impreso.
 - No escribe en el vault desde el worktree sin su permiso.
 - No trata recursividad, clases ni manejo de errores dentro de funciones, salvo que
   usted lo pida.
+
+## 8. Fase 1 — resultado (2026-12-07), para el punto de control 1
+
+Rama `claude/cap08-fase1`.
+
+### Hecho
+
+- **Archivo.** `08_LPF_Funciones.html` creado desde `lp-base.html`, con la demostración
+  retirada (ningún identificador de la plantilla queda), `CONFIG` contra la fila
+  «FUNCIONES» del syllabus (10 horas, RA2) y siete secciones vacías. `migrar.py` lo da
+  al día; `estampar_referencias.py` le quitó la isla de la plantilla. Sonda `file` y
+  `320`: nueve lecciones, cero errores. El verificador marca 12 fallos, todos por vacío
+  (cuota y motivaciones); los siete capítulos publicados siguen en verde. No está
+  enlazado desde `index.html`.
+- **Lectura, primera tanda.** 13 páginas (9 de Microsoft Learn, 2 de docs.python.org y
+  2 manuales de R), 75 pasajes con localizador, 142 fragmentos comprobados por código
+  contra el HTML descargado, con prueba negativa (un pasaje alterado no pasa). Ocho
+  páginas son nuevas para Zotero; cinco ya estaban. **No se importó nada.**
+- **Inventario de promesas.** Las cinco de H2, cotejadas línea por línea.
+
+### Las seis medidas de H8
+
+| | Medida | Resultado |
+|---|---|---|
+| 1 | Arnés con rutinas que se llaman | El sufijo `_b<N>` renombra definiciones, llamadas y la asignación del valor devuelto. `Optional`, argumentos con nombre, `Static` y `ParamArray` corren. **Falla** con una variable de módulo (hueco 1) |
+| 2 | Función llamada desde una celda | Funciona: se escribe la fórmula desde VBA y se lee el valor de la celda; la celda recalcula al cambiar la que usa. **Falla** con el nombre renombrado (hueco 2). No se midió el separador de argumentos: va en la fase de la sección 6 |
+| 3 | `ejecutar_salidas.py` con funciones | Corre Python y R con `def` y `function` sin cambios |
+| 4 | `TablaTraza` con dos ámbitos | Sirve tal cual: las columnas son libres, así que una traza puede llevar las variables de quien llama y las de la función. LP-CORE no se toca |
+| 5 | Gramática del pseudocódigo | `Funcion`, `FinFuncion`, `Procedimiento`, `FinProcedimiento`, `Retornar` y `Llamar` ya se resaltan. `Ref` no. Tampoco se resaltan `Cada` ni `En`, que el capítulo 7 ya usa: una palabra sin color tiene precedente y no obliga a reestampar |
+| 6 | El mismo arreglo, en los cuatro lenguajes | Ver abajo |
+
+**Medida 6, ejecutada** (Python y R de este equipo; Excel para Mac de este equipo):
+
+| Caso | VBA | Python | R |
+|---|---|---|---|
+| La rutina cambia una casilla del arreglo recibido | Quien llama ve el cambio, con `ByRef` y sin escribir nada | Quien llama ve el cambio | Quien llama no lo ve, hasta que asigna lo devuelto |
+| Arreglo como parámetro `ByVal` | No compila: «Array argument must be ByRef», al terminar de escribir la línea | no aplica | no aplica |
+| Proteger el arreglo | Copiado a un `Variant` y pasado `ByVal`, el original no cambia | Reasignar el parámetro dentro no cambia la lista de quien llama | Es lo que hace siempre |
+| Un dato suelto | `ByVal` no lo cambia; `ByRef` y sin palabra, sí; entre paréntesis propios, no | No cambia | No cambia |
+
+Lo confirma la documentación leída: Microsoft dice que un arreglo entero «must be passed
+ByRef» y que `ByRef` es el valor por omisión; el tutorial de Python, que los argumentos
+se pasan por valor «donde el valor es siempre una referencia a un objeto»; *R Language
+Definition*, que la semántica es de llamada por valor.
+
+### Huecos de las herramientas
+
+1. **El arnés no compila si un bloque declara una variable de módulo.** Deja la
+   declaración donde está, después de los procedimientos de la cabecera, y VBA responde
+   «Only comments may appear after End Sub, End Function, or End Property». El guion
+   renombraba esas variables desde siempre, pero ningún capítulo había traído una. Sin
+   arreglo, la sección 5 (ámbito) no se puede auditar. Un prototipo que sube las
+   declaraciones a la cabecera del módulo corrió bien en Excel (arnés `c07cec602a`); está
+   fuera del repositorio. `ejecutar_vba.py` no se tocó.
+2. **El arnés no renombra dentro de las cadenas**, y hace bien, pero una fórmula
+   `"=Doble(21)"` escrita desde VBA queda apuntando a un nombre que ya no existe y la
+   celda da `Error 2029`. Con el nombre renombrado a mano dio 42. La sección 6 necesita
+   una salida: que el guion renombre las fórmulas marcadas, o que los bloques de UDF
+   vayan en un arnés propio sin sufijo.
+3. **Un `comparar` colgado tumbó Excel.** Con el error de compilación del hueco 1, Excel
+   mostró el aviso y el guion esperó sin límite. Al detener el proceso y pulsar Reset en
+   el editor, Excel se cerró con el informe de errores de Microsoft. Solo estaba abierto
+   el libro de pruebas. Conviene que `comparar` tenga un tiempo máximo y diga que mire la
+   pantalla.
+4. **`preparar` pisa el portapapeles** sin avisar. Se guardó y se devolvió a mano.
+5. **Error en la documentación de Microsoft**, por si se cita: en «Passing arguments
+   efficiently» el texto dice «variable S» donde el ejemplo usa `N`; y el ejemplo de
+   `ParamArray` de «Function statement» supone límite inferior 1 para el arreglo, lo que
+   hay que ejecutar antes de afirmarlo.
+6. **Mis sondas declararon mal dos cosas**, y las herramientas las cazaron: R imprime el
+   valor devuelto por una función llamada sola en la consola, y `Debug.Print` de un
+   número deja el espacio del signo.
+
+### Lo que propongo cerrar en este punto de control
+
+1. **Decisión 1, la convención del pseudocódigo.** `Funcion nombre(a, b)` … `Retornar x`
+   … `FinFuncion`; `Procedimiento nombre(a, b)` … `FinProcedimiento`; un dato suelto se
+   pasa por valor salvo que el parámetro lleve `Ref`; **un arreglo entero lleva siempre
+   `Ref`**, como en VBA, y la rutina que no deba cambiarlo simplemente no lo cambia.
+   `Ref` queda sin color, como `Cada` y `En`.
+2. **Decisión 2, el VBA del curso.** `ByVal` escrito en todo dato suelto; `ByRef` escrito
+   cuando la rutina debe cambiar el dato de quien llama, y siempre en un arreglo (VBA no
+   admite otra cosa). La rutina sin ninguna de las dos palabras aparece solo para leer
+   macros ajenas y en el E3.
+3. **El arnés.** Llevar el prototipo del hueco 1 a `ejecutar_vba.py`, con su prueba
+   negativa y su línea en el README, y poner tiempo máximo a `comparar` (hueco 3). El
+   hueco 2 se decide al llegar a la sección 6.
+4. **Zotero.** Importar las ocho páginas nuevas de la tanda.
+5. **El vault.** Permiso para copiar la ficha `Cap 08`, la lectura y el cierre parcial
+   del hilo de la cuota fija, que están preparados fuera del vault.
+6. **Reparto de ejercicios.** Se confirma el de la §5; el E2 de la sección 3 es el del
+   arreglo. La sección 4 se mantiene como sección corta: opcionales, argumentos con
+   nombre y número variable tienen equivalente en Python y en R.
+
+### Dónde está lo que no va en el repositorio
+
+En la carpeta de notas de las sesiones, fuera del repositorio: `cap08-fase1_lectura/`
+(`lectura.md`, `fuentes.json`, `descargas.tsv`, guiones), `cap08-fase1_medidas/` (los
+bloques de sonda, la salida de Excel y el prototipo del arnés),
+`cap08-fase1_para-el-vault/` (ficha y propuesta para Zotero) y la captura del error de
+compilación.
+

@@ -5495,3 +5495,29 @@ Con la orden del docente de proceder con lo abierto. En la rama `claude/cap07-fa
   avisos; sonda `file` en los siete capítulos y `320` en el 1 y el 7, sin errores de
   JavaScript. El flujo solo se puede probar publicando: su resultado va en la nota de
   la fusión.
+
+### Tarea 18 · Capítulo 8, plan y fase 1: esqueleto, primera tanda de fuentes y medidas · 2026-12-07
+
+- **Plan** `PLAN_TAREA18_CAPITULO_08.md`, aprobado por el docente con tres ajustes que
+  propuso la sesión del capítulo 7: una sexta medida (el arreglo como argumento), la
+  lectura de fuentes por tandas y pedir una fuente de evaluación de proyectos antes de
+  redactar VPN y TIR como criterio del docente.
+- **Archivo:** `08_LPF_Funciones.html`, esqueleto con `CONFIG` de la fila «FUNCIONES»
+  (10 horas, RA2) y siete secciones vacías. Sonda `file` y `320` sin errores; 12 fallos
+  del verificador, todos por vacío. Sin enlazar desde el índice.
+- **Lectura:** 13 páginas de Microsoft, Python y R, 75 pasajes comprobados por código.
+  Ocho páginas esperan su importación a Zotero; no se importó nada.
+- **Lo medido que decide la convención:** VBA no compila un arreglo `ByVal` («Array
+  argument must be ByRef», leído en Microsoft y visto en Excel); en VBA y en Python quien
+  llama ve el cambio hecho a una casilla, y en R no. Por eso el pseudocódigo propuesto
+  pasa los datos sueltos por valor salvo `Ref` y los arreglos siempre con `Ref`.
+- **Huecos de las herramientas:** el arnés de VBA no compila si un bloque declara una
+  variable de módulo (la deja después de los procedimientos); no puede auditar una
+  fórmula que llama a una función del bloque, porque el sufijo `_b<N>` no entra en las
+  cadenas; y un `comparar` colgado por un error de compilación, al detenerlo, cerró
+  Excel. `ejecutar_vba.py` no se tocó: un prototipo del primer arreglo corrió en Excel y
+  espera el punto de control 1.
+- **Sin cambios:** LP-CORE, `TablaTraza` (sirve para una traza de dos ámbitos) y la
+  gramática del pseudocódigo. El vault no se escribió: la ficha y la lectura están
+  preparadas fuera, a la espera del permiso.
+
