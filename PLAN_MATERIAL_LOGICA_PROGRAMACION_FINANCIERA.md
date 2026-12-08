@@ -5667,3 +5667,12 @@ Punto de control 7 aprobado («Aprobado, fase 12»).
   el punto de control final, y su recorrido en el iPhone. Detalle, en la §15 de
   `PLAN_TAREA18_CAPITULO_08.md`.
 
+### Tarea 18 · Capítulo 8 publicado · 2026-12-08
+
+Punto de control final aprobado («Sí, fusione y publique»). `main` en `2e948ad`, subido;
+despliegue de Pages correcto y comprobado por descarga (capítulo e índice idénticos a los
+del repositorio). Con esto los ocho capítulos del curso están publicados. Pendiente: el
+recorrido del capítulo 8 en el iPhone del docente, el banco de Moodle del capítulo (ocho
+borradores en el vault) y las decisiones abiertas de la §15 de
+`PLAN_TAREA18_CAPITULO_08.md`.
+

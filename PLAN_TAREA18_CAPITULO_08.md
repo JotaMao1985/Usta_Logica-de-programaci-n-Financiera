@@ -12,8 +12,9 @@ resultado está en la §12. Punto de control 5 aprobado el 2026-12-08 («Aprobad
 10»), con la decisión de cambiar el arnés. Fase 10 hecha el mismo día; su resultado está
 en la §13. Punto de control 6 aprobado el 2026-12-08 («Aprobado, fase 11»), con cuatro
 arreglos. Fase 11 hecha el mismo día; su resultado está en la §14. Punto de control 7 aprobado el
-2026-12-08 («Aprobado, fase 12»). Lectura crítica final hecha el mismo día (§15); la
-fusión a `main` espera su orden en el punto de control final. Siguen sin respuesta suya: los libros (decisión 5) y la fuente de VPN y TIR
+2026-12-08 («Aprobado, fase 12»). Lectura crítica final hecha el mismo día (§15); punto de
+control final aprobado el mismo día («Sí, fusione y publique»): fusionado a `main` y
+publicado en el commit `2e948ad`. Siguen sin respuesta suya: los libros (decisión 5) y la fuente de VPN y TIR
 (decisión 6).
 
 **Archivo:** `Material html/08_LPF_Funciones.html`. Esqueleto creado en la fase 1.
@@ -1113,3 +1114,10 @@ verificador sin contexto de cada fase.
 3. Las dos frases dejadas para su decisión, las del banco (§14) y las abiertas de
    siempre: libros, fuente de VPN y TIR, convenciones de pseudocódigo, capítulos 1 a 5
    en Excel con el arnés nuevo.
+
+### Cierre (2026-12-08)
+
+Con su «Sí, fusione y publique»: `main` avanzó sin commit de fusión hasta `2e948ad` y se
+subió. El despliegue de GitHub Pages terminó bien, y el capítulo y el índice publicados,
+descargados, son idénticos byte a byte a los del repositorio. Queda su recorrido en el
+iPhone, ahora sobre el sitio publicado, y lo listado en «Para el punto de control final».
