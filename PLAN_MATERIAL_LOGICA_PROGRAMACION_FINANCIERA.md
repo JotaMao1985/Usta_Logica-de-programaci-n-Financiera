@@ -5625,3 +5625,26 @@ Punto de control 4 aprobado («Aprobado, fase 8»). Rama `claude/cap08-fase2`.
   crítica final y fusión), con la aprobación del docente. El capítulo sigue sin enlazar
   desde el índice.
 
+### Tarea 18 · Capítulo 8, fase 11: coherencia hacia atrás, índice y banco · 2026-12-08
+
+Punto de control 6 aprobado («Aprobado, fase 11»), con cuatro arreglos.
+
+- **Cuatro arreglos:** el signo de `Pmt` citado desde la página de
+  `WorksheetFunction.Pv` (tanda 19 de Zotero, `referencias.json` de 154 a 155, dos
+  afirmaciones nuevas); el plazo `Integer` en todo el VBA; las dos tablas de la sección 7
+  declaran datos inventados y resultados ejecutados; la prueba del arnés con un bloque
+  que sale por `Exit Sub`.
+- **Promesas de los capítulos 5, 6 y 7 sobre el 8:** cinco cotejadas, las cinco se
+  cumplen; ninguna frase de esos capítulos se tocó.
+- **`index.html`** enlaza el capítulo 8, solo en la rama.
+- **Comprobaciones:** `verificar.py --con-salidas --con-pandoc` verde en los ocho; sonda
+  en seis modos; Excel 29 de 29 (arnés `fac2f21461`).
+- **Banco:** ocho borradores cloze en el vault, con reglas y prueba negativa; sus 49
+  variantes de VBA, 49 de 49 en Excel (arnés `c93eed2020`). `Banco Moodle/` no se tocó.
+  Sin lectura independiente.
+- **Huecos:** `verificar_cloze.R` ejecuta `pruebas_negativas.R` si está en `reglas/`
+  (sin cerrar, el guion no es de este repositorio); `preparar` no borra los módulos de
+  la corrida anterior. Detalle, en la §14 de `PLAN_TAREA18_CAPITULO_08.md`.
+- **Pendiente:** el recorrido en el iPhone del docente y la fase 12 (lectura crítica
+  final y fusión), con su aprobación.
+

@@ -10,8 +10,10 @@ cinco propuestas. Fases 3 a 5 hechas el mismo día (§10). Punto de control 3 ap
 4 aprobado el 2026-12-08 («Aprobado, fase 8»). Fases 8 y 9 hechas el mismo día; su
 resultado está en la §12. Punto de control 5 aprobado el 2026-12-08 («Aprobado, fase
 10»), con la decisión de cambiar el arnés. Fase 10 hecha el mismo día; su resultado está
-en la §13 y espera el punto de control 6. Siguen sin respuesta suya: los libros
-(decisión 5) y la fuente de VPN y TIR (decisión 6).
+en la §13. Punto de control 6 aprobado el 2026-12-08 («Aprobado, fase 11»), con cuatro
+arreglos. Fase 11 hecha el mismo día; su resultado está en la §14 y espera el punto de
+control 7. Siguen sin respuesta suya: los libros (decisión 5) y la fuente de VPN y TIR
+(decisión 6).
 
 **Archivo:** `Material html/08_LPF_Funciones.html`. Esqueleto creado en la fase 1.
 
@@ -923,3 +925,101 @@ El capítulo queda con 16 ejercicios: E1:3 E2:4 E3:2 E4:1 E5:1 E6:1 E7:2 E8:2.
    «Lo que queda del curso», que está redactado como criterio suyo.
 2. **Si los capítulos 1 a 5 se vuelven a correr en Excel** con el arnés nuevo, y cuándo.
 3. **Seguir con la fase 11** (coherencia hacia atrás, banco y teléfono).
+
+---
+
+## 14. Fase 11 — resultado (2026-12-08), para el punto de control 7
+
+Hecha tras su «Aprobado, fase 11», que incluía los cuatro arreglos nacidos de las
+observaciones de la sesión del capítulo 7 al commit `3d7cd6a`.
+
+### Los cuatro arreglos
+
+- **El signo de `Pmt` tiene fuente.** La convención de signos de las funciones de
+  anualidades se cita desde la página de `WorksheetFunction.Pv` (sección *Remarks*),
+  leída y con el pasaje en el vault. Tanda 19 de Zotero, aprobada por usted antes de
+  importar: una página; `referencias.json` pasó de 154 a 155. Dos afirmaciones nuevas
+  (`c08-s7-a12` y `c08-s7-a13`); `afirmaciones/08.yaml` tiene 68 filas. La lectura que
+  hace el material va después de la cita y en oración aparte.
+- **El plazo es `Integer` en todo el VBA** del capítulo (`n As Integer`), también en el
+  argumento opcional y en el emparejamiento.
+- **Las dos tablas de resultados de la sección 7** dicen que los datos son inventados y
+  que los resultados son los que escribieron los bloques al ejecutarse.
+- **La prueba del arnés** tiene un tercer bloque, que sale por `Exit Sub`: tampoco
+  escribe `@@ERROR`.
+
+### Coherencia hacia atrás
+
+Cinco promesas de los capítulos 5, 6 y 7 sobre el capítulo 8, cotejadas contra lo
+escrito: la cuota fija como función (mismo crédito y mismas cifras), la TIR que llama a
+la función del valor presente, `Sub` y `Function`, Step Over y lo anunciado al cierre del
+capítulo 7. Las cinco se cumplen. Las frases «según el plan del curso» de los capítulos 6
+y 7 no se tocaron: dicen lo que el capítulo 8 hace y quedan en futuro, como quedaron las
+del 6 sobre el 7. La tabla del cotejo, con líneas, está en la ficha del capítulo en el
+vault. El hilo «La cuota fija como función del capítulo 8» quedó cerrado.
+
+### Índice
+
+`index.html` enlaza el capítulo 8 con su descripción y perdió el párrafo de los
+«capítulos en gris». **Solo en la rama**: nada se ha publicado.
+
+### Comprobaciones
+
+- `verificar.py --con-salidas --con-pandoc`: verde en los ocho capítulos.
+- Sonda de navegador, de a una, en los seis modos (`file`, `320`, `375`, `sin-almacen`,
+  `sin-cdnjs`, `sin-tailwind`): verde, las nueve lecciones.
+- Excel: el capítulo 8 solo, en un libro nuevo, más la prueba del arnés: 29 de 29
+  (arnés `fac2f21461`).
+
+### El banco de Moodle: ocho borradores, en el vault
+
+Ocho preguntas cloze en `Vault/Borradores Moodle/cap08/`, con sus reglas y su prueba
+negativa, y la nota `Vault/Banco Moodle del capítulo 8 - borradores.md`. **`Banco
+Moodle/` no se tocó**, nada se importó a Moodle.
+
+- Compilan las ocho sobre una copia del banco; `verificar_cloze.R --reps 2000`, sin
+  fallos; el modo agregado deja 0 defectos y 2 señales, que están entre las decisiones.
+- Prueba negativa: 13 168 rupturas detectadas de 13 200; las 32 restantes son sorteos
+  donde la ruptura no cambia nada, y el guion las cuenta aparte.
+- **Excel:** 49 rutinas, variantes reales de las seis preguntas de VBA con la clave del
+  sorteo en `'>`: 49 de 49 coinciden (arnés `c93eed2020`). Con eso quedan confirmados
+  tres comportamientos que las preguntas daban por ciertos: la función que no asigna a
+  su nombre devuelve 0, el parámetro sin marca va por referencia, y `Call Recargar(deuda)`
+  pasa la variable mientras `Recargar (deuda)` no.
+- **Sin hacer:** la lectura independiente por lectores sin contexto que sí tuvieron las
+  preguntas del capítulo 7.
+- **Desajuste que dejó esta misma fase:** la pregunta `valor_por_omision` declara
+  `meses As Long`, como estaba el ejercicio cuando se escribió; el capítulo ya dice
+  `Integer`. Es una palabra en el `.Rmd` y otra en su regla.
+
+### Huecos de herramientas
+
+1. **`verificar_cloze.R` carga todo `reglas/*.R`.** Con `pruebas_negativas.R` en esa
+   carpeta lo ejecuta, la lista de reglas se reinicia y aparecen «SIN REGLAS» en
+   ejercicios de otros capítulos. Pasó con `--cap 08`. No se cerró: el guion vive en
+   `Banco Moodle/`, que no es de este repositorio. Queda descrito aquí y en la nota del
+   banco; el archivo lo advierte en su cabecera y no va al banco.
+2. **Pegar el arnés en Excel sigue siendo frágil.** En esta fase un clic abrió el menú
+   que no era y otro cayó sobre el libro, que pasó al frente; en los dos casos se vio en
+   la captura y se repitió. La regla que sirve: captura antes de pegar y captura después,
+   y no dar por pegado un módulo que no se ha visto.
+3. **`preparar` deja en la carpeta del arnés los módulos de corridas anteriores**
+   (`arnes_2.bas` de la corrida previa junto al `arnes_1.bas` nuevo). No afectó el
+   resultado, porque `comparar` se guía por el manifiesto, pero confunde al pegar.
+
+### Lo que no se hizo
+
+- **El recorrido en el iPhone.** No lo puede hacer una sesión: la sonda a 320 px pasa,
+  pero no es su teléfono. El capítulo se sirve por la red local para que usted lo mire.
+- Los capítulos 1 a 5 siguen sin correrse en Excel con el arnés nuevo.
+
+### Para decidir en el punto de control 7
+
+1. Si aprueba la fase 12 (lectura crítica final y fusión a `main`).
+2. Las decisiones del banco, que están en la nota del vault: `extol` de un peso en la
+   VPN, las dos señales del modo agregado, el sorteo con las dos llamadas entre
+   paréntesis, el seguro de 2 a 6 pesos, el plazo `Long`, que no haya pregunta de la
+   sección 6, y puntos y categorías.
+3. Si los borradores se copian a `Banco Moodle/` y cuándo.
+4. Las que siguen abiertas: libros (decisión 5), fuente de VPN y TIR (decisión 6), las
+   tres convenciones de pseudocódigo y la corrida de los capítulos 1 a 5.
