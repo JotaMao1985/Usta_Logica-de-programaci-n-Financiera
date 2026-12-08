@@ -5587,3 +5587,21 @@ Punto de control 3 aprobado («Aprobado, fase 6»). Rama `claude/cap08-fase2`.
   cuota y las lecciones sin escribir.
 - **Para decidir:** tres convenciones de pseudocódigo provisionales (valor por omisión,
   sin argumentos con nombre ni número variable, `Global`).
+
+### Tarea 18 · Capítulo 8, fases 8 y 9: secciones 6 y 7 · 2026-12-08
+
+Punto de control 4 aprobado («Aprobado, fase 8»). Rama `claude/cap08-fase2`.
+
+- **Secciones 6 y 7 escritas:** funciones para la hoja (solo VBA) y casos financieros.
+  Ocho bloques nuevos, 20 citas y cinco ejercicios (E7, E2, E1, E4, E7). El capítulo
+  tiene 15 ejercicios y solo le falta el E6. Detalle, en la §12 de
+  `PLAN_TAREA18_CAPITULO_08.md`.
+- **Fuentes:** tanda 18 de Zotero, aprobada antes de importar: siete páginas de
+  Microsoft; `referencias.json` pasó de 147 a 154. El verificador sin contexto respaldó
+  19 de 20 y un reparo se cerró ampliando el pasaje. Sin fuente de finanzas (decisión
+  6): proyectos inventados y criterio del docente.
+- **VBA en Excel:** arnés `9a060ebb14`, 26 bloques; 25 coinciden.
+- **Hueco abierto del arnés:** una función que falla dentro de una celda deja
+  `Err.Number` en 40040 y `comparar` da por malo un bloque cuyas líneas coinciden
+  (`UDF_NO_ACTUA`). Medido y descrito en el README; el arnés no se cambió, a la espera
+  de decisión.

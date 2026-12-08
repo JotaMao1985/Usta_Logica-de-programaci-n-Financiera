@@ -2348,6 +2348,37 @@
     "language": "es"
   },
   {
+    "id": "microsoft2018worksheetfunctions",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Using Excel worksheet functions in Visual Basic",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          11,
+          13
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/excel/concepts/events-worksheetfunctions-shapes/using-excel-worksheet-functions-in-visual-basic",
+    "language": "en"
+  },
+  {
     "id": "microsoft2018writingfunction",
     "type": "webpage",
     "author": [
@@ -2968,6 +2999,37 @@
     "language": "es"
   },
   {
+    "id": "microsoft2019volatile",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Application.Volatile method (Excel)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2019",
+          4,
+          5
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/api/excel.application.volatile",
+    "language": "en"
+  },
+  {
     "id": "microsoft2019workbook",
     "type": "webpage",
     "author": [
@@ -3059,6 +3121,37 @@
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/for-each-may-not-be-used-on-array-of-user-defined-type-or-fixed-length-strings",
     "language": "es"
+  },
+  {
+    "id": "microsoft2025funcionespersonalizadas",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Create custom functions in Excel",
+    "container-title": "Microsoft Support",
+    "issued": {
+      "date-parts": [
+        [
+          "2025",
+          3,
+          12
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://support.microsoft.com/en-us/excel/create-custom-functions-in-excel",
+    "language": "en"
   },
   {
     "id": "microsoft2025guardarmacro",
@@ -3185,6 +3278,37 @@
     "language": "es"
   },
   {
+    "id": "microsoft2026effect",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "EFFECT function",
+    "container-title": "Microsoft Support",
+    "issued": {
+      "date-parts": [
+        [
+          "2026",
+          2,
+          13
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://support.microsoft.com/en-us/excel/functions/effect-function",
+    "language": "en"
+  },
+  {
     "id": "microsoft2026formatos",
     "type": "webpage",
     "author": [
@@ -3214,6 +3338,37 @@
     },
     "URL": "https://support.microsoft.com/es-es/excel/file-formats-that-are-supported-in-excel",
     "language": "es"
+  },
+  {
+    "id": "microsoft2026irr",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "IRR function",
+    "container-title": "Microsoft Support",
+    "issued": {
+      "date-parts": [
+        [
+          "2026",
+          1,
+          29
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://support.microsoft.com/en-us/excel/functions/irr-function",
+    "language": "en"
   },
   {
     "id": "microsoft2026macros365",
@@ -3276,6 +3431,68 @@
     },
     "URL": "https://learn.microsoft.com/es-es/microsoft-365-apps/security/internet-macros-blocked",
     "language": "es"
+  },
+  {
+    "id": "microsoft2026npv",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "NPV function",
+    "container-title": "Microsoft Support",
+    "issued": {
+      "date-parts": [
+        [
+          "2026",
+          1,
+          1
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://support.microsoft.com/en-us/excel/functions/npv-function",
+    "language": "en"
+  },
+  {
+    "id": "microsoft2026pmt",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "PMT function",
+    "container-title": "Microsoft Support",
+    "issued": {
+      "date-parts": [
+        [
+          "2026",
+          1,
+          28
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://support.microsoft.com/en-us/excel/functions/pmt-function",
+    "language": "en"
   },
   {
     "id": "microsoft2026vbal",

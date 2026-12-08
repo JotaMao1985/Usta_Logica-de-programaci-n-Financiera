@@ -6,8 +6,9 @@ tandas de H4 y la decisión 6). Fase 1 hecha el mismo día (§8). Punto de contr
 aprobado el 2026-12-08 («Aprobado, fase 2»), con sus seis propuestas. Fase 2 hecha el
 2026-12-08 (§9). Punto de control 2 aprobado el 2026-12-08 («Aprobado, fase 3»), con sus
 cinco propuestas. Fases 3 a 5 hechas el mismo día (§10). Punto de control 3 aprobado el
-2026-12-08 («Aprobado, fase 6»). Fases 6 y 7 hechas el mismo día; su resultado está en
-la §11 y espera el punto de control 4. Siguen sin
+2026-12-08 («Aprobado, fase 6»). Fases 6 y 7 hechas el mismo día (§11). Punto de control
+4 aprobado el 2026-12-08 («Aprobado, fase 8»). Fases 8 y 9 hechas el mismo día; su
+resultado está en la §12 y espera el punto de control 5. Siguen sin
 respuesta suya: los libros (decisión 5) y la fuente de VPN y TIR (decisión 6).
 
 **Archivo:** `Material html/08_LPF_Funciones.html`. Esqueleto creado en la fase 1.
@@ -745,3 +746,98 @@ Aparecieron al escribir y no están en el README; las dejo para que usted decida
 4. **Seguir con las fases 8 y 9** (secciones 6 y 7) y parar tras la 9, como dice la
    decisión 9. Para la sección 7 sigue haciendo falta su respuesta sobre la fuente de
    VPN y TIR (decisión 6).
+
+## 12. Fases 8 y 9 — resultado (2026-12-08), para el punto de control 5
+
+Punto de control 4 aprobado («Aprobado, fase 8»): seguir con las secciones 6 y 7 y parar
+tras la fase 9. Rama `claude/cap08-fase2`. Nada se fusionó ni se publicó.
+
+### Las dos secciones
+
+- **Sección 6, «Funciones para la hoja»**, solo en VBA (H3). La función llamada desde
+  una celda, con el artefacto `UDFEnAccion`; la coma y el punto y coma; lo que una
+  función de hoja no puede hacer; cuándo vuelve a calcular; dónde tiene que estar. Tres
+  bloques nuevos (`UDF_NO_ACTUA`, `UDF_RECALCULO`, `UDF_SEPARADOR`) además de `UDF_HOJA`,
+  9 citas, un E7 (qué dice un valor presente negativo) y un E2 (qué muestra la celda de
+  la función que lee la tasa por su cuenta cuando cambia un flujo).
+- **Sección 7, «Casos financieros».** La cuota fija y la tasa efectiva como funciones
+  (cumple la promesa del capítulo 5), el valor presente y la TIR que lo llama (la otra
+  promesa del capítulo 5), y las cuatro frente a las de Excel con `WorksheetFunction`.
+  Cinco bloques (`CUOTA_Y_TASA`, `TRAZA_VPN`, `VPN_Y_TIR`, `E4_NPV`, `NATIVAS`), 11
+  citas, un E1 (el valor presente vuelta por vuelta), el E4 del plan maestro (la propia
+  frente a la nativa) y el E7 de los dos proyectos.
+- El capítulo queda con 15 ejercicios: E1:3 E2:4 E3:2 E4:1 E5:1 E7:2 E8:2. Solo falta el
+  E6, que va en la evaluación (fase 10).
+
+### Lo que midió Excel y cambió el texto
+
+- **La función que intenta escribir en otra celda** devolvió `#VALUE!` llamada desde la
+  celda y no escribió; llamada desde VBA, escribió y devolvió la cuota. La ayuda de
+  Excel no lista ese caso entre sus ejemplos: la sección lo presenta como ejecutado.
+- **La función que lee la tasa por su cuenta no recalculó** al cambiar la tasa: su celda
+  siguió con el número anterior. Con `Application.Volatile` sí recalculó. Y al cambiar
+  un flujo de su rango recalculó con la tasa nueva (413 377,60).
+- **El separador:** `Formula` devuelve `=SUM(A1,A2)` y `FormulaLocal`, `=SUM(A1;A2)`.
+  Se declara visto en un solo equipo; no hay fuente leída sobre de qué depende.
+- **Las nativas:** `NPV` con los tres flujos da 90 909,09 frente a 100 000,00 de la
+  propia; `IRR` y la TIR propia coinciden en 25,69 %; `Pmt` devuelve la cuota con el
+  signo contrario; `Effect` coincide. La diferencia de `NPV` está citada. El signo de
+  `Pmt` no: la página de ayuda leída no lo comenta, y el texto lo dice así.
+
+### Fuentes
+
+- **Tanda 18 de Zotero**, presentada y aprobada por usted antes de importar: siete
+  páginas de Microsoft (cinco de Microsoft Support y dos de Microsoft Learn).
+  `referencias.json` pasó de 147 a 154.
+- **20 afirmaciones citadas** (`c08-s6-a01` a `c08-s7-a11`), cada una con su nota. El
+  verificador sin contexto respaldó 19 y puso un reparo: la frase sobre `EFFECT` hablaba
+  del «número de periodos» y el pasaje solo decía `Npery`; se añadió al extracto la
+  definición del argumento, de la misma página. Además, una frase generalizaba lo que
+  la ayuda cuenta de un ejemplo y se le antepuso «En el ejemplo de la ayuda de Excel».
+  `afirmaciones/08.yaml` tiene 66 filas.
+- **La decisión 6 sigue sin fuente.** Se aplicó el respaldo previsto: dos proyectos
+  inventados y declarados, las cifras ejecutadas en los cuatro lenguajes, el E7 pregunta
+  solo lo que los números muestran, y cuál se elige va en un recuadro «Criterio del
+  docente». **Ese recuadro habla por usted: léalo antes de aprobarlo.**
+
+### Comprobado
+
+- Python y R: todas las salidas de los bloques nuevos. Excel: arnés `9a060ebb14`, 26
+  bloques; 25 coinciden y uno tiene el hueco de abajo. Excel se cerró sin guardar y el
+  portapapeles se restauró.
+- En el navegador, por DOM: los cuatro `MCQ` y el `Comparador`, con las cuatro opciones
+  cada uno (solo la correcta da «¡Correcto!»); el E1 con 5/6 y 6/6 y su código en los
+  cuatro lenguajes. Sin espacios comidos en las secciones 6 y 7, con prueba negativa.
+- Sondas `file`, `320` y `375`: 9 de 9 lecciones, sin errores de JS.
+- `verificar.py --con-salidas --con-pandoc`: capítulos 1 a 7 en verde; el 8 falla solo
+  por la portada y la evaluación sin escribir y avisa del E6.
+
+### Hueco de las herramientas, para decidir
+
+**El arnés da por malo a `UDF_NO_ACTUA`.** Sus cuatro líneas coinciden, pero `comparar`
+añade `@@ERROR 40040`. La causa está medida (README, «Hueco abierto»): la función que
+falla dentro de la celda deja `Err.Number` en 40040, la rutina sigue normalmente y el
+arnés, que mira `Err.Number` al volver, lo toma por un error del bloque. No toqué el
+arnés. Tres salidas:
+
+1. **Cambiar el arnés** para que solo informe `@@ERROR` cuando el bloque se interrumpió,
+   por ejemplo escribiendo una marca al terminar cada rutina con normalidad. Es lo que
+   recomiendo; pide su prueba negativa y volver a correr los capítulos 6 y 7.
+2. **Que el bloque declare el error** con un comentario que el arnés reconozca.
+3. **Dejarlo como está** y anotar la excepción en el cierre del capítulo.
+
+### Otros tropiezos
+
+- Una concesión de acceso a Excel se perdió entre dos llamadas y hubo que pedirla otra
+  vez. En la segunda tanda, un clic cayó en el libro y no en el editor, y el segundo
+  módulo no se pegó; se vio en la captura y se repitió. Nada quedó escrito donde no era.
+- `comprobar_cifras.js --corregir` cambió 100 espacios.
+
+### Lo que propongo cerrar en este punto de control
+
+1. **Las secciones 6 y 7**, como están o con cambios; en particular, el recuadro
+   «Criterio del docente» de la sección 7.
+2. **El hueco del arnés:** cuál de las tres salidas.
+3. **Las tres convenciones de pseudocódigo** de la §11, si aún no las decidió.
+4. **Seguir con la fase 10** (portada, evaluación con el E6 y el cuestionario, glosario
+   y cierre del curso).

@@ -3645,9 +3645,9 @@ End Sub`,
         // Sección 6 · una función propia llamada desde una celda. Solo VBA: es de
         // Excel. Los cinco flujos son inventados. El primero es el de hoy y la
         // función no lo descuenta: el exponente empieza en 0.
-        // El arnés le pone sufijo a `MiVPN` y no entra en la cadena de la fórmula:
-        // para ejecutarlo el 2026-12-08 el nombre se cambió a mano en el módulo
-        // pegado. Con el arnés tal cual, la celda da Error 2029 (README).
+        // El arnés le pone sufijo a `MiVPN`, también dentro de la cadena de la
+        // fórmula (README, «Las fórmulas escritas desde VBA»). Ejecutado así en
+        // Excel el 2026-12-08.
         const UDF_HOJA = {
             vba: `Option Explicit
 
@@ -5326,15 +5326,485 @@ End Sub`,
             </div>
         );
 
-        // Sección 6 — «Funciones para la hoja». Por escribir en la fase 8 del plan
-        // (PLAN_TAREA18_CAPITULO_08.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           BLOQUES DE LAS SECCIONES 6 Y 7 — fases 8 y 9 del plan de la
+           Tarea 18 (2026-12-08). Los de la sección 6 son solo de VBA:
+           una función llamada desde una celda es de Excel. Las cifras
+           son inventadas; las salidas se copiaron de la ejecución.
+        ============================================================ */
+
+        // Sección 6 · una función que, además de calcular, intenta escribir en otra
+        // celda. Llamada desde la hoja no puede; llamada desde VBA sí.
+        const UDF_NO_ACTUA = {
+            vba: `Option Explicit
+
+Function CuotaConAviso(ByVal capital As Double, ByVal tasa As Double, ByVal n As Integer) As Double
+    ' Calcula la cuota y, además, intenta escribir en otra celda.
+    Range("E1").Value = "Calculado"
+    CuotaConAviso = capital * tasa / (1 - (1 + tasa) ^ (-n))
+End Function
+
+Sub ProbarElAviso()
+    Range("E1").ClearContents
+
+    ' Llamada desde una celda.
+    Range("C3").Formula = "=CuotaConAviso(10000000,0.015,12)"
+    Debug.Print "La celda muestra: " & Range("C3").Text
+    '> La celda muestra: #VALUE!
+    Debug.Print "Caracteres en E1: " & Len(Range("E1").Text)
+    '> Caracteres en E1: 0
+
+    ' La misma función, llamada desde VBA.
+    Debug.Print "Desde VBA: " & Format(CuotaConAviso(10000000, 0.015, 12), "0.00")
+    '> Desde VBA: 916799.93
+    Debug.Print "E1 dice: " & Range("E1").Text
+    '> E1 dice: Calculado
+End Sub`,
+        };
+
+        // Sección 6 · tres versiones del mismo valor presente. La primera recibe la
+        // tasa; la segunda la lee de A7 por su cuenta; la tercera también, pero se
+        // declara volátil.
+        const UDF_RECALCULO = {
+            vba: `Option Explicit
+
+Function VPNConTasa(ByVal flujos As Range, ByVal tasa As Double) As Double
+    Dim k As Long, total As Double
+    total = 0
+    For k = 1 To flujos.Cells.Count
+        total = total + flujos.Cells(k).Value / (1 + tasa) ^ (k - 1)
+    Next k
+    VPNConTasa = total
+End Function
+
+Function VPNSinTasa(ByVal flujos As Range) As Double
+    ' La tasa no llega como argumento: la función la busca en A7.
+    VPNSinTasa = VPNConTasa(flujos, Range("A7").Value)
+End Function
+
+Function VPNVolatil(ByVal flujos As Range) As Double
+    Application.Volatile
+    VPNVolatil = VPNConTasa(flujos, Range("A7").Value)
+End Function
+
+Sub ProbarElRecalculo()
+    Range("A1").Value = -10000000
+    Range("A2").Value = 3000000
+    Range("A3").Value = 4000000
+    Range("A4").Value = 4000000
+    Range("A5").Value = 3000000
+    Range("A7").Value = 0.1
+
+    Range("C1").Formula = "=VPNConTasa(A1:A5,A7)"
+    Range("C2").Formula = "=VPNSinTasa(A1:A5)"
+    Range("C3").Formula = "=VPNVolatil(A1:A5)"
+    Debug.Print "Con tasa: " & Format(Range("C1").Value, "0.00")
+    '> Con tasa: 1087357.42
+    Debug.Print "Sin tasa: " & Format(Range("C2").Value, "0.00")
+    '> Sin tasa: 1087357.42
+    Debug.Print "Volátil: " & Format(Range("C3").Value, "0.00")
+    '> Volátil: 1087357.42
+
+    ' Cambia la tasa de la hoja.
+    Range("A7").Value = 0.15
+    Debug.Print "Con tasa: " & Format(Range("C1").Value, "0.00")
+    '> Con tasa: -21405.01
+    Debug.Print "Sin tasa: " & Format(Range("C2").Value, "0.00")
+    '> Sin tasa: 1087357.42
+    Debug.Print "Volátil: " & Format(Range("C3").Value, "0.00")
+    '> Volátil: -21405.01
+
+    ' Cambia un flujo. La tasa de A7 no se toca.
+    Range("A2").Value = 3500000
+    Debug.Print "Sin tasa: " & Format(Range("C2").Value, "0.00")
+    '> Sin tasa: 413377.60
+End Sub`,
+        };
+
+        // Sección 6 · la misma fórmula, como la escribe VBA y como la muestra la
+        // barra de fórmulas de este equipo.
+        const UDF_SEPARADOR = {
+            vba: `Option Explicit
+
+Sub VerElSeparador()
+    Range("A1").Value = 2
+    Range("A2").Value = 3
+    Range("C1").Formula = "=SUM(A1,A2)"
+    Debug.Print "Formula: " & Range("C1").Formula
+    '> Formula: =SUM(A1,A2)
+    Debug.Print "FormulaLocal: " & Range("C1").FormulaLocal
+    '> FormulaLocal: =SUM(A1;A2)
+End Sub`,
+        };
+
+        // Sección 7 · la cuota fija del capítulo 5 y la tasa efectiva, como funciones.
+        const CUOTA_Y_TASA = {
+            pseudo: `Funcion CuotaFija(capital, tasa, n)
+    Retornar capital * tasa / (1 - (1 + tasa) ^ (-n))
+FinFuncion
+
+Funcion TasaEfectiva(nominal, periodos)
+    Retornar (1 + nominal / periodos) ^ periodos - 1
+FinFuncion
+
+Inicio
+    Escribir "Cuota: ", CuotaFija(10000000, 0.015, 12)
+    //> Cuota: 916799.93
+    Escribir "Efectiva anual: ", TasaEfectiva(0.18, 12) * 100, " %"
+    //> Efectiva anual: 19.5618 %
+Fin`,
+            python: `def cuota_fija(capital, tasa, n):
+    return capital * tasa / (1 - (1 + tasa) ** (-n))
+
+def tasa_efectiva(nominal, periodos):
+    return (1 + nominal / periodos) ** periodos - 1
+
+print(f"Cuota: {cuota_fija(10_000_000, 0.015, 12):,.2f}")
+#> Cuota: 916,799.93
+print(f"Efectiva anual: {tasa_efectiva(0.18, 12) * 100:.4f} %")
+#> Efectiva anual: 19.5618 %`,
+            r: `cuota_fija <- function(capital, tasa, n) {
+  capital * tasa / (1 - (1 + tasa) ^ (-n))
+}
+
+tasa_efectiva <- function(nominal, periodos) {
+  (1 + nominal / periodos) ^ periodos - 1
+}
+
+cat(sprintf("Cuota: %.2f\\n", cuota_fija(10000000, 0.015, 12)))
+#> Cuota: 916799.93
+cat(sprintf("Efectiva anual: %.4f %%\\n", tasa_efectiva(0.18, 12) * 100))
+#> Efectiva anual: 19.5618 %`,
+            vba: `Option Explicit
+
+Function CuotaFija(ByVal capital As Double, ByVal tasa As Double, ByVal n As Integer) As Double
+    CuotaFija = capital * tasa / (1 - (1 + tasa) ^ (-n))
+End Function
+
+Function TasaEfectiva(ByVal nominal As Double, ByVal periodos As Integer) As Double
+    TasaEfectiva = (1 + nominal / periodos) ^ periodos - 1
+End Function
+
+Sub ProbarLaCuota()
+    Debug.Print "Cuota: " & Format(CuotaFija(10000000, 0.015, 12), "0.00")
+    '> Cuota: 916799.93
+    Debug.Print "Efectiva anual: " & Format(TasaEfectiva(0.18, 12) * 100, "0.0000") & " %"
+    '> Efectiva anual: 19.5618 %
+End Sub`,
+        };
+
+        // Sección 7 · E1. El valor presente de tres flujos, con el aporte de cada
+        // vuelta en una variable para poder seguirlo.
+        const TRAZA_VPN = {
+            pseudo: `Funcion VPN(Ref flujos, tasa)
+    total <- 0
+    Para k <- 1 Hasta Longitud(flujos) Hacer
+        aporte <- flujos[k] / (1 + tasa) ^ (k - 1)
+        total  <- total + aporte
+    FinPara
+    Retornar total
+FinFuncion
+
+Inicio
+    flujos <- [-1000000, 660000, 605000]
+    Escribir "VPN: ", VPN(flujos, 0.10)
+    //> VPN: 100000.00
+Fin`,
+            python: `def vpn(flujos, tasa):
+    total = 0
+    for k in range(len(flujos)):
+        aporte = flujos[k] / (1 + tasa) ** k
+        total  = total + aporte
+    return total
+
+flujos = [-1_000_000, 660_000, 605_000]
+print(f"VPN: {vpn(flujos, 0.10):,.2f}")
+#> VPN: 100,000.00`,
+            r: `vpn <- function(flujos, tasa) {
+  total <- 0
+  for (k in seq_along(flujos)) {
+    aporte <- flujos[k] / (1 + tasa) ^ (k - 1)
+    total  <- total + aporte
+  }
+  total
+}
+
+flujos <- c(-1000000, 660000, 605000)
+cat(sprintf("VPN: %.2f\\n", vpn(flujos, 0.10)))
+#> VPN: 100000.00`,
+            vba: `Option Explicit
+
+Function VPN(ByRef flujos() As Double, ByVal tasa As Double) As Double
+    Dim k As Long, aporte As Double, total As Double
+    total = 0
+    For k = LBound(flujos) To UBound(flujos)
+        aporte = flujos(k) / (1 + tasa) ^ (k - LBound(flujos))
+        total = total + aporte
+    Next k
+    VPN = total
+End Function
+
+Sub ProbarElVPN()
+    Dim flujos(1 To 3) As Double
+    flujos(1) = -1000000
+    flujos(2) = 660000
+    flujos(3) = 605000
+    Debug.Print "VPN: " & Format(VPN(flujos, 0.1), "0.00")
+    '> VPN: 100000.00
+End Sub`,
+        };
+
+        // Sección 7 · la TIR del capítulo 5, ahora con el valor presente en su propia
+        // función. Dos proyectos inventados: B deja más valor y A rinde más.
+        const VPN_Y_TIR = {
+            pseudo: `Funcion VPN(Ref flujos, tasa)
+    total <- 0
+    Para k <- 1 Hasta Longitud(flujos) Hacer
+        total <- total + flujos[k] / (1 + tasa) ^ (k - 1)
+    FinPara
+    Retornar total
+FinFuncion
+
+Funcion TIR(Ref flujos)
+    // La TIR está entre 0 % y 100 %: se parte el intervalo
+    bajo <- 0
+    alto <- 1
+    Mientras alto - bajo >= 0.000001 Hacer
+        medio <- (bajo + alto) / 2
+        Si VPN(flujos, medio) > 0 Entonces
+            bajo <- medio
+        Sino
+            alto <- medio
+        FinSi
+    FinMientras
+    Retornar (bajo + alto) / 2
+FinFuncion
+
+Inicio
+    a <- [-10000000, 7000000, 7000000]
+    b <- [-30000000, 19000000, 19000000]
+
+    Escribir "A · VPN al 10 %: ", VPN(a, 0.10)
+    //> A · VPN al 10 %: 2148760.33
+    Escribir "A · TIR: ", TIR(a) * 100, " %"
+    //> A · TIR: 25.69 %
+    Escribir "B · VPN al 10 %: ", VPN(b, 0.10)
+    //> B · VPN al 10 %: 2975206.61
+    Escribir "B · TIR: ", TIR(b) * 100, " %"
+    //> B · TIR: 17.32 %
+Fin`,
+            python: `def vpn(flujos, tasa):
+    total = 0
+    for k in range(len(flujos)):
+        total = total + flujos[k] / (1 + tasa) ** k
+    return total
+
+def tir(flujos):
+    # La TIR está entre 0 % y 100 %: se parte el intervalo
+    bajo = 0
+    alto = 1
+    while alto - bajo >= 0.000001:
+        medio = (bajo + alto) / 2
+        if vpn(flujos, medio) > 0:
+            bajo = medio
+        else:
+            alto = medio
+    return (bajo + alto) / 2
+
+a = [-10_000_000, 7_000_000, 7_000_000]
+b = [-30_000_000, 19_000_000, 19_000_000]
+
+print(f"A · VPN al 10 %: {vpn(a, 0.10):,.2f}")
+#> A · VPN al 10 %: 2,148,760.33
+print(f"A · TIR: {tir(a) * 100:.2f} %")
+#> A · TIR: 25.69 %
+print(f"B · VPN al 10 %: {vpn(b, 0.10):,.2f}")
+#> B · VPN al 10 %: 2,975,206.61
+print(f"B · TIR: {tir(b) * 100:.2f} %")
+#> B · TIR: 17.32 %`,
+            r: `vpn <- function(flujos, tasa) {
+  total <- 0
+  for (k in seq_along(flujos)) {
+    total <- total + flujos[k] / (1 + tasa) ^ (k - 1)
+  }
+  total
+}
+
+tir <- function(flujos) {
+  # La TIR está entre 0 % y 100 %: se parte el intervalo
+  bajo <- 0
+  alto <- 1
+  while (alto - bajo >= 0.000001) {
+    medio <- (bajo + alto) / 2
+    if (vpn(flujos, medio) > 0) {
+      bajo <- medio
+    } else {
+      alto <- medio
+    }
+  }
+  (bajo + alto) / 2
+}
+
+a <- c(-10000000, 7000000, 7000000)
+b <- c(-30000000, 19000000, 19000000)
+
+cat(sprintf("A · VPN al 10 %%: %.2f\\n", vpn(a, 0.10)))
+#> A · VPN al 10 %: 2148760.33
+cat(sprintf("A · TIR: %.2f %%\\n", tir(a) * 100))
+#> A · TIR: 25.69 %
+cat(sprintf("B · VPN al 10 %%: %.2f\\n", vpn(b, 0.10)))
+#> B · VPN al 10 %: 2975206.61
+cat(sprintf("B · TIR: %.2f %%\\n", tir(b) * 100))
+#> B · TIR: 17.32 %`,
+            vba: `Option Explicit
+
+Function VPN(ByRef flujos() As Double, ByVal tasa As Double) As Double
+    Dim k As Long, total As Double
+    total = 0
+    For k = LBound(flujos) To UBound(flujos)
+        total = total + flujos(k) / (1 + tasa) ^ (k - LBound(flujos))
+    Next k
+    VPN = total
+End Function
+
+Function TIR(ByRef flujos() As Double) As Double
+    Dim bajo As Double, alto As Double, medio As Double
+
+    ' La TIR está entre 0 % y 100 %: se parte el intervalo
+    bajo = 0
+    alto = 1
+    Do While alto - bajo >= 0.000001
+        medio = (bajo + alto) / 2
+        If VPN(flujos, medio) > 0 Then
+            bajo = medio
+        Else
+            alto = medio
+        End If
+    Loop
+    TIR = (bajo + alto) / 2
+End Function
+
+Sub CompararProyectos()
+    Dim a(1 To 3) As Double, b(1 To 3) As Double
+    a(1) = -10000000: a(2) = 7000000: a(3) = 7000000
+    b(1) = -30000000: b(2) = 19000000: b(3) = 19000000
+
+    Debug.Print "A · VPN al 10 %: " & Format(VPN(a, 0.1), "0.00")
+    '> A · VPN al 10 %: 2148760.33
+    Debug.Print "A · TIR: " & Format(TIR(a) * 100, "0.00") & " %"
+    '> A · TIR: 25.69 %
+    Debug.Print "B · VPN al 10 %: " & Format(VPN(b, 0.1), "0.00")
+    '> B · VPN al 10 %: 2975206.61
+    Debug.Print "B · TIR: " & Format(TIR(b) * 100, "0.00") & " %"
+    '> B · TIR: 17.32 %
+End Sub`,
+        };
+
+        // Sección 7 · E4, versión B: los tres flujos de TRAZA_VPN, con la función de
+        // Excel. Solo VBA.
+        const E4_NPV = {
+            vba: `Option Explicit
+
+Sub ProbarLaNativa()
+    Dim flujos(1 To 3) As Double
+    flujos(1) = -1000000
+    flujos(2) = 660000
+    flujos(3) = 605000
+    Debug.Print "VPN: " & Format(WorksheetFunction.NPV(0.1, flujos), "0.00")
+    '> VPN: 90909.09
+End Sub`,
+        };
+
+        // Sección 7 · las funciones propias frente a las de Excel, llamadas desde VBA
+        // con WorksheetFunction. Solo VBA.
+        const NATIVAS = {
+            vba: `Option Explicit
+
+Function VPN(ByRef flujos() As Double, ByVal tasa As Double) As Double
+    Dim k As Long, total As Double
+    total = 0
+    For k = LBound(flujos) To UBound(flujos)
+        total = total + flujos(k) / (1 + tasa) ^ (k - LBound(flujos))
+    Next k
+    VPN = total
+End Function
+
+Function CuotaFija(ByVal capital As Double, ByVal tasa As Double, ByVal n As Integer) As Double
+    CuotaFija = capital * tasa / (1 - (1 + tasa) ^ (-n))
+End Function
+
+Function TasaEfectiva(ByVal nominal As Double, ByVal periodos As Integer) As Double
+    TasaEfectiva = (1 + nominal / periodos) ^ periodos - 1
+End Function
+
+Sub CompararConLasNativas()
+    Dim flujos(1 To 3) As Double, futuros(1 To 2) As Double, a(1 To 3) As Double
+    flujos(1) = -1000000: flujos(2) = 660000: flujos(3) = 605000
+    futuros(1) = 660000: futuros(2) = 605000
+    a(1) = -10000000: a(2) = 7000000: a(3) = 7000000
+
+    Debug.Print "VPN propia: " & Format(VPN(flujos, 0.1), "0.00")
+    '> VPN propia: 100000.00
+    Debug.Print "NPV con los tres flujos: " & Format(WorksheetFunction.NPV(0.1, flujos), "0.00")
+    '> NPV con los tres flujos: 90909.09
+    Debug.Print "El de hoy más NPV de los otros: " & Format(flujos(1) + WorksheetFunction.NPV(0.1, futuros), "0.00")
+    '> El de hoy más NPV de los otros: 100000.00
+
+    Debug.Print "IRR del proyecto A: " & Format(WorksheetFunction.IRR(a) * 100, "0.00") & " %"
+    '> IRR del proyecto A: 25.69 %
+
+    Debug.Print "Cuota propia: " & Format(CuotaFija(10000000, 0.015, 12), "0.00")
+    '> Cuota propia: 916799.93
+    Debug.Print "Pmt: " & Format(WorksheetFunction.Pmt(0.015, 12, 10000000), "0.00")
+    '> Pmt: -916799.93
+
+    Debug.Print "Efectiva propia: " & Format(TasaEfectiva(0.18, 12) * 100, "0.0000") & " %"
+    '> Efectiva propia: 19.5618 %
+    Debug.Print "Effect: " & Format(WorksheetFunction.Effect(0.18, 12) * 100, "0.0000") & " %"
+    '> Effect: 19.5618 %
+End Sub`,
+        };
+
+        // Sección 6 — «Funciones para la hoja». Fase 8 del plan
+        // (PLAN_TAREA18_CAPITULO_08.md). Solo VBA: una función llamada desde una
+        // celda es de Excel.
         const Cap6Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita. Lo que sigue es su artefacto, puesto aquí en la
-                    fase 2 para poder probarlo, y el código que produjo sus cifras.
-                </Box>
+                <Motivacion icon="fa-table-cells"
+                    gancho="¿Qué pasa cuando la cuenta que estaba mal no vive en un programa, sino copiada en cuarenta hojas?">
+                    La analista de una cooperativa calcula el valor presente de cada proyecto con una fórmula
+                    larga, escrita a mano en la celda: una suma de cinco divisiones. La copió en cuarenta hojas.
+                    Hoy descubre que en todas descontó el flujo de hoy como si llegara dentro de un año. Tiene que
+                    corregir cuarenta fórmulas, una por una, y confiar en no saltarse ninguna. Si esa cuenta
+                    fuera una función con nombre, la corrección se haría una sola vez.
+                </Motivacion>
+
+                <h3>Una función que Excel puede llamar</h3>
+                <p>
+                    Hasta aquí, a las funciones del capítulo las llamó siempre otra rutina. En Excel hay alguien
+                    más que puede llamarlas: una celda. Las funciones personalizadas usan procedimientos {ic('Function')} en
+                    lugar de procedimientos {ic('Sub')}, y hacen cálculos en lugar de ejecutar
+                    acciones <Cita k="microsoft2025funcionespersonalizadas" loc="Creating a simple custom function" />. En el
+                    ejemplo de la ayuda de Excel, al confirmar la fórmula, Excel busca el nombre de la función en el libro actual y encuentra que es
+                    una función personalizada de un módulo de
+                    VBA <Cita k="microsoft2025funcionespersonalizadas" loc="Using custom functions" />. El valor que la
+                    función asigna a su propio nombre es el que se devuelve a la fórmula que la
+                    llamó <Cita k="microsoft2025funcionespersonalizadas" loc="Understanding custom function rules" />.
+                </p>
+                <p>
+                    No hay nada nuevo que aprender para escribirla: es la {ic('Function')} de la sección 2. Lo que
+                    cambia es quién recibe el valor. La de abajo calcula un valor presente. Recibe los flujos como
+                    un rango, el objeto {ic('Range')} de la sección 5 del capítulo 6, y la tasa como un número. El
+                    primer flujo es el de hoy y no se descuenta: en la primera vuelta el exponente vale 0.
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={UDF_HOJA.vba} />
+
+                <p>
+                    La rutina de prueba escribe la fórmula en la celda C1 una sola vez y después solo cambia la
+                    tasa, que está en A7. Cada vez, la celda volvió a calcular: 1 087 357,42 con 0,1;
+                    621 022,17 con 0,12 y −21 405,01 con 0,15. El recuadro que sigue muestra esa misma hoja.
+                </p>
 
                 <UDFEnAccion
                     flujos={UDF_FLUJOS}
@@ -5342,17 +5812,309 @@ End Sub`,
                     formula={UDF_FORMULA}
                     nota={<Fuente ilustrativo />}
                 />
-                <CodeBlock lang="vba" plegable={false} code={UDF_HOJA.vba} />
+
+                <Ejercicio tipo="E7"><MCQ
+                    pregunta={<>Con la tasa en 0,15, la celda muestra −21 405,01. Los cuatro ingresos del proyecto suman 14 000 000 y la inversión de hoy es de 10 000 000. Un directivo pregunta si eso quiere decir que el proyecto pierde plata. ¿Qué dice ese número?</>}
+                    opciones={[
+                        { texto: 'Que el proyecto termina con una pérdida de 21 405,01: al final del cuarto año habrá salido más dinero del que entró.', correcta: false, justificacion: 'Sin descontar, entran 14 000 000 y salen 10 000 000: quedan 4 000 000 a favor. La celda no suma los flujos tal cual: divide cada uno por (1 + tasa) elevado a los periodos que faltan.' },
+                        { texto: 'Que la función falló: si los flujos suman 4 000 000 a favor, un valor presente no puede dar negativo.', correcta: false, justificacion: 'La función hizo lo que dice su código. Con 0,1 dio 1 087 357,42 y con 0,12 dio 621 022,17: entre más alta la tasa, menos pesan los ingresos que llegan después, y con 0,15 ya no alcanzan.' },
+                        { texto: 'Que, descontados al 15 %, los cuatro ingresos valen hoy 21 405,01 menos que los 10 000 000 que se ponen hoy.', correcta: true, justificacion: 'Es lo que calcula el ciclo: el flujo de hoy entra completo y cada ingreso se divide por 1,15 tantas veces como años falten. La suma da −21 405,01. No dice que entren menos pesos de los que salen, sino que a esa tasa los ingresos futuros no compensan la inversión.' },
+                        { texto: 'Que el proyecto no conviene con ninguna tasa, porque el resultado ya salió negativo una vez.', correcta: false, justificacion: 'El resultado depende de la tasa que reciba la función. Con la misma hoja y la tasa en 0,12, la celda mostró 621 022,17.' },
+                    ]}
+                /></Ejercicio>
+
+                <h3>La coma y el punto y coma</h3>
+                <p>
+                    En el recuadro, la fórmula separa sus dos argumentos con punto y coma, y en el código la misma
+                    fórmula va con coma. No es un descuido. En el equipo donde se ejecutó este material, Excel guarda
+                    la fórmula de una manera y la muestra de otra:
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={UDF_SEPARADOR.vba} />
+
+                <Box type="info" label="Visto en un solo equipo">
+                    Esas dos líneas son lo que escribió el Excel para Mac de este equipo. Este material no tiene una
+                    fuente leída que diga de qué depende el separador, así que no lo afirma. Lo que sí puede hacer
+                    quien lee es ejecutar la rutina en su equipo y mirar qué separador le muestra la
+                    propiedad {ic('FormulaLocal')}: ese es el que espera su barra de fórmulas.
+                </Box>
+
+                <h3>Lo que una función de hoja no puede hacer</h3>
+                <p>
+                    A las funciones personalizadas no se les permite hacer otra cosa que devolver un valor a una
+                    fórmula de la hoja, o a una expresión usada en otra macro o función de
+                    VBA <Cita k="microsoft2025funcionespersonalizadas" loc="Using VBA keywords in custom functions" />. Por
+                    ejemplo, no pueden cambiar el tamaño de las ventanas, editar la fórmula de una celda ni cambiar la
+                    fuente, el color o el patrón del texto de una celda; si el procedimiento incluye código de acción
+                    de esa clase, la función devuelve el
+                    error {ic('#VALUE!')} <Cita k="microsoft2025funcionespersonalizadas" loc="Using VBA keywords in custom functions" />.
+                </p>
+                <p>
+                    Escribir un valor en otra celda no está entre esos ejemplos. Se probó: la función de abajo
+                    calcula la cuota y, de paso, intenta dejar un aviso en E1.
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={UDF_NO_ACTUA.vba} />
+
+                <p>
+                    Llamada desde la celda, la función no devolvió la cuota: la celda mostró {ic('#VALUE!')} y E1
+                    quedó vacía. Llamada desde la rutina, la misma función escribió el aviso y devolvió
+                    916 799,93. Es la función de la sección 5 que hace algo más que devolver un valor, y aquí se ve
+                    lo que cuesta: en la hoja, la cuenta que sí sabía hacer tampoco sale.
+                </p>
+
+                <h3>Cuándo vuelve a calcular</h3>
+                <p>
+                    Una función que no es volátil se recalcula solo cuando cambian sus variables de
+                    entrada <Cita k="microsoft2019volatile" loc="In this article" />. La consecuencia se ve con dos
+                    versiones del mismo valor presente. La primera recibe la tasa como argumento. La segunda no la
+                    recibe: va y la lee de la celda A7 por su cuenta, como la función de la sección 5 que leía una
+                    variable global.
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={UDF_RECALCULO.vba} />
+
+                <p>
+                    Con la tasa en 0,1 las tres celdas dicen lo mismo. Al cambiar A7 a 0,15, la celda de la primera
+                    función pasó a −21 405,01 y la de la segunda siguió mostrando 1 087 357,42: un número calculado
+                    con una tasa que ya no está en la hoja. No hubo ningún aviso. La fórmula de la segunda
+                    es {ic('=VPNSinTasa(A1:A5)')}, y en ella A7 no aparece.
+                </p>
+                <p>
+                    La tercera versión también lee A7 por su cuenta, pero empieza
+                    con {ic('Application.Volatile')}, que marca como volátil una función definida por el usuario: una
+                    función volátil debe recalcularse cada vez que se calcula cualquier celda de la
+                    hoja <Cita k="microsoft2019volatile" loc="In this article" />. Su celda sí cambió. La misma página
+                    pide usarlo con moderación, para evitar demoras en el
+                    cálculo <Cita k="microsoft2019volatile" loc="Example" />.
+                </p>
+
+                <Box type="info" label="Criterio del docente">
+                    Entre las dos salidas, el docente prefiere la primera: que todo lo que la función necesita le
+                    llegue como argumento. La fórmula queda diciendo de qué celdas depende, y quien revisa la hoja lo
+                    lee sin abrir el código.
+                </Box>
+
+                <Ejercicio tipo="E2"><MCQ
+                    pregunta={<>La rutina de arriba termina con la tasa de A7 en 0,15 y la celda de {ic('VPNSinTasa')} mostrando todavía 1 087 357,42. En su última instrucción cambia el flujo de A2, de 3 000 000 a 3 500 000. ¿Qué muestra ahora esa celda?</>}
+                    opciones={[
+                        { texto: '1 087 357,42: esa función ya no vuelve a calcular, cambie lo que cambie en la hoja.', correcta: false, justificacion: 'Sí vuelve a calcular cuando cambia algo que recibe. A2 está dentro del rango A1:A5, que es su argumento.' },
+                        { texto: '1 541 902,88: suma el nuevo flujo, pero sigue con la tasa de 0,1 con la que calculó la primera vez.', correcta: false, justificacion: 'La función no recuerda la tasa: cada vez que corre vuelve a leer A7, y A7 ya vale 0,15. Los 1 541 902,88 saldrían con 0,1.' },
+                        { texto: '413 377,60: al cambiar un dato del rango la función corre de nuevo, y esta vez lee la tasa que hay en A7.', correcta: true, justificacion: 'El rango es una variable de entrada, así que Excel recalcula la celda. Al correr, la función lee A7, que vale 0,15. El número viejo desaparece sin que nadie haya tocado la tasa: 413 377,60 fue lo que escribió Excel.' },
+                        { texto: '#VALUE!: la función lee una celda que no recibió como argumento, y eso no se le permite.', correcta: false, justificacion: 'Leer otra celda sí se le permite: las tres celdas mostraron un número. Lo que devolvió #VALUE! en esta sección fue intentar escribir en otra celda.' },
+                    ]}
+                /></Ejercicio>
+
+                <h3>Dónde tiene que estar</h3>
+                <p>
+                    Para usar una función personalizada tiene que estar abierto el libro que contiene el módulo donde
+                    se creó; si no lo está, la fórmula da el
+                    error {ic('#NAME?')} <Cita k="microsoft2025funcionespersonalizadas" loc="Making your custom functions available anywhere" />.
+                </p>
+
+                <Box type="tip" label="Lo que queda de esta sección">
+                    Una función para la hoja es una {ic('Function')} que Excel llama desde una celda. Solo puede
+                    devolver un valor, y vuelve a calcular cuando cambia algo que recibió. Por eso conviene que
+                    reciba como argumento todo lo que usa: lo que lee por su cuenta no la hace recalcular, y el
+                    número que queda en pantalla puede ser el de antes.
+                </Box>
             </div>
         );
 
-        // Sección 7 — «Casos financieros». Por escribir en la fase 9 del plan
-        // (PLAN_TAREA18_CAPITULO_08.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        // Sección 7 — «Casos financieros». Fase 9 del plan. Sin fuente de finanzas
+        // para elegir entre proyectos (decisión 6): los datos son inventados y el
+        // criterio de elección va como criterio del docente.
+        const E4_PROPIA_TEXTO = sinSalida(TRAZA_VPN.vba);
+        const E4_NATIVA_TEXTO = sinSalida(E4_NPV.vba);
+
         const Cap7Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
+                <Motivacion icon="fa-scale-balanced"
+                    gancho="Si Excel ya trae una función de valor presente, ¿por qué da un número distinto del de la función propia?">
+                    Un analista calcula el valor presente de un proyecto con la función de Excel. Le entrega el rango
+                    con los tres flujos, incluida la inversión de hoy, y obtiene 90 909,09. Su jefa, con una función
+                    escrita en la empresa y los mismos tres números, obtiene 100 000. Ninguna de las dos funciones
+                    falló. Cada una hizo lo que dice hacer, y lo que cambia es qué supone cada una sobre el momento
+                    en que ocurre el primer flujo.
+                </Motivacion>
+
+                <h3>La cuota y la tasa efectiva</h3>
+                <p>
+                    El capítulo 5 calculó la cuota fija con una fórmula que tomó como dada, escrita dentro del
+                    programa. Aquí queda como función, junto con la de la tasa efectiva anual. Las dos fórmulas se
+                    siguen tomando como dadas: este material no las deduce.
+                </p>
+
+                <CodeTabs bloques={CUOTA_Y_TASA} titulo="La cuota fija y la tasa efectiva, como funciones" defecto="vba" />
+
+                <p>
+                    La cuota es la del capítulo 5: 916 799,93 para 10 000 000 al 1,5 % mensual en 12 cuotas. La
+                    tasa efectiva de ese crédito es 19,5618 % anual: la función recibe la tasa nominal del año,
+                    0,18, que es 0,015 por 12, y el número de periodos.
+                </p>
+
+                <h3>El valor presente y la TIR</h3>
+                <p>
+                    La tasa interna de retorno es la tasa de interés que se recibe por una inversión formada por
+                    pagos e ingresos que ocurren en periodos
+                    regulares <Cita k="microsoft2026irr" loc="Description" />, y es la tasa que corresponde a un valor
+                    presente neto de cero <Cita k="microsoft2026irr" loc="Remarks" />. El capítulo 5 la buscó
+                    partiendo un intervalo por la mitad, y dentro de ese ciclo tuvo que escribir otro para calcular
+                    el valor presente en cada intento. Ahora el valor presente es una función, y la búsqueda la llama.
+                </p>
+
+                <CodeTabs bloques={VPN_Y_TIR} titulo="La TIR llama al valor presente" defecto="vba" />
+
+                <p>
+                    La función de la TIR no sabe cómo se calcula un valor presente: se lo pide a la otra. Es la
+                    descomposición de la sección 1. Su intervalo de búsqueda va de 0 a 1, es decir, de 0 % a 100 %:
+                    una tasa por fuera de ese intervalo no la encuentra, y eso se lee en sus dos primeras
+                    asignaciones.
+                </p>
+
+                <Ejercicio tipo="E1"><TablaTraza
+                    titulo="El valor presente, vuelta por vuelta"
+                    enunciado={<>La función recibe tres flujos y una tasa de 0,10. Para cada vuelta del ciclo, escriba <strong>cuánto vale el aporte</strong> y <strong>cuánto lleva el total</strong> al terminar la vuelta. Los valores son los mismos en los cuatro lenguajes.</>}
+                    codigo={sinSalida(TRAZA_VPN)}
+                    columnas={[
+                        { clave: 'vuelta', titulo: 'Vuelta' },
+                        { clave: 'flujo', titulo: 'Flujo que toma' },
+                        { clave: 'divisor', titulo: 'Lo divide por' },
+                        { clave: 'aporte', titulo: 'aporte' },
+                        { clave: 'total', titulo: 'total' },
+                    ]}
+                    ocultas={['aporte', 'total']}
+                    exigeRespuesta
+                    filas={[
+                        { vuelta: '1', flujo: '-1000000', divisor: '1', aporte: '-1000000', total: '-1000000' },
+                        { vuelta: '2', flujo: '660000', divisor: '1,1', aporte: '600000', total: '-400000' },
+                        { vuelta: '3', flujo: '605000', divisor: '1,21', aporte: '500000', total: '100000' },
+                    ]}
+                    pista="El primer flujo se divide por 1: es el de hoy. El segundo, por 1,1. El tercero, por 1,1 dos veces."
+                /></Ejercicio>
+
+                <h3>Las propias frente a las de Excel</h3>
+                <p>
+                    En Visual Basic, las funciones de hoja de Excel están disponibles a través del
+                    objeto {ic('WorksheetFunction')} <Cita k="microsoft2018worksheetfunctions" loc="Calling a worksheet function from Visual Basic" />. La
+                    rutina que sigue llama a cuatro de ellas con los mismos datos que recibieron las funciones propias.
+                </p>
+
+                <CodeBlock lang="vba" plegable={false} code={NATIVAS.vba} />
+
+                <div className="overflow-x-auto">
+                    <table>
+                        <thead>
+                            <tr><th>Cuenta</th><th>La propia</th><th>La de Excel</th><th>Qué pasó</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Valor presente</td><td>100 000,00</td><td>90 909,09</td><td>Distinto, con los mismos tres flujos</td></tr>
+                            <tr><td>TIR del proyecto A</td><td>25,69 %</td><td>25,69 %</td><td>Igual, con dos decimales</td></tr>
+                            <tr><td>Cuota</td><td>916 799,93</td><td>−916 799,93</td><td>La misma cifra, con el signo contrario</td></tr>
+                            <tr><td>Tasa efectiva</td><td>19,5618 %</td><td>19,5618 %</td><td>Igual</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <Fuente ilustrativo />
+
+                <p>
+                    <strong>El valor presente.</strong> Para la función de Excel, los valores tienen que ocurrir al
+                    final de cada periodo <Cita k="microsoft2026npv" loc="Syntax" />. La inversión empieza un periodo
+                    antes de la fecha del primer flujo; si el primer flujo ocurre al comienzo del primer periodo, hay
+                    que sumarlo al resultado y no incluirlo entre los
+                    valores <Cita k="microsoft2026npv" loc="Remarks" />. La función propia supone lo contrario: que el
+                    primer flujo es de hoy. Por eso los dos resultados difieren en un periodo de descuento:
+                    90 909,09 por 1,1 da 100 000. La tercera línea de la rutina hace lo que pide la ayuda, dejar
+                    aparte el flujo de hoy, y entonces las dos coinciden.
+                </p>
+                <p>
+                    <strong>La TIR.</strong> Las dos dieron 25,69 %, por caminos distintos. Excel usa una técnica
+                    iterativa que parte de una estimación y repite el cálculo hasta que el resultado tiene una
+                    exactitud de 0,00001 %; si no encuentra un resultado después de 20 intentos, devuelve el
+                    error {ic('#NUM!')} <Cita k="microsoft2026irr" loc="Syntax" />. Si la estimación se omite, se
+                    supone que es 0,1 <Cita k="microsoft2026irr" loc="Syntax" />. La propia parte el intervalo de 0 a 1
+                    hasta que mide menos de 0,000001.
+                </p>
+                <p>
+                    <strong>La cuota.</strong> El pago que devuelve la función de Excel incluye capital e intereses,
+                    pero no impuestos, pagos de reserva ni cargos que a veces se asocian a los
+                    préstamos <Cita k="microsoft2026pmt" loc="Remarks" />. En eso coincide con la propia. El signo
+                    contrario es lo que devolvió Excel en este equipo; la página de ayuda, en lo que se leyó, no lo
+                    comenta, y este material no lo explica.
+                </p>
+                <p>
+                    <strong>La tasa efectiva.</strong> La función de Excel devuelve la tasa de interés efectiva anual a
+                    partir de la tasa nominal anual y del número de periodos de capitalización por
+                    año <Cita k="microsoft2026effect" loc="Description" />, y trunca el número de periodos a un
+                    entero <Cita k="microsoft2026effect" loc="Remarks" />. Con 12 periodos no hay nada que truncar y
+                    las dos coinciden.
+                </p>
+                <p>
+                    Una advertencia de la misma documentación: una función de Visual Basic puede tener el mismo
+                    nombre que una función de Excel y, aun así, funcionar de otra
+                    manera <Cita k="microsoft2018worksheetfunctions" loc="Calling a worksheet function from Visual Basic" />.
+                </p>
+
+                <Ejercicio tipo="E4"><Comparador
+                    titulo="El mismo proyecto, con la función propia y con la de Excel"
+                    enunciado={<>Las dos rutinas arman el mismo arreglo de tres flujos y usan la misma tasa. La versión A llama a la función propia; la versión B, a la de Excel. <strong>Compárelas y responda.</strong></>}
+                    a={{ etiqueta: 'Versión A · función propia', codigo: E4_PROPIA_TEXTO }}
+                    b={{ etiqueta: 'Versión B · función de Excel', codigo: E4_NATIVA_TEXTO }}
+                    lang="vba"
+                    pregunta="¿Escriben el mismo número? Si no, ¿de dónde sale la diferencia?"
+                    opciones={[
+                        { texto: 'El mismo, 100000.00: las dos suman los tres flujos, cada uno dividido por 1,1 tantas veces como periodos hayan pasado.', correcta: false, justificacion: 'Las dos dividen por 1,1, pero no el mismo número de veces. La propia divide el primer flujo cero veces; la de Excel, una.' },
+                        { texto: 'Distinto: A escribe 100000.00 y B escribe 90909.09, porque B descuenta un periodo también el primer flujo.', correcta: true, justificacion: 'Para la función de Excel cada valor ocurre al final de su periodo, también el primero. Todos los flujos quedan descontados un periodo más que en A, y 100 000 dividido por 1,1 da 90 909,09. Ninguna está mal: suponen cosas distintas sobre cuándo ocurre el primer flujo, y quien las usa tiene que saber cuál.' },
+                        { texto: 'Distinto: A escribe 100000.00 y B escribe 110000.00, porque B lleva el resultado al final del primer periodo.', correcta: false, justificacion: 'La diferencia va en el otro sentido. Descontar un periodo más es dividir por 1,1, no multiplicar: B da un número menor.' },
+                        { texto: 'Distinto: A escribe 100000.00 y B se detiene con un error, porque la función de Excel solo recibe celdas de la hoja.', correcta: false, justificacion: 'Ejecutada en Excel, la versión B recibió el arreglo y escribió 90909.09.' },
+                    ]}
+                /></Ejercicio>
+
+                <h3>Dos proyectos</h3>
+                <p>
+                    El programa de la TIR ya dejó cuatro números sobre dos proyectos inventados. El A pide
+                    10 000 000 hoy y devuelve 7 000 000 en cada uno de los dos años siguientes. El B pide
+                    30 000 000 y devuelve 19 000 000 cada año.
+                </p>
+
+                <div className="overflow-x-auto">
+                    <table>
+                        <thead>
+                            <tr><th>Proyecto</th><th>Inversión de hoy</th><th>Valor presente al 10 %</th><th>TIR</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>A</td><td>10 000 000</td><td>2 148 760,33</td><td>25,69 %</td></tr>
+                            <tr><td>B</td><td>30 000 000</td><td>2 975 206,61</td><td>17,32 %</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <Fuente ilustrativo />
+
+                <Ejercicio tipo="E7"><MCQ
+                    pregunta={<>Con la tabla a la vista, un analista concluye: «A es mejor en todo, porque su TIR es más alta». ¿Qué muestran los cuatro números?</>}
+                    opciones={[
+                        { texto: 'Que hay un error de cálculo: si la TIR de A es mayor, su valor presente también tiene que ser mayor.', correcta: false, justificacion: 'No hay error: los cuatro números salieron iguales en los cuatro lenguajes. Las dos funciones responden preguntas distintas, y nada obliga a que ordenen los proyectos igual.' },
+                        { texto: 'Que los dos proyectos son equivalentes: ambos tienen valor presente positivo y una TIR mayor que el 10 %.', correcta: false, justificacion: 'Que los dos pasen esas dos pruebas no los hace iguales: uno deja 826 446,28 más de valor presente y el otro tiene una TIR 8,37 puntos más alta.' },
+                        { texto: 'Que miden cosas distintas: A tiene la tasa más alta, pero B deja 826 446,28 más de valor presente al 10 %.', correcta: true, justificacion: 'La TIR es una tasa: la que haría cero el valor presente de cada proyecto. El valor presente está en pesos de hoy, a la tasa del 10 %. B es tres veces más grande, y con una tasa menor deja más pesos: 2 975 206,61 menos 2 148 760,33 son 826 446,28. «Mejor en todo» no se sostiene.' },
+                        { texto: 'Que B es mejor en todo: invierte más, y por eso su valor presente y su TIR son más altos.', correcta: false, justificacion: 'El valor presente de B sí es más alto, pero su TIR es 17,32 %, menor que el 25,69 % de A.' },
+                    ]}
+                /></Ejercicio>
+
+                <Box type="info" label="Criterio del docente">
+                    Cuál de los dos se elige es materia de un curso de evaluación de proyectos, y este material no
+                    tiene una fuente leída para afirmarlo. A juicio del docente, si hay que escoger uno solo y la
+                    tasa del 10 % es la que la empresa de verdad puede obtener en otra parte, él miraría primero el
+                    valor presente, que está en pesos, y usaría la TIR para saber cuánto margen tiene cada proyecto
+                    si esa tasa sube. Lo que sí le toca a este capítulo es lo anterior: saber qué calcula cada
+                    función, qué supone sobre los flujos y qué no dice el número que devuelve.
+                </Box>
+
+                <Box type="tip" label="Lo que queda de esta sección">
+                    La cuota, la tasa efectiva, el valor presente y la TIR caben cada una en una función corta, y la
+                    de la TIR usa la del valor presente. Excel trae las suyas, y se pueden llamar desde VBA. Antes de
+                    confiar en que una función propia y una de Excel dan lo mismo hay que leer qué supone cada una:
+                    la del valor presente supone otra cosa sobre el primer flujo, y la del pago devuelve el signo
+                    contrario.
                 </Box>
             </div>
         );
@@ -5600,11 +6362,12 @@ End Sub`,
     <script type="application/json" id="lp-referencias">
 {
   "v": 2,
-  "huella": "717f05728f00ee1e5842bd79a033f75ccd167721d04498185a1b1f6337251818",
-  "sello": "4c7b79b472c74a840ddabab98daecae3527c7316a08585d5764c3da04659cf74",
+  "huella": "6aed643b8fde1429c995d9f840dadfa8779c08cbcf7ce6393a94faf21bfee7c4",
+  "sello": "d7a3b908b52caed34b576f4e2713cf14cca6d47e6128ca6b4ac7732802d05e10",
   "orden": [
     "microsoft2017arrayargument",
     "microsoft2017byrefmismatch",
+    "microsoft2018worksheetfunctions",
     "microsoft2018function",
     "microsoft2018static",
     "microsoft2018passingarguments",
@@ -5614,7 +6377,13 @@ End Sub`,
     "microsoft2018writingfunction",
     "microsoft2018writingsub",
     "microsoft2019scope",
+    "microsoft2019volatile",
     "microsoft2019callingprocedures",
+    "microsoft2025funcionespersonalizadas",
+    "microsoft2026npv",
+    "microsoft2026pmt",
+    "microsoft2026irr",
+    "microsoft2026effect",
     "psf2026controlflujo",
     "rcoreteam2026introduccion",
     "rcoreteam2026lenguaje"
@@ -5632,53 +6401,59 @@ End Sub`,
       "html": "Microsoft. (2017b, junio 8). \u003cem>ByRef argument type mismatch\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/byref-argument-type-mismatch\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/byref-argument-type-mismatch\u003c/a>",
       "plano": "Microsoft. (2017b, junio 8). ByRef argument type mismatch. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/byref-argument-type-mismatch"
     },
-    "microsoft2018function": {
+    "microsoft2018worksheetfunctions": {
       "autor": "Microsoft",
       "anio": "2018a",
-      "html": "Microsoft. (2018a, diciembre 3). \u003cem>Function statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement\u003c/a>",
-      "plano": "Microsoft. (2018a, diciembre 3). Function statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement"
+      "html": "Microsoft. (2018a, noviembre 13). \u003cem>Using Excel worksheet functions in Visual Basic\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/excel/concepts/events-worksheetfunctions-shapes/using-excel-worksheet-functions-in-visual-basic\">https://learn.microsoft.com/en-us/office/vba/excel/concepts/events-worksheetfunctions-shapes/using-excel-worksheet-functions-in-visual-basic\u003c/a>",
+      "plano": "Microsoft. (2018a, noviembre 13). Using Excel worksheet functions in Visual Basic. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/excel/concepts/events-worksheetfunctions-shapes/using-excel-worksheet-functions-in-visual-basic"
+    },
+    "microsoft2018function": {
+      "autor": "Microsoft",
+      "anio": "2018b",
+      "html": "Microsoft. (2018b, diciembre 3). \u003cem>Function statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement\u003c/a>",
+      "plano": "Microsoft. (2018b, diciembre 3). Function statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement"
     },
     "microsoft2018static": {
       "autor": "Microsoft",
-      "anio": "2018b",
-      "html": "Microsoft. (2018b, diciembre 3). \u003cem>Static statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/static-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/static-statement\u003c/a>",
-      "plano": "Microsoft. (2018b, diciembre 3). Static statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/static-statement"
+      "anio": "2018c",
+      "html": "Microsoft. (2018c, diciembre 3). \u003cem>Static statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/static-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/static-statement\u003c/a>",
+      "plano": "Microsoft. (2018c, diciembre 3). Static statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/static-statement"
     },
     "microsoft2018passingarguments": {
       "autor": "Microsoft",
-      "anio": "2018c",
-      "html": "Microsoft. (2018c, diciembre 21). \u003cem>Passing arguments efficiently (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently\u003c/a>",
-      "plano": "Microsoft. (2018c, diciembre 21). Passing arguments efficiently (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently"
+      "anio": "2018d",
+      "html": "Microsoft. (2018d, diciembre 21). \u003cem>Passing arguments efficiently (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently\u003c/a>",
+      "plano": "Microsoft. (2018d, diciembre 21). Passing arguments efficiently (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently"
     },
     "microsoft2018namedarguments": {
       "autor": "Microsoft",
-      "anio": "2018d",
-      "html": "Microsoft. (2018d, diciembre 21). \u003cem>Understanding named arguments and optional arguments\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-named-arguments-and-optional-arguments\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-named-arguments-and-optional-arguments\u003c/a>",
-      "plano": "Microsoft. (2018d, diciembre 21). Understanding named arguments and optional arguments. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-named-arguments-and-optional-arguments"
+      "anio": "2018e",
+      "html": "Microsoft. (2018e, diciembre 21). \u003cem>Understanding named arguments and optional arguments\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-named-arguments-and-optional-arguments\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-named-arguments-and-optional-arguments\u003c/a>",
+      "plano": "Microsoft. (2018e, diciembre 21). Understanding named arguments and optional arguments. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-named-arguments-and-optional-arguments"
     },
     "microsoft2018parameterarrays": {
       "autor": "Microsoft",
-      "anio": "2018e",
-      "html": "Microsoft. (2018e, diciembre 26). \u003cem>Understanding parameter arrays\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-parameter-arrays\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-parameter-arrays\u003c/a>",
-      "plano": "Microsoft. (2018e, diciembre 26). Understanding parameter arrays. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-parameter-arrays"
+      "anio": "2018f",
+      "html": "Microsoft. (2018f, diciembre 26). \u003cem>Understanding parameter arrays\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-parameter-arrays\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-parameter-arrays\u003c/a>",
+      "plano": "Microsoft. (2018f, diciembre 26). Understanding parameter arrays. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-parameter-arrays"
     },
     "microsoft2018lifetime": {
       "autor": "Microsoft",
-      "anio": "2018f",
-      "html": "Microsoft. (2018f, diciembre 26). \u003cem>Understanding the lifetime of variables\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-the-lifetime-of-variables\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-the-lifetime-of-variables\u003c/a>",
-      "plano": "Microsoft. (2018f, diciembre 26). Understanding the lifetime of variables. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-the-lifetime-of-variables"
+      "anio": "2018g",
+      "html": "Microsoft. (2018g, diciembre 26). \u003cem>Understanding the lifetime of variables\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-the-lifetime-of-variables\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-the-lifetime-of-variables\u003c/a>",
+      "plano": "Microsoft. (2018g, diciembre 26). Understanding the lifetime of variables. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-the-lifetime-of-variables"
     },
     "microsoft2018writingfunction": {
       "autor": "Microsoft",
-      "anio": "2018g",
-      "html": "Microsoft. (2018g, diciembre 26). \u003cem>Writing a Function procedure (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure\u003c/a>",
-      "plano": "Microsoft. (2018g, diciembre 26). Writing a Function procedure (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure"
+      "anio": "2018h",
+      "html": "Microsoft. (2018h, diciembre 26). \u003cem>Writing a Function procedure (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure\u003c/a>",
+      "plano": "Microsoft. (2018h, diciembre 26). Writing a Function procedure (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure"
     },
     "microsoft2018writingsub": {
       "autor": "Microsoft",
-      "anio": "2018h",
-      "html": "Microsoft. (2018h, diciembre 26). \u003cem>Writing a Sub procedure (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure\u003c/a>",
-      "plano": "Microsoft. (2018h, diciembre 26). Writing a Sub procedure (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure"
+      "anio": "2018i",
+      "html": "Microsoft. (2018i, diciembre 26). \u003cem>Writing a Sub procedure (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure\u003c/a>",
+      "plano": "Microsoft. (2018i, diciembre 26). Writing a Sub procedure (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure"
     },
     "microsoft2019scope": {
       "autor": "Microsoft",
@@ -5686,11 +6461,47 @@ End Sub`,
       "html": "Microsoft. (2019a, enero 7). \u003cem>Understanding scope and visibility\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-scope-and-visibility\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-scope-and-visibility\u003c/a>",
       "plano": "Microsoft. (2019a, enero 7). Understanding scope and visibility. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-scope-and-visibility"
     },
-    "microsoft2019callingprocedures": {
+    "microsoft2019volatile": {
       "autor": "Microsoft",
       "anio": "2019b",
-      "html": "Microsoft. (2019b, agosto 14). \u003cem>Calling Sub and Function procedures (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\u003c/a>",
-      "plano": "Microsoft. (2019b, agosto 14). Calling Sub and Function procedures (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures"
+      "html": "Microsoft. (2019b, abril 5). \u003cem>Application.Volatile method (Excel)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/api/excel.application.volatile\">https://learn.microsoft.com/en-us/office/vba/api/excel.application.volatile\u003c/a>",
+      "plano": "Microsoft. (2019b, abril 5). Application.Volatile method (Excel). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/api/excel.application.volatile"
+    },
+    "microsoft2019callingprocedures": {
+      "autor": "Microsoft",
+      "anio": "2019c",
+      "html": "Microsoft. (2019c, agosto 14). \u003cem>Calling Sub and Function procedures (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\u003c/a>",
+      "plano": "Microsoft. (2019c, agosto 14). Calling Sub and Function procedures (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures"
+    },
+    "microsoft2025funcionespersonalizadas": {
+      "autor": "Microsoft",
+      "anio": "2025",
+      "html": "Microsoft. (2025, marzo 12). \u003cem>Create custom functions in Excel\u003c/em>. Microsoft Support. \u003ca href=\"https://support.microsoft.com/en-us/excel/create-custom-functions-in-excel\">https://support.microsoft.com/en-us/excel/create-custom-functions-in-excel\u003c/a>",
+      "plano": "Microsoft. (2025, marzo 12). Create custom functions in Excel. Microsoft Support. https://support.microsoft.com/en-us/excel/create-custom-functions-in-excel"
+    },
+    "microsoft2026npv": {
+      "autor": "Microsoft",
+      "anio": "2026a",
+      "html": "Microsoft. (2026a, enero 1). \u003cem>NPV function\u003c/em>. Microsoft Support. \u003ca href=\"https://support.microsoft.com/en-us/excel/functions/npv-function\">https://support.microsoft.com/en-us/excel/functions/npv-function\u003c/a>",
+      "plano": "Microsoft. (2026a, enero 1). NPV function. Microsoft Support. https://support.microsoft.com/en-us/excel/functions/npv-function"
+    },
+    "microsoft2026pmt": {
+      "autor": "Microsoft",
+      "anio": "2026b",
+      "html": "Microsoft. (2026b, enero 28). \u003cem>PMT function\u003c/em>. Microsoft Support. \u003ca href=\"https://support.microsoft.com/en-us/excel/functions/pmt-function\">https://support.microsoft.com/en-us/excel/functions/pmt-function\u003c/a>",
+      "plano": "Microsoft. (2026b, enero 28). PMT function. Microsoft Support. https://support.microsoft.com/en-us/excel/functions/pmt-function"
+    },
+    "microsoft2026irr": {
+      "autor": "Microsoft",
+      "anio": "2026c",
+      "html": "Microsoft. (2026c, enero 29). \u003cem>IRR function\u003c/em>. Microsoft Support. \u003ca href=\"https://support.microsoft.com/en-us/excel/functions/irr-function\">https://support.microsoft.com/en-us/excel/functions/irr-function\u003c/a>",
+      "plano": "Microsoft. (2026c, enero 29). IRR function. Microsoft Support. https://support.microsoft.com/en-us/excel/functions/irr-function"
+    },
+    "microsoft2026effect": {
+      "autor": "Microsoft",
+      "anio": "2026d",
+      "html": "Microsoft. (2026d, febrero 13). \u003cem>EFFECT function\u003c/em>. Microsoft Support. \u003ca href=\"https://support.microsoft.com/en-us/excel/functions/effect-function\">https://support.microsoft.com/en-us/excel/functions/effect-function\u003c/a>",
+      "plano": "Microsoft. (2026d, febrero 13). EFFECT function. Microsoft Support. https://support.microsoft.com/en-us/excel/functions/effect-function"
     },
     "psf2026controlflujo": {
       "autor": "Python Software Foundation",

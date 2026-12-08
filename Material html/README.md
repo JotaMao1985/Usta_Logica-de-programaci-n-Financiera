@@ -248,6 +248,19 @@ silencioso, porque `comparar` lo muestra como diferencia. `UDF_HOJA` corrió en
 Excel con el arnés nuevo el 2026-12-08 (arnés `64853935f4`, 18 bloques del
 capítulo 8) y su salida coincide.
 
+**Hueco abierto: una función que falla dentro de una celda le deja un error al
+arnés.** El arnés llama a cada bloque con `On Error Resume Next` y, al volver, mira
+`Err.Number`. Si el bloque escribe en una celda una fórmula cuya función falla
+(en el capítulo 8, `UDF_NO_ACTUA`: la función intenta escribir en otra celda y la
+celda muestra `#VALUE!`), la rutina sigue hasta el final y escribe todas sus
+líneas, pero `Err.Number` queda en 40040. `comparar` añade entonces una línea
+`@@ERROR 40040` que el bloque no declara y lo da por malo. Medido en Excel el
+2026-12-08 con una rutina de prueba: `Err.Number` vale 40040 justo después de
+asignar la fórmula y 0 después de llamar la misma función desde VBA. Sin el
+`On Error Resume Next` del arnés la rutina no se detiene: no es un error del
+bloque. No se cambió el arnés; la decisión está en la §12 de
+`PLAN_TAREA18_CAPITULO_08.md`.
+
 **Las salidas del pseudocódigo se cotejan con las de Python** (regla 25, desde el
 2026-11-02). Las `//>` no las ejecuta nada; las `#>` de Python del mismo bloque sí,
 con la regla 9. La regla compara las dos listas después de quitar tres
