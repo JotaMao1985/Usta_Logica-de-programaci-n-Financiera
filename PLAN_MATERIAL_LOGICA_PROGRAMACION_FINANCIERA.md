@@ -5676,3 +5676,13 @@ recorrido del capítulo 8 en el iPhone del docente, el banco de Moodle del capí
 borradores en el vault) y las decisiones abiertas de la §15 de
 `PLAN_TAREA18_CAPITULO_08.md`.
 
+
+### Tarea 18 · Capítulo 8, recorrido en el iPhone · 2026-12-08
+
+Recorrido del capítulo publicado en el iPhone del docente (iPhone Mirroring; el simulador
+no arrancó por `xcode-select`). Contenido y componentes bien a ese ancho. **Hueco de la
+plantilla, de los ocho capítulos:** al cambiar de lección desde el final de la actual, la
+nueva se abre en su final; la causa probable es el `scrollTo` suave del `App`
+(`lp-demo.jsx`). Arreglo propuesto y sin aplicar: `cont.scrollTop = 0`, reestampar y una
+sonda. Detalle en `PLAN_TAREA18_CAPITULO_08.md`, «Recorrido en el iPhone». Sin publicar:
+`a660005` (un espacio en la sección 1).

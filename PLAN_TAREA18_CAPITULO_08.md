@@ -1121,3 +1121,36 @@ Con su «Sí, fusione y publique»: `main` avanzó sin commit de fusión hasta `
 subió. El despliegue de GitHub Pages terminó bien, y el capítulo y el índice publicados,
 descargados, son idénticos byte a byte a los del repositorio. Queda su recorrido en el
 iPhone, ahora sobre el sitio publicado, y lo listado en «Para el punto de control final».
+
+### Recorrido en el iPhone (2026-12-08)
+
+Hecho sobre el sitio publicado, en el iPhone 15 Pro del docente por iPhone Mirroring (el
+simulador de iOS no arrancó: Xcode instalado pero sin seleccionar con `xcode-select`, que
+pide la contraseña del equipo). Se recorrieron la portada, las siete secciones y la
+evaluación.
+
+**Lo que se vio bien.** Ningún texto, tabla ni bloque de código se sale del ancho: las
+tablas (pseudocódigo de la portada, 2×2 de la sección 2, trazas de las secciones 3, 5 y 7,
+las dos de resultados de la sección 7) y el código desplazan dentro de su marco. El botón
+del menú no tapa «Lección N de M». Responden al toque: el diagrama de la sección 1, las
+pestañas de lenguaje, el E2 de la sección 2 (conducido hasta el veredicto con una
+respuesta mala), el visualizador de `ByVal`/`ByRef` (momentos y cambio a VBA), el E5 de
+ordenar de la sección 4, la hoja simulada de la sección 6 (con 0,15 la celda pasó a
+−21 405,01) y las opciones del cuestionario.
+
+**Defecto, reproducido cuatro veces.** Al cambiar de lección estando al final o cerca del
+final de la actual —con «Siguiente» o con el menú—, la lección nueva se abre en su final
+y no en su comienzo (de la 1 a la 2, de la 3 a la 4, de la 4 a la 5 y de la 7 a la
+evaluación). Desde el comienzo o la mitad de una lección abre arriba. No es del capítulo 8:
+está en el `App` de la plantilla (`lp-demo.jsx`, `cont.scrollTo({ top: 0, behavior:
+'smooth' })`), así que lo tienen los ocho. Arreglo propuesto, sin aplicar: desplazamiento
+instantáneo (`cont.scrollTop = 0`), reestampar los ocho y una sonda que lo vigile. Es un
+cambio de plantilla y espera su punto de control.
+
+**Menores.** En el menú, el último renglón («Evaluación y glosario») queda en parte tras
+la barra de Safari; se alcanza desplazando. El espacio comido «sitio,CuotaFija» de la
+sección 1, visto en el teléfono, está corregido en `a660005`, en la rama y sin publicar.
+
+**Lo que no se cubrió.** El cuestionario no se llevó hasta la calificación por toque (se
+marcó una opción; el veredicto se había conducido en el escritorio), el emparejamiento no
+se armó por toque y la tabla «El curso, de un vistazo» no se llegó a ver en el teléfono.
