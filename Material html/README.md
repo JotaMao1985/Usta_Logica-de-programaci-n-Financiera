@@ -105,6 +105,17 @@ ventana y recorre todas sus lecciones. Tiene seis modos:
 - `sin-tailwind`: `cdn.tailwindcss.com` no resuelve, y Tailwind tiene que llegar
   de `_vendor/`.
 
+En todos comprueba que **cada lección se abre en su comienzo aunque se venga del
+final de la anterior**. La sonda avanzaba con «Siguiente» sin haber bajado, y así
+nunca vio lo que pasa al terminar de leer: el `App` subía con un desplazamiento
+suave (`scrollTo` con `behavior: 'smooth'`), y viniendo del final de una lección
+la nueva quedaba abierta en su final (visto en un iPhone el 2026-12-08, en
+cuatro cambios de lección del capítulo 8; el defecto era de los ocho). Ahora baja
+hasta el fondo antes de cada «Siguiente» y mira dónde quedó la que sigue. La
+prueba negativa anula la subida del `App` y exige que la lección salga abierta
+más abajo. El arreglo está en el `App` (`lp-demo.jsx`): `cont.scrollTop = 0`, de
+una vez. Quien cambie esa línea no vuelve al desplazamiento suave.
+
 En todos busca además **palabras pegadas**. JSX borra el salto de línea entre un
 texto y una etiqueta: `…2008 llama` seguido en la línea siguiente de
 `<strong>operador…` se pinta «llamaoperador». No da error ni se sale de nada;

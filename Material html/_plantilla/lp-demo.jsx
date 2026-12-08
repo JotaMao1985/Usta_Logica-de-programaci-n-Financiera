@@ -855,8 +855,11 @@ Debug.Print saldo`,
                     const t = setTimeout(() => irAlAncla(pendiente, false), 450);
                     return () => clearTimeout(t);
                 }
+                // Al principio, y de una vez. Con un desplazamiento suave, Safari
+                // de iPhone lo dejaba a medias cuando se venía del final de una
+                // lección: la nueva se abría en su final (visto el 2026-12-08).
                 const cont = document.getElementById('contenido-scroll');
-                if (cont) cont.scrollTo({ top: 0, behavior: 'smooth' });
+                if (cont) cont.scrollTop = 0;
             }, [safeIndex]);
 
             useEffect(() => {

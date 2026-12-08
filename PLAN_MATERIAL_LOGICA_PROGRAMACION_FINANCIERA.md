@@ -5686,3 +5686,17 @@ nueva se abre en su final; la causa probable es el `scrollTo` suave del `App`
 (`lp-demo.jsx`). Arreglo propuesto y sin aplicar: `cont.scrollTop = 0`, reestampar y una
 sonda. Detalle en `PLAN_TAREA18_CAPITULO_08.md`, «Recorrido en el iPhone». Sin publicar:
 `a660005` (un espacio en la sección 1).
+
+### Plantilla · La lección nueva se abre en su comienzo · 2026-12-08
+
+Con el «Sí, arréglelo» del docente. El `App` (`lp-demo.jsx`) subía al cambiar de lección
+con `scrollTo({ top: 0, behavior: 'smooth' })`; ahora hace `cont.scrollTop = 0`. Se
+regeneró `lp-base.html` y se reestamparon los ocho capítulos (cinco líneas en cada uno).
+**Hueco de la sonda, cerrado:** avanzaba con «Siguiente» sin haber bajado y nunca vio el
+defecto. Ahora baja al fondo antes de cada «Siguiente» y exige que la lección que sigue
+esté en su comienzo, con prueba negativa (subida del `App` anulada). Contra el capítulo 8
+con el código viejo la comprobación falló en Chrome —lección 4 abierta a 6 427 px, la 6 a
+5 220—, así que el defecto no era solo de Safari. Después del arreglo: `verificar.py
+--con-salidas --con-pandoc` en verde en los ocho, y la sonda en `file`, `375`, `320` y
+`sin-almacen` en verde en los ocho. README al día. **Sin comprobar en el iPhone**: el
+arreglo está en la rama `claude/cap08-fase2` y no se ha publicado.

@@ -42,6 +42,11 @@
  *                 2026-11-03: Tailwind tiene que llegar de la copia de
  *                 `_vendor/`, que el `head` carga cuando el CDN no responde.
  *
+ * En todos los modos, cada lección tiene que abrirse en su comienzo aunque se
+ * venga del final de la anterior: la sonda baja al fondo antes de cada
+ * «Siguiente» (en un iPhone, el 2026-12-08, la lección nueva se abría en su
+ * final). Prueba negativa: con la subida del `App` anulada, tiene que notarlo.
+ *
  * En todos los modos se exige además que Tailwind haya aplicado sus estilos:
  * sin ellos el capítulo monta, recorre y no da errores, pero la barra lateral
  * no se esconde y nada tiene su sitio. Antes de esta comprobación, un capítulo
@@ -215,6 +220,19 @@ const GRAFICAS = `(() => [...document.querySelectorAll('.js-plotly-plot')].map(e
     const w = svg ? svg.getBoundingClientRect().width : 0, c = el.getBoundingClientRect().width;
     return (c > 120 && w >= 0.9 * c && w <= 1.1 * c) ? null : '#' + el.id + ': gráfica de ' + Math.round(w) + ' px en un contenedor de ' + Math.round(c) + ' px';
 }).filter(Boolean))()`;
+// Cada lección se abre en su comienzo, también cuando se viene del FINAL de la
+// anterior. En un iPhone, el 2026-12-08, la lección nueva se abría en su final:
+// el `App` subía con un desplazamiento suave y Safari lo dejaba a medias. Por
+// eso la sonda baja hasta el fondo antes de cada «Siguiente» y mira dónde
+// quedó la lección que sigue. Prueba negativa, en el primer capítulo: con la
+// subida del `App` anulada, la lección tiene que salir abierta más abajo.
+const AL_FONDO = `(() => { const c = document.getElementById('contenido-scroll'); c.scrollTop = c.scrollHeight; return c.scrollTop; })()`;
+const ARRIBA = `Math.round(document.getElementById('contenido-scroll').scrollTop)`;
+const ANULAR_SUBIDA = `(() => { const c = document.getElementById('contenido-scroll');
+    const d = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
+    Object.defineProperty(c, 'scrollTop', { configurable: true, get() { return d.get.call(this); }, set() {} });
+    c.scrollTo = () => {}; })()`;
+const RESTAURAR_SUBIDA = `(() => { const c = document.getElementById('contenido-scroll'); delete c.scrollTop; delete c.scrollTo; })()`;
 const ABRIR_MENU = `(() => { const b = document.querySelector('button[aria-label$="menú"]'); if (b) b.click(); return !!b; })()`;
 const IR_A = k => `(() => { const b = document.querySelectorAll('aside nav button')[${k}]; if (b) b.click(); return !!b; })()`;
 const MONTADO = `!!document.querySelector('#root') && document.querySelector('#root').innerText.length > 200`;
@@ -242,12 +260,23 @@ for (const ruta of rutas) {
             const t = ${TAPA}; b.style.display = ''; return t.length; })()`);
         if (!t) { console.log('✗ la prueba negativa no vio el botón del menú sobre el contenido al quitar la barra: la medida no sirve'); await cerrar(); process.exit(1); }
     }
-    const lecciones = [], pegadas = [], sueltas = [], conEtiquetas = [], conGraficas = [], aplastadas = [];
+    const lecciones = [], pegadas = [], sueltas = [], conEtiquetas = [], conGraficas = [], aplastadas = [], abajo = [];
     let total = 0, leccionesMal = 0;
+    if (ruta === rutas[0]) {
+        const fondo = await evaluar(AL_FONDO);
+        await evaluar(ANULAR_SUBIDA);
+        await evaluar(SIGUIENTE); await espera(900);
+        const quedo = await evaluar(ARRIBA);
+        await evaluar(RESTAURAR_SUBIDA);
+        if (!fondo || !quedo) { console.log('✗ la prueba negativa no vio la lección abierta más abajo con la subida anulada: la medida no sirve'); await cerrar(); process.exit(1); }
+        await evaluar(IR_A(0));
+    }
     for (let k = 0; k < 20; k++) {
         await espera(900);
         const [n, t] = await evaluar(LECCION);
         total = t;
+        const y = await evaluar(ARRIBA);
+        if (y > 2) abajo.push(`lección ${n}: se abrió a ${y} px de su comienzo`);
         if (await evaluar(`document.querySelectorAll('[data-tipo-ejercicio]').length`)) conEtiquetas.push(n);
         if (ancho && await evaluar(`document.querySelectorAll('.js-plotly-plot').length`)) conGraficas.push(n);
         for (const x of await evaluar(SUELTAS)) sueltas.push(`lección ${n}: ${x}`);
@@ -260,7 +289,9 @@ for (const ruta of rutas) {
             const mal = [...m.fuera.slice(0, 2), ...(tapa.length ? [`el botón del menú tapa «${tapa.join('», «')}»`] : [])];
             lecciones.push(bien ? `${n}${m.recortados ? `(${m.recortados} en bloques plegados)` : ''}` : `${n}: ✗ ${mal.join(' | ')}`);
         } else lecciones.push(String(n));
-        if (n === t || !(await evaluar(SIGUIENTE))) break;
+        if (n === t) break;
+        await evaluar(AL_FONDO);
+        if (!(await evaluar(SIGUIENTE))) break;
     }
     // Otra vez, pero recién cargada en cada lección que tenga etiquetas.
     if (modo !== 'sin-almacen') for (const n of conEtiquetas) {
@@ -299,13 +330,15 @@ for (const ruta of rutas) {
     const conEstilos = await evaluar(ESTILOS);
     // Una lección que falla a 375 px marca también la línea del capítulo:
     // antes del 2026-11-03 la sonda salía con 1 y la línea decía ✓.
-    const mal = errores.length || !recorrio || !conEstilos || leccionesMal || pegadas.length || sueltas.length || aplastadas.length;
+    const mal = errores.length || !recorrio || !conEstilos || leccionesMal || pegadas.length || sueltas.length || aplastadas.length || abajo.length;
     if (mal) fallos++;
     console.log(`${mal ? '✗' : '✓'} ${nombre}: ${lecciones.length} de ${total} lecciones · ${guardado} · ${conEstilos ? 'con Tailwind' : 'SIN Tailwind'} · errores de JS: ${errores.length}`);
     if (ancho) console.log(`    ${lecciones.join(' · ')}`);
     if (ancho && conGraficas.length && !aplastadas.length) console.log(`    gráficas, entrando por la barra lateral: lecciones ${conGraficas.join(', ')}`);
     if (aplastadas.length) console.log(`    ✗ ${aplastadas.length} gráficas sin el ancho de su contenedor:`);
     for (const x of aplastadas.slice(0, 6)) console.log(`      ${x}`);
+    if (abajo.length) console.log(`    ✗ ${abajo.length} lecciones que no se abren en su comienzo viniendo del final de la anterior:`);
+    for (const x of abajo.slice(0, 6)) console.log(`      ${x}`);
     if (sueltas.length) console.log(`    ✗ ${sueltas.length} etiquetas de ejercicio fuera de su tarjeta:`);
     for (const x of sueltas.slice(0, 6)) console.log(`      ${x}`);
     if (pegadas.length) console.log(`    ✗ ${pegadas.length} palabras pegadas (falta un espacio entre el texto y la etiqueta):`);

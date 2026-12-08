@@ -1154,3 +1154,7 @@ sección 1, visto en el teléfono, está corregido en `a660005`, en la rama y si
 **Lo que no se cubrió.** El cuestionario no se llevó hasta la calificación por toque (se
 marcó una opción; el veredicto se había conducido en el escritorio), el emparejamiento no
 se armó por toque y la tabla «El curso, de un vistazo» no se llegó a ver en el teléfono.
+
+**Arreglo del cambio de lección (2026-12-08).** Aprobado por el docente («Sí, arréglelo»)
+y hecho en la plantilla: ver la bitácora del plan maestro, «La lección nueva se abre en su
+comienzo». En la rama, sin publicar y sin comprobar todavía en el iPhone.
