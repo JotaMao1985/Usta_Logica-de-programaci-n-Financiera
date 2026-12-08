@@ -5707,3 +5707,11 @@ Con el «Sí, publique» del docente: `main` avanzó sin commit de fusión hasta
 subió. Despliegue de Pages correcto; los ocho capítulos publicados, descargados, son
 idénticos byte a byte a los del repositorio. Queda comprobar en el iPhone que la lección
 nueva se abre en su comienzo.
+
+### Plantilla · Arreglo del cambio de lección, comprobado en el iPhone · 2026-12-08
+
+En el iPhone del docente (iPhone Mirroring), con el capítulo 8 publicado y recargado: desde
+el final de la portada, «Siguiente» abrió la sección 1 en su comienzo; desde el final de la
+sección 1, el menú abrió la sección 2 en su comienzo. Eran dos de los cambios que antes
+fallaban. Solo se probó el capítulo 8; los otros siete llevan el mismo `App` y los cubre la
+sonda.
