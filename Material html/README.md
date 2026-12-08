@@ -248,18 +248,33 @@ silencioso, porque `comparar` lo muestra como diferencia. `UDF_HOJA` corrió en
 Excel con el arnés nuevo el 2026-12-08 (arnés `64853935f4`, 18 bloques del
 capítulo 8) y su salida coincide.
 
-**Hueco abierto: una función que falla dentro de una celda le deja un error al
-arnés.** El arnés llama a cada bloque con `On Error Resume Next` y, al volver, mira
-`Err.Number`. Si el bloque escribe en una celda una fórmula cuya función falla
-(en el capítulo 8, `UDF_NO_ACTUA`: la función intenta escribir en otra celda y la
-celda muestra `#VALUE!`), la rutina sigue hasta el final y escribe todas sus
-líneas, pero `Err.Number` queda en 40040. `comparar` añade entonces una línea
-`@@ERROR 40040` que el bloque no declara y lo da por malo. Medido en Excel el
-2026-12-08 con una rutina de prueba: `Err.Number` vale 40040 justo después de
-asignar la fórmula y 0 después de llamar la misma función desde VBA. Sin el
-`On Error Resume Next` del arnés la rutina no se detiene: no es un error del
-bloque. No se cambió el arnés; la decisión está en la §12 de
-`PLAN_TAREA18_CAPITULO_08.md`.
+**El arnés solo informa un error si la rutina se interrumpió** (desde el
+2026-12-08). Antes llamaba a cada bloque con `On Error Resume Next` y, al volver,
+miraba `Err.Number`. Una rutina puede terminar con un número sobrante sin haberse
+detenido: en el capítulo 8, `UDF_NO_ACTUA` escribe en una celda una fórmula cuya
+función falla, la celda muestra `#VALUE!`, la rutina sigue hasta el final y
+`Err.Number` queda en 40040 (medido en Excel con una rutina de prueba: 40040
+justo después de asignar la fórmula y 0 después de llamar la misma función desde
+VBA). `comparar` añadía una línea `@@ERROR 40040` que el bloque no declara. Ahora
+el arnés llama a la rutina por un `Sub` intermedio, `EntrarArnes_b<N>`, que
+levanta una marca cuando la rutina vuelve; un error sin manejar salta ese `Sub`,
+cae en el `On Error Resume Next` del arnés con la marca abajo, y solo entonces se
+escribe `@@ERROR`. Prueba negativa, en Excel, con
+`_plantilla/pruebas_vba/arnes_interrupcion.html`: un bloque que pide una casilla
+que no existe sigue dando `@@ERROR 9 Subscript out of range`, y uno que maneja su
+propio error y termina con `Err.Number` en 11 no escribe ninguno. El mismo día
+corrieron con el arnés nuevo esos dos bloques y los de los capítulos 6, 7 y 8
+(arnés `24ae51cfb5`, 75 bloques): 74 coinciden, `UDF_NO_ACTUA` entre ellos. El
+capítulo 7 solo, en un libro nuevo, da 26 de 26 (arnés `7d683291da`). El cambio
+mueve los bytes del arnés de todos los capítulos: los capítulos 1 a 5 no se han
+vuelto a correr con él.
+
+**Los bloques de un arnés comparten la hoja.** El bloque que no coincidió en la
+corrida conjunta fue `INTERESES_EN_BLOQUE`, del capítulo 7: cuenta las filas de su
+tabla con `CurrentRegion`, y los bloques que corrieron antes en el mismo libro
+habían dejado datos pegados a esa región. Contó seis filas en vez de
+cinco y se detuvo con el error 13. No es un defecto del bloque ni del arnés: es
+correr dos capítulos en un libro. Un capítulo se corre en un libro nuevo, solo.
 
 **Las salidas del pseudocódigo se cotejan con las de Python** (regla 25, desde el
 2026-11-02). Las `//>` no las ejecuta nada; las `#>` de Python del mismo bloque sí,
@@ -730,6 +745,27 @@ Usar el ayudante `ins(pseudo, python, r, vba)` para las instrucciones cortas:
 - **Pseudocódigo** según Joyanes/Cairo: `Inicio/Fin`, `Leer`, `Escribir`,
   `Si…Entonces…Sino…FinSi`, `Segun…FinSegun`, `Mientras…FinMientras`,
   `Para…FinPara`, `Repita…Hasta`. Asignación con `<-`.
+- **Pseudocódigo de las rutinas** (capítulo 8). `Funcion Nombre(a, b)` …
+  `Retornar valor` … `FinFuncion` para la que devuelve un valor;
+  `Procedimiento Nombre(a, b)` … `FinProcedimiento` para la que no devuelve nada,
+  que se llama con `Llamar Nombre(a, b)`. Un dato suelto se pasa por valor salvo
+  que el parámetro lleve `Ref`; un arreglo entero lleva siempre `Ref`. Las
+  rutinas van escritas antes de `Inicio`. Tres más, que aparecieron al escribir
+  las secciones 4 y 5, se propusieron en los puntos de control 4 y 5 y el docente
+  no las objetó:
+  - el valor por omisión se escribe en la lista de parámetros, con la flecha:
+    `Funcion CuotaFija(capital, tasa, n <- 12)`. Los parámetros con valor por
+    omisión van al final;
+  - no hay argumentos con nombre ni número variable de argumentos. Donde los
+    otros lenguajes los usan, la pestaña de pseudocódigo da los argumentos por
+    posición, o la rutina recibe el arreglo y su tamaño:
+    `Funcion TotalAbonos(Ref abonos, cuantos)`;
+  - la variable global se declara antes de las rutinas: `Global tasa <- 0.015`.
+
+  Un procedimiento con `Ref` que cambia un arreglo no se traduce a R línea por
+  línea: en R la función devuelve el vector cambiado y quien llama lo asigna.
+  La tabla de la portada del capítulo 8 lleva las mismas convenciones para el
+  estudiante.
 - **Orden de pestañas fijo:** Pseudocódigo → Python → R → VBA. Pestaña por
   defecto: `pseudo` en los capítulos 1–5, `vba` en los capítulos 6–8.
 - **Toda salida documentada debe haberse ejecutado**, no

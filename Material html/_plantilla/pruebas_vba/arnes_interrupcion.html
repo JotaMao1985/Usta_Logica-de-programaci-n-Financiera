@@ -1,0 +1,38 @@
+<!-- Prueba negativa de ejecutar_vba.py (2026-12-08). No es un capítulo: no lo
+     enlaza nadie ni lo mira verificar.py. Dos bloques, para comprobar en Excel
+     que el arnés escribe @@ERROR solo cuando la rutina del bloque se interrumpe.
+
+       python3 _plantilla/ejecutar_vba.py preparar _plantilla/pruebas_vba/arnes_interrupcion.html
+       python3 _plantilla/ejecutar_vba.py comparar
+
+     PRUEBA_SE_INTERRUMPE pide una casilla que no existe: la rutina se detiene y
+     el arnés tiene que escribir el error 9. PRUEBA_TERMINA_CON_ERR maneja su
+     propio error y llega al final con Err.Number en 11: el arnés no tiene que
+     escribir nada. -->
+<script type="text/babel">
+        const PRUEBA_SE_INTERRUMPE = {
+            vba: `Option Explicit
+
+Sub ProbarInterrupcion()
+    Dim cuotas(1 To 3) As Currency, i As Long
+    Debug.Print "Antes de la casilla que no existe"
+    '> Antes de la casilla que no existe
+    i = 4
+    Debug.Print cuotas(i)
+    Debug.Print "Esta linea no se escribe"
+    '> @@ERROR 9 Subscript out of range
+End Sub`,
+        };
+
+        const PRUEBA_TERMINA_CON_ERR = {
+            vba: `Option Explicit
+
+Sub ProbarErrSobrante()
+    Dim x As Double, cero As Double
+    On Error Resume Next
+    x = 1 / cero
+    Debug.Print "Termina con Err.Number en " & Err.Number
+    '> Termina con Err.Number en 11
+End Sub`,
+        };
+</script>

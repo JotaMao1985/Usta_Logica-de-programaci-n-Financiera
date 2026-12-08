@@ -8,8 +8,10 @@ aprobado el 2026-12-08 («Aprobado, fase 2»), con sus seis propuestas. Fase 2 h
 cinco propuestas. Fases 3 a 5 hechas el mismo día (§10). Punto de control 3 aprobado el
 2026-12-08 («Aprobado, fase 6»). Fases 6 y 7 hechas el mismo día (§11). Punto de control
 4 aprobado el 2026-12-08 («Aprobado, fase 8»). Fases 8 y 9 hechas el mismo día; su
-resultado está en la §12 y espera el punto de control 5. Siguen sin
-respuesta suya: los libros (decisión 5) y la fuente de VPN y TIR (decisión 6).
+resultado está en la §12. Punto de control 5 aprobado el 2026-12-08 («Aprobado, fase
+10»), con la decisión de cambiar el arnés. Fase 10 hecha el mismo día; su resultado está
+en la §13 y espera el punto de control 6. Siguen sin respuesta suya: los libros
+(decisión 5) y la fuente de VPN y TIR (decisión 6).
 
 **Archivo:** `Material html/08_LPF_Funciones.html`. Esqueleto creado en la fase 1.
 
@@ -841,3 +843,83 @@ arnés. Tres salidas:
 3. **Las tres convenciones de pseudocódigo** de la §11, si aún no las decidió.
 4. **Seguir con la fase 10** (portada, evaluación con el E6 y el cuestionario, glosario
    y cierre del curso).
+
+---
+
+## 13. Fase 10 — resultado (2026-12-08), para el punto de control 6
+
+Hecha tras su «Aprobado, fase 10» y su decisión sobre el hueco del arnés («Cambiar el
+arnés»).
+
+### Lo que se cerró del punto de control 5
+
+- **El hueco del arnés.** `ejecutar_vba.py` ya no mira `Err.Number` al volver: llama a
+  cada rutina por un `Sub` intermedio que levanta una marca cuando la rutina vuelve, y
+  escribe `@@ERROR` solo si la marca quedó abajo. Prueba negativa en
+  `_plantilla/pruebas_vba/arnes_interrupcion.html`, dos bloques: uno que se interrumpe
+  (sigue dando `@@ERROR 9`) y uno que termina con `Err.Number` en 11 (no escribe
+  ninguno). README, párrafo «El arnés solo informa un error si la rutina se interrumpió».
+- **Las tres convenciones de pseudocódigo.** Usted no las objetó en los puntos de control
+  4 y 5: quedaron en el README («Pseudocódigo de las rutinas») y en la tabla de la
+  portada. Si alguna no le sirve, se cambia en los dos sitios y en los bloques.
+
+### Lo que se escribió
+
+- **Portada.** Motivación con un caso inventado y declarado; identificación con la fila
+  del syllabus; «Qué se lleva de aquí»; las siete secciones; «De dónde viene este
+  capítulo», con tres remisiones cotejadas (capítulo 5, la cuota como función; capítulo
+  6, `Sub` frente a `Function` y Step Over; capítulo 7, el arreglo como argumento); los
+  cuatro lenguajes; la tabla del pseudocódigo de las funciones; con qué se ejecutó; los
+  recursos del syllabus, nombrados sin enlace, como en el capítulo 7.
+- **Evaluación.** El E6, un emparejamiento de siete piezas en los cuatro lenguajes; el
+  cuestionario de diez preguntas (una de la sección 1, dos de la 2, dos de la 3, una de
+  la 4, una de la 5, dos de la 6 y una de la 7); el glosario, 27 términos; y el cierre
+  del curso en lugar de «Lo que viene»: una tabla con los ocho capítulos, cotejada con el
+  título y los temas de cada uno, y un recuadro redactado como criterio del docente.
+- **Ninguna cita nueva y ninguna cifra nueva.** Las justificaciones del cuestionario
+  remiten a la sección donde está la cita o la ejecución, como en el capítulo 7. El
+  registro de afirmaciones sigue en 66.
+
+El capítulo queda con 16 ejercicios: E1:3 E2:4 E3:2 E4:1 E5:1 E6:1 E7:2 E8:2.
+
+### Comprobado
+
+- **Cuestionario respondido entero en el navegador:** 10 de 10 con las diez buenas,
+  elegidas por su texto y no por la marca del componente; 2 de 10 con todas en la
+  opción «a», que es lo que corresponde (la clave es «a» en dos preguntas). Las diez
+  justificaciones aparecen.
+- **E6 conducido en las cuatro pestañas:** siete de siete con la clave; con dos parejas
+  cruzadas, cinco bien y dos mal.
+- **Espacios comidos:** ninguno en la portada ni en la evaluación; la sonda detecta el
+  caso sembrado.
+- **Sondas `file`, `320` y `375`, de a una:** 9 de 9 lecciones, sin errores de JS.
+- **VBA en Excel con el arnés nuevo.** Corrida conjunta de la prueba negativa y los
+  capítulos 6, 7 y 8 (arnés `24ae51cfb5`, 75 bloques): 74 coinciden, entre ellos
+  `UDF_NO_ACTUA` y los dos de la prueba. El que no coincidió, `INTERESES_EN_BLOQUE` del
+  capítulo 7, falló por compartir hoja con los bloques anteriores; el capítulo 7 solo, en
+  un libro nuevo, da 26 de 26 (arnés `7d683291da`). Excel quedó cerrado sin guardar.
+- **`verificar.py --con-salidas --con-pandoc`:** los ocho capítulos en verde, el 8 sin
+  avisos.
+
+### Huecos y tropiezos
+
+- **Los bloques de un arnés comparten la hoja.** Por ahorrar una tanda de pegado corrí
+  tres capítulos en un libro, y un bloque que usa `CurrentRegion` contó una fila de más.
+  Quedó en el README: un capítulo se corre solo, en un libro nuevo.
+- **Los capítulos 1 a 5 no se han vuelto a correr con el arnés nuevo.** El cambio mueve
+  los bytes de su arnés. Su decisión pedía los capítulos 6, 7 y 8; los otros cinco quedan
+  dichos aquí y en el README.
+- **`preparar` copia al portapapeles antes de que yo guardara lo que usted tenía en él.**
+  Al terminar dejé el contenido que había guardado en la tanda anterior; si copió algo
+  entre las dos tandas, se perdió.
+- **La regla de la clave larga** avisó de dos preguntas del cuestionario cuya opción
+  correcta era la más larga. Se igualaron los largos.
+- **La sonda de espacios** marca «con los botones<em> Anterior», donde el espacio va
+  dentro de la cursiva. Es el mismo texto de la portada del capítulo 7 y se lee bien.
+
+### Lo que propongo cerrar en este punto de control
+
+1. **La portada y la evaluación**, como están o con cambios; en particular el recuadro
+   «Lo que queda del curso», que está redactado como criterio suyo.
+2. **Si los capítulos 1 a 5 se vuelven a correr en Excel** con el arnés nuevo, y cuándo.
+3. **Seguir con la fase 11** (coherencia hacia atrás, banco y teléfono).

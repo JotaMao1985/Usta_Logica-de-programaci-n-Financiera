@@ -61,6 +61,12 @@ Qué cambia el arnés en cada bloque, y por qué eso no cambia lo que se mide:
     Con el sufijo no chocan entre bloques.
   · Un error en tiempo de ejecución no detiene el arnés: queda escrito como
     `@@ERROR <número> <descripción>`, y se compara como cualquier salida.
+    Se escribe solo si la rutina del bloque se interrumpió. El arnés la llama
+    por un `Sub` intermedio que, cuando la rutina vuelve, levanta una marca;
+    un error sin manejar salta ese `Sub` y la marca queda abajo. Antes se
+    miraba `Err.Number` al volver, y una rutina que terminaba con un número
+    de error sobrante (una fórmula cuya función falla dentro de la celda
+    deja 40040) se daba por interrumpida sin estarlo.
 
 La comparación es exacta, con una sola salvedad, que se informa aparte: los
 separadores decimal y de miles los pone la configuración regional del sistema.
@@ -335,6 +341,7 @@ def armar(bloques, ident):
         "Public canalArnes As Integer",
         "Private colaArnes As Variant",
         "Private posArnes As Long",
+        "Private terminoArnes As Boolean",
         "@@DECLARACIONES@@",
         "",
         "Public Function MsgBox(Prompt As Variant, Optional Buttons As Variant, Optional Title As Variant, _",
@@ -372,11 +379,18 @@ def armar(bloques, ident):
             cabecera.append("    colaArnes = Array(" + ", ".join(vba_cadena(e) for e in a["entradas"]) + ")")
         else:
             cabecera.append("    colaArnes = Empty")
+        # La rutina se llama por un Sub intermedio (`EntrarArnes_b<N>`), que
+        # levanta `terminoArnes` cuando la rutina vuelve. Un error sin manejar
+        # salta ese Sub y cae en el `On Error Resume Next` de aquí con la marca
+        # abajo. No basta mirar `Err.Number`: una rutina puede terminar con un
+        # número sobrante (2026-12-08, `UDF_NO_ACTUA` del capítulo 8: 40040).
         cabecera += [
             "    posArnes = 0",
+            "    terminoArnes = False",
+            "    Err.Clear",
             "    On Error Resume Next",
-            f"    {a['entrada']}",
-            "    If Err.Number <> 0 Then Print #canalArnes, \"@@ERROR \" & Err.Number & \" \" & Err.Description",
+            f"    EntrarArnes_b{a['n']}",
+            "    If Not terminoArnes Then Print #canalArnes, \"@@ERROR \" & Err.Number & \" \" & Err.Description",
             "    Err.Clear",
             "    On Error GoTo 0",
         ]
@@ -391,6 +405,15 @@ def armar(bloques, ident):
         f"    {MACRO} = texto",
         "End Function",
     ]
+    for a in adaptados:
+        if a["entrada"] is not None:
+            cabecera += [
+                "",
+                f"Private Sub EntrarArnes_b{a['n']}()",
+                f"    {a['entrada']}",
+                "    terminoArnes = True",
+                "End Sub",
+            ]
 
     def seccion(a):
         return [

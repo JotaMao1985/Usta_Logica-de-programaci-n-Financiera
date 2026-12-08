@@ -5605,3 +5605,23 @@ Punto de control 4 aprobado («Aprobado, fase 8»). Rama `claude/cap08-fase2`.
   `Err.Number` en 40040 y `comparar` da por malo un bloque cuyas líneas coinciden
   (`UDF_NO_ACTUA`). Medido y descrito en el README; el arnés no se cambió, a la espera
   de decisión.
+
+### Tarea 18 · Capítulo 8, fase 10: portada, evaluación y el arnés · 2026-12-08
+
+- **Portada y evaluación escritas.** El capítulo 8 queda completo: 16 ejercicios
+  (E1:3 E2:4 E3:2 E4:1 E5:1 E6:1 E7:2 E8:2), cuestionario de diez, glosario de 27
+  términos y un cierre del curso en lugar de «Lo que viene». Ninguna cita ni cifra nueva.
+- **Cuestionario respondido entero:** 10 de 10 con las buenas, 2 de 10 con todas en «a».
+  E6 conducido en las cuatro pestañas, con respuesta buena y mala.
+- **Arnés de VBA cambiado** por decisión del docente: informa `@@ERROR` solo si la rutina
+  se interrumpió (un `Sub` intermedio levanta una marca al volver). Prueba negativa en
+  `_plantilla/pruebas_vba/arnes_interrupcion.html`. Con él, `UDF_NO_ACTUA` coincide.
+- **Excel:** prueba negativa y capítulos 6, 7 y 8 juntos, 74 de 75 (arnés `24ae51cfb5`);
+  el capítulo 7 solo, 26 de 26 (arnés `7d683291da`). El bloque que falló en la corrida
+  conjunta lo hizo por compartir hoja: un capítulo se corre solo, en un libro nuevo
+  (README). Los capítulos 1 a 5 no se han vuelto a correr con el arnés nuevo.
+- **Convenciones del pseudocódigo de las rutinas** en el README y en la portada.
+- **Pendiente:** fases 11 (coherencia hacia atrás, banco y teléfono) y 12 (lectura
+  crítica final y fusión), con la aprobación del docente. El capítulo sigue sin enlazar
+  desde el índice.
+

@@ -4540,9 +4540,139 @@ End Sub`,
         ============================================================ */
         const PortadaSection = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Este capítulo todavía no está escrito. No está enlazado desde el índice del curso.
+                <Motivacion icon="fa-puzzle-piece"
+                    gancho="¿Cómo se lee un programa que nadie escribió de corrido?">
+                    En el área de crédito de una cooperativa hay un libro con sesenta macros. Ninguna
+                    pasa de una pantalla, y cada una tiene un nombre que dice lo que
+                    hace: {ic('CuotaFija')}, {ic('InteresDelMes')}, {ic('TotalIntereses')}. Quien llega nuevo
+                    no lee las sesenta. Lee la que arranca, y cada vez que encuentra un nombre decide si
+                    le basta con lo que el nombre promete o si tiene que ir a ver cómo lo cumple.
+                </Motivacion>
+
+                <Ilustrativo>
+                    La cooperativa y su libro de macros son un caso inventado. Los tres nombres son de
+                    rutinas de la sección 1 de este capítulo.
+                </Ilustrativo>
+
+                <Box type="tip" label="Cómo estudiar este capítulo">
+                    Este material es <strong>autónomo</strong>: se avanza a ritmo propio con los botones
+                    <em> Anterior / Siguiente</em>, y el navegador <strong>recuerda la última lección</strong>,
+                    así que se puede pausar y retomar. Conviene intentar cada ejercicio <em>antes</em> de
+                    ver la retroalimentación. En los bloques de cuatro pestañas, mire al menos dos: en
+                    este capítulo los lenguajes difieren justo en cómo se pasa un dato a una rutina.
                 </Box>
+
+                <h3>Identificación</h3>
+                <div className="overflow-x-auto">
+                    {/* fuente-ok: ficha del capítulo; lo que viene del syllabus se coteja como remisión */}
+                    <table>
+                        <tbody>
+                            <tr><th>Asignatura</th><td>{CONFIG.asignatura}</td></tr>
+                            <tr><th>Capítulo</th><td>{CONFIG.numero} — {CONFIG.titulo}</td></tr>
+                            <tr><th>Contenido del syllabus</th><td>{CONFIG.contenidoSyllabus}</td></tr>
+                            <tr><th>Resultado de aprendizaje</th><td>{CONFIG.ra} — «Interpreta el lenguaje de programación utilizado por las empresas del sector financiero que son intensivos en tecnología»</td></tr>
+                            <tr><th>Tiempo estimado</th><td>{CONFIG.horas} horas</td></tr>
+                            <tr><th>Evaluación asociada</th><td>Actividad H5P subida en Moodle</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Qué se lleva de aquí</h3>
+                <p>
+                    Al terminar el capítulo debería poder leer una rutina y decir qué recibe, qué
+                    devuelve y a quién llama; distinguir la que entrega un valor de la que solo hace
+                    algo; decir, ante una llamada, si la variable de quien llama puede quedar cambiada;
+                    leer una llamada a la que le faltan argumentos o que los da por nombre; decir cuál
+                    de dos variables con el mismo nombre se está usando; explicar por qué una celda
+                    que llama a una función propia puede quedarse con un número viejo; y comparar una
+                    función propia con la de Excel antes de confiar en que dan lo mismo.
+                </p>
+
+                <Pipeline steps={[
+                    { num: 1, title: 'Partir el problema en piezas', desc: 'Una cuenta escrita una sola vez, con nombre, y cómo se lee el programa que la usa' },
+                    { num: 2, title: 'Sub y Function', desc: 'La que entrega un valor y la que solo hace; cómo devuelve cada lenguaje' },
+                    { num: 3, title: 'Cómo se pasan los argumentos', desc: 'Copiar o compartir: ByVal, ByRef y el arreglo entero' },
+                    { num: 4, title: 'Argumentos opcionales', desc: 'Valores por omisión, argumentos con nombre y un número que no se conoce' },
+                    { num: 5, title: 'Dónde vive una variable', desc: 'Locales, globales y la función que solo depende de lo que recibe' },
+                    { num: 6, title: 'Funciones para la hoja', desc: 'Una función que Excel llama desde una celda, y cuándo vuelve a calcular' },
+                    { num: 7, title: 'Casos financieros', desc: 'La cuota, la tasa efectiva, el valor presente y la TIR, frente a las de Excel' },
+                ]} />
+
+                <h3>De dónde viene este capítulo</h3>
+                <p>
+                    Tres capítulos le dejaron algo pendiente a este. El capítulo 5 tomó la fórmula de la
+                    cuota fija como dada y avisó que aquí se convertiría en una función: son las
+                    secciones 1 y 7. El capítulo 6 dijo que un {ic('Sub')} no devuelve un valor y que
+                    un {ic('Function')} sí, y dejó sin usar el comando Step Over del depurador para
+                    cuando una rutina llamara a otras: es la sección 2. Y el capítulo 7 cerró anunciando
+                    que aquí se vería qué pasa cuando lo que se le pasa a una rutina es un arreglo: es
+                    la sección 3.
+                </p>
+
+                <h3>Los cuatro lenguajes, en este capítulo</h3>
+                <p>
+                    Las secciones 1 a 5 y la 7 traen las cuatro pestañas, porque una función existe en
+                    los cuatro lenguajes. No se comportan igual: VBA tiene dos palabras para decir cómo
+                    se pasa un argumento, y Python y R no tienen ninguna. Donde un comportamiento es de
+                    un solo lenguaje, el bloque va solo en ese. La sección 6 es solo de VBA, porque
+                    trata la hoja de Excel.
+                </p>
+
+                <h3>El pseudocódigo de las funciones</h3>
+                <p>
+                    Los capítulos anteriores no tenían una notación para rutinas. Esta es la que usa el
+                    capítulo; cada línea se presenta en la sección donde hace falta.
+                </p>
+                <div className="overflow-x-auto">
+                    <table>
+                        <thead>
+                            <tr><th>Se escribe</th><th>Quiere decir</th><th>Sección</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span className="inline-code">Funcion CuotaFija(capital, tasa, n)</span> … <span className="inline-code">FinFuncion</span></td><td>Una rutina que recibe esos datos y devuelve un valor.</td><td>1 y 2</td></tr>
+                            <tr><td><span className="inline-code">Retornar valor</span></td><td>El valor que la función le entrega a quien la llamó.</td><td>1 y 2</td></tr>
+                            <tr><td><span className="inline-code">Inicio</span> … <span className="inline-code">Fin</span></td><td>El programa principal: por ahí se empieza a leer.</td><td>1</td></tr>
+                            <tr><td><span className="inline-code">Procedimiento Nombre(a, b)</span> … <span className="inline-code">FinProcedimiento</span></td><td>Una rutina que hace algo y no devuelve nada.</td><td>2</td></tr>
+                            <tr><td><span className="inline-code">Llamar Nombre(a, b)</span></td><td>La llamada a un procedimiento. Una función no la lleva: se usa dentro de una expresión.</td><td>2</td></tr>
+                            <tr><td><span className="inline-code">Ref saldo</span></td><td>El parámetro se pasa por referencia. Sin la marca, un dato suelto se pasa por valor; un arreglo entero la lleva siempre.</td><td>3</td></tr>
+                            <tr><td><span className="inline-code">n &lt;- 12</span>, en la lista de parámetros</td><td>El valor que toma el parámetro si la llamada no lo da.</td><td>4</td></tr>
+                            <tr><td><span className="inline-code">Global tasa &lt;- 0.015</span></td><td>Una variable de todo el programa. Va antes de las rutinas.</td><td>5</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <Fuente propia>con las convenciones de este capítulo</Fuente>
+                <p>
+                    El pseudocódigo del curso no tiene argumentos con nombre ni una forma de recibir un
+                    número variable de argumentos. Donde los otros tres lenguajes los usan, su pestaña
+                    da los argumentos por posición, o recibe un arreglo y su tamaño.
+                </p>
+
+                <Box type="warn" label="Con qué se ejecutó">
+                    Todo el código de Python y de R que declara una salida se ejecutó, y la salida es la
+                    que dio. Todo el VBA se ejecutó en Excel para Mac, en libros nuevos. Donde el texto
+                    dice «en este equipo» o «se probó», es porque la documentación leída no lo afirma y
+                    se comprobó así; en otro equipo o con otra versión podría salir distinto. Lo que no
+                    se ejecutó se dice en su lugar.
+                </Box>
+
+                <Box type="tip" label="Los recursos del syllabus">
+                    La fila de este contenido en el syllabus remite a un enlace, «Funciones», del sitio
+                    tutorialspoint, a un video de YouTube, «Curso VBA Excel Procedimientos Function I»,
+                    y a un cuestionario en Moodle, «Funciones VBA». Su evaluación es una actividad H5P
+                    subida en Moodle. El enlace y el video sirven para practicar; este material no se
+                    apoya en ellos para afirmar nada.
+                </Box>
+
+                <CalloutPro tema="info" titulo="Los ejercicios de este capítulo" subtitulo="Dieciséis ejercicios y un cuestionario integrador" icon="fa-brain">
+                    Ninguno pide <strong>escribir un programa desde cero</strong>. Piden lo que pide el
+                    resultado de aprendizaje: <strong>interpretar</strong>. Aquí se ejercita
+                    {' '}<strong>seguir</strong> una llamada momento por momento, <strong>anticipar</strong> lo
+                    que escribe un programa, <strong>encontrar</strong> la línea que cambia un dato que
+                    no debía cambiar, <strong>comparar</strong> una función propia con la de Excel,
+                    {' '}<strong>ordenar</strong> y <strong>relacionar</strong> piezas de código,
+                    {' '}<strong>decir</strong> qué significa una cifra y <strong>argumentar</strong> una
+                    decisión de diseño.
+                </CalloutPro>
             </div>
         );
 
@@ -6119,10 +6249,252 @@ End Sub`,
             </div>
         );
 
+        /* ============================================================
+           EVALUACIÓN, GLOSARIO Y CIERRE DEL CURSO — fase 10 del plan de
+           la Tarea 18 (2026-12-08). El caso de la motivación es inventado.
+           Ninguna cifra es nueva: todas son de bloques ejecutados en las
+           secciones 2 a 7, y cada justificación dice de cuál.
+        ============================================================ */
+
+        // E6. Siete expresiones del capítulo, la misma en cada lenguaje. El
+        // pseudocódigo no tiene número variable de argumentos: su casilla es la
+        // función que recibe el arreglo y su tamaño (sección 4). En R un arreglo
+        // no se cambia desde la rutina: la casilla es la forma de la sección 3,
+        // asignar lo que la función devuelve.
+        const EMPAREJA_CAP08 = {
+            pseudo: ['Retornar saldo * tasa', 'Llamar EscribirEncabezado()', 'tasa <- TasaVigente()', 'Funcion CuotaFija(capital, tasa, n <- 12)',
+                'Global consultas <- 0', 'Funcion TotalAbonos(Ref abonos, cuantos)', 'Llamar Condonar(plan)'],
+            python: ['return saldo * tasa', 'escribir_encabezado()', 'tasa = tasa_vigente()', 'def cuota_fija(capital, tasa, n=12):',
+                'global consultas', 'def total_abonos(*abonos):', 'condonar(plan)'],
+            r: ['saldo * tasa', 'escribir_encabezado()', 'tasa <- tasa_vigente()', 'cuota_fija <- function(capital, tasa, n = 12) {',
+                'consultas <<- consultas + 1', 'total_abonos <- function(...) {', 'plan <- condonar(plan)'],
+            vba: ['InteresDelMes = saldo * tasa', 'EscribirEncabezado', 'tasa = TasaVigente()', 'Optional ByVal n As Long = 12',
+                'Private consultas As Long', 'Function TotalAbonos(ParamArray abonos() As Variant) As Currency', 'Condonar plan'],
+        };
+
+        /* Los términos del capítulo, con definiciones coherentes con lo que
+           dice cada sección. En orden alfabético. */
+        const GLOSARIO_CAP08 = [
+            ['#NAME?', 'El error que da una fórmula que llama a una función personalizada cuando el libro que tiene el módulo de la función no está abierto.'],
+            ['#VALUE!', 'El error que devuelve una función personalizada que incluye código de acción. En la ejecución de la sección 6 fue lo que mostró la celda cuando la función intentó escribir en otra celda.'],
+            ['Alcance', 'Desde dónde se puede usar una variable. VBA distingue el de procedimiento, el de módulo privado y el de módulo público.'],
+            ['Application.Volatile', 'Instrucción de VBA que marca como volátil una función definida por el usuario: se recalcula cada vez que se calcula cualquier celda de la hoja.'],
+            ['Argumento', 'Lo que quien llama pone en el lugar de un parámetro al llamar a una rutina: deuda, en ConMora(deuda).'],
+            ['Argumento con nombre', 'El que se da diciendo a cuál parámetro corresponde, sin importar la posición. En VBA se escribe n:=24; en Python y en R, n=24. El pseudocódigo del curso no los tiene.'],
+            ['ByRef', 'Marca de VBA: el parámetro es otro nombre para la variable de quien llama, y lo que la rutina le asigne queda asignado allá. Es lo que VBA supone si no se escribe ninguna marca.'],
+            ['ByVal', 'Marca de VBA: la rutina recibe una copia, y lo que le haga no se refleja en la variable de quien llama.'],
+            ['Función', 'Rutina que devuelve un valor. En el pseudocódigo del curso va entre Funcion y FinFuncion; en VBA, entre Function y End Function.'],
+            ['Función personalizada', 'Una Function de VBA que Excel llama desde la fórmula de una celda. Solo puede devolver un valor.'],
+            ['Función pura', 'En este curso, la que recibe todo lo que usa: con los mismos argumentos devuelve siempre lo mismo, y para saber qué va a devolver basta leer la llamada.'],
+            ['Llamada', 'La línea que le pide a una rutina que se ejecute. La de una función va dentro de una expresión; la de un procedimiento ocupa la instrucción entera.'],
+            ['Optional', 'Palabra de VBA que precede a un parámetro que la llamada puede no dar. Todos los que le siguen en la lista también tienen que ser opcionales.'],
+            ['ParamArray', 'Palabra de VBA que marca un arreglo de parámetros: recibe los argumentos que haya, sin que su número se conozca al definir la rutina. Es de tipo Variant y va de último.'],
+            ['Parámetro', 'El nombre que la rutina escribe en su declaración para un dato que va a recibir: saldo, en ConMora(saldo).'],
+            ['Por referencia', 'Forma de pasar un argumento en la que la rutina trabaja sobre la variable de quien llama. En el pseudocódigo del curso se marca con Ref.'],
+            ['Por valor', 'Forma de pasar un argumento en la que la rutina trabaja sobre una copia. Es la del pseudocódigo del curso para un dato suelto sin marca.'],
+            ['Procedimiento', 'En el pseudocódigo del curso, la rutina que hace algo y no devuelve nada; se llama con Llamar. En VBA es el Sub. La documentación de VBA llama procedimiento también al Function.'],
+            ['Programa principal', 'En el pseudocódigo del curso, lo que va entre Inicio y Fin. Por ahí se empieza a leer un programa partido en piezas.'],
+            ['Retornar', 'En el pseudocódigo del curso, la línea que dice qué valor entrega una función. En Python es return; en VBA, una asignación al nombre de la función; en R, el valor de la expresión que forma la función.'],
+            ['Static', 'Palabra de VBA para una variable local que conserva su valor entre una llamada y la siguiente. Solo se ve dentro de su procedimiento.'],
+            ['Step Over', 'Comando del menú Debug del editor de VBA que ejecuta cada procedimiento llamado como si fuera una sola instrucción.'],
+            ['Tasa interna de retorno', 'La tasa que corresponde a un valor presente neto de cero. En la sección 7, la función que la busca llama a la del valor presente.'],
+            ['Valor por omisión', 'El que toma un parámetro cuando la llamada no lo da. En el pseudocódigo del curso se escribe en la lista de parámetros: n <- 12.'],
+            ['Variable global', 'La que no es de ninguna rutina y todas pueden usar. En el pseudocódigo del curso se declara con Global, antes de las rutinas; en VBA, en la sección de declaraciones del módulo.'],
+            ['Variable local', 'La que se define dentro de una rutina. Solo puede usarla esa rutina, y otra con el mismo nombre en otra rutina es otra variable.'],
+            ['WorksheetFunction', 'Objeto de VBA por el que se llaman desde el código las funciones de hoja de Excel. En la sección 7 se llamaron cuatro por él.'],
+        ];
+
         const EvaluacionSection = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    La evaluación y el glosario se escriben en la fase 10.
+                <Motivacion icon="fa-graduation-cap"
+                    gancho="Casi todo este capítulo cabe en tres preguntas: ¿qué recibe, qué devuelve y qué toca además?">
+                    Le entregan una función de veinte líneas que calcula la provisión de un crédito, y
+                    le piden decir si se puede usar en el cierre del mes. No hace falta entender la
+                    cuenta para empezar. Hace falta mirar su primera línea, para saber qué le llega y
+                    cómo; buscar dónde entrega el resultado; y revisar si en el camino le asigna algo a
+                    una variable que no es suya.
+                </Motivacion>
+
+                <Ilustrativo>
+                    La función de la provisión es un caso inventado para esta sección.
+                </Ilustrativo>
+
+                <Ejercicio tipo="E6"><Emparejamiento
+                    enunciado="Relacione cada expresión con lo que hace. Son siete piezas del capítulo; cambie de pestaña y verá la misma pieza escrita en otro lenguaje."
+                    etiquetaIzq="Expresión"
+                    etiquetaDer="Qué hace"
+                    izquierda={EMPAREJA_CAP08}
+                    derecha={[
+                        'Le pasa el plan a una rutina que le cambia una casilla, y el plan queda cambiado.',
+                        'Llama a una función y guarda lo que devuelve.',
+                        'Entrega el resultado de la función a quien la llamó.',
+                        'Declara un parámetro que vale 12 si la llamada no lo da.',
+                        'Llama a una rutina que no recibe nada ni devuelve nada.',
+                        'Usa la variable consultas de todo el programa, y no una local.',
+                        'Declara una función que recibe los abonos que haya, sin fijar cuántos son.',
+                    ]}
+                    solucion={[2, 4, 1, 3, 5, 6, 0]}
+                /></Ejercicio>
+
+                <Quiz titulo="Evaluación · Capítulo 08 — Funciones" preguntas={[
+                    {
+                        seccion: 'cap1',
+                        pregunta: 'Un programa en el pseudocódigo del curso tiene cuatro funciones escritas antes de Inicio. ¿Por dónde se empieza a leer?',
+                        opciones: [
+                            { texto: 'Por la primera función, porque es la primera que se ejecuta.', correcta: false },
+                            { texto: 'Por la función más larga, que es la que hace el trabajo.', correcta: false },
+                            { texto: 'Por lo que va entre Inicio y Fin, siguiendo cada llamada hasta la rutina que nombra.', correcta: true },
+                            { texto: 'Por cualquiera: el orden de lectura no cambia lo que se entiende.', correcta: false },
+                        ],
+                        justificacion: 'Las rutinas van escritas primero, pero ninguna se ejecuta hasta que alguien la llama. La sección 1 empieza por el programa principal y sigue cada llamada: el principal pide CuotaFija, que pide FactorAnualidad, y cada una devuelve su valor a quien la llamó.',
+                    },
+                    {
+                        seccion: 'cap2',
+                        pregunta: 'En el programa «Dos que entregan y dos que hacen», ¿cuál rutina no recibe argumentos y devuelve un valor?',
+                        opciones: [
+                            { texto: 'InteresDelMes', correcta: false },
+                            { texto: 'TasaVigente', correcta: true },
+                            { texto: 'EscribirEncabezado', correcta: false },
+                            { texto: 'EscribirRenglon', correcta: false },
+                        ],
+                        justificacion: 'TasaVigente no lleva nada entre los paréntesis y entrega 0,015. InteresDelMes recibe el saldo y la tasa y devuelve el interés; EscribirRenglon recibe tres datos y no devuelve nada; EscribirEncabezado ni recibe ni devuelve. Es la tabla de la sección 2.',
+                    },
+                    {
+                        seccion: 'cap2',
+                        pregunta: 'A una función de VBA declarada As Double se le olvidó la línea que le asigna el resultado a su propio nombre. Según la sección 2, ¿qué pasa al llamarla?',
+                        opciones: [
+                            { texto: 'El programa se detiene con un error en la llamada.', correcta: false },
+                            { texto: 'Devuelve el último valor que calculó dentro.', correcta: false },
+                            { texto: 'No se puede ejecutar: el editor la rechaza al escribirla.', correcta: false },
+                            { texto: 'Devuelve 0, y quien la llamó sigue calculando con ese cero.', correcta: true },
+                        ],
+                        justificacion: 'En VBA una función devuelve un valor asignándoselo a su nombre. La sección 2 lo leyó en la documentación: si no se le asigna ninguno, una función numérica devuelve 0. No hay mensaje de error, y por eso el recuadro de esa sección lo llama «el cero que nadie pidió».',
+                    },
+                    {
+                        seccion: 'cap3',
+                        pregunta: 'Una macro ajena declara Function ConMora(saldo As Currency), sin ByVal ni ByRef, y dentro ejecuta saldo = saldo * 1.05. El principal tiene deuda en 1 000 000 y ejecuta nuevo = ConMora(deuda). ¿Cuánto queda en deuda?',
+                        opciones: [
+                            { texto: '1 050 000: sin marca, el parámetro se pasa por referencia.', correcta: true },
+                            { texto: '1 000 000: sin marca, el parámetro se pasa por valor.', correcta: false },
+                            { texto: '1 000 000: una función no puede cambiar una variable de quien la llama.', correcta: false },
+                            { texto: '0: la variable se reinicia cuando la función termina.', correcta: false },
+                        ],
+                        justificacion: 'La sección 3 lo leyó en la documentación de VBA: los argumentos se pasan por referencia salvo que se especifique otra cosa. Sin marca, la función es la ConMoraRef de esa sección, que en la ejecución dejó deuda en 1 050 000. Es la macro de cobranza de la motivación, y la razón de que el curso escriba siempre la marca.',
+                    },
+                    {
+                        seccion: 'cap3',
+                        pregunta: 'El procedimiento Recargar tiene su parámetro ByRef y lo multiplica por 1,05. Con deuda en 1 000 000 se ejecuta Recargar (deuda), con el argumento entre paréntesis. Según la ejecución de la sección 3, ¿cuánto queda en deuda?',
+                        opciones: [
+                            { texto: '1 050 000: el parámetro es ByRef y los paréntesis no cambian nada.', correcta: false },
+                            { texto: '1 102 500: los paréntesis hacen que el recargo se aplique dos veces.', correcta: false },
+                            { texto: '1 000 000: el procedimiento recibió el resultado de una expresión, no la variable.', correcta: true },
+                            { texto: 'Ninguno: VBA se detiene, porque un Sub no admite paréntesis.', correcta: false },
+                        ],
+                        justificacion: 'Así salió: Recargar deuda dejó 1 050 000 y Recargar (deuda) dejó 1 000 000. Un argumento encerrado en sus propios paréntesis se evalúa como una expresión, y el procedimiento recibe una referencia a un lugar temporal. La variable original conserva su valor aunque el parámetro sea ByRef.',
+                    },
+                    {
+                        seccion: 'cap4',
+                        pregunta: 'La función CuotaFija de la sección 4 declara el plazo con 12 por omisión. ¿Qué escribieron CuotaFija(10000000, 0.015) y CuotaFija(10000000, 0.015, n:=24)?',
+                        opciones: [
+                            { texto: '916 799,93 las dos: el valor por omisión manda sobre el que da la llamada.', correcta: false },
+                            { texto: '916 799,93 la primera y 499 241,02 la segunda.', correcta: true },
+                            { texto: '499 241,02 la primera y 916 799,93 la segunda.', correcta: false },
+                            { texto: 'La primera se detuvo con un error, porque le falta un argumento.', correcta: false },
+                        ],
+                        justificacion: 'La primera llamada no da el plazo y la función usa 12: la cuota es la del capítulo 5, 916 799,93. La segunda lo da por nombre, y con 24 cuotas la cuota baja a 499 241,02. El valor por omisión solo se usa cuando la llamada no dice nada.',
+                    },
+                    {
+                        seccion: 'cap5',
+                        pregunta: 'En el programa de la tasa y el contador, las dos llamadas son idénticas, InteresDelMes(10000000), y devolvieron 150 000 y 200 000. ¿Por qué?',
+                        opciones: [
+                            { texto: 'Porque la función guarda el resultado anterior y se lo suma al nuevo.', correcta: false },
+                            { texto: 'Porque el saldo se pasó por referencia y la primera llamada lo cambió.', correcta: false },
+                            { texto: 'Porque el contador de consultas entra en la cuenta del interés.', correcta: false },
+                            { texto: 'Porque la función lee una tasa global, y el principal la cambió entre las dos llamadas.', correcta: true },
+                        ],
+                        justificacion: 'La función no recibe la tasa: la lee de una variable de todo el programa. Entre las dos llamadas el principal le asignó 0,02, y 10 000 000 por 0,02 da 200 000. Nada en la llamada lo dice, y por eso la sección 5 prefiere la función que recibe todo lo que usa.',
+                    },
+                    {
+                        seccion: 'cap6',
+                        pregunta: 'La función de la sección 6 calcula la cuota y, de paso, intenta escribir un aviso en la celda E1. Se la llamó desde la fórmula de una celda. Según esa ejecución, ¿qué pasó?',
+                        opciones: [
+                            { texto: 'La celda mostró #VALUE! y E1 quedó vacía.', correcta: true },
+                            { texto: 'La celda mostró 916 799,93 y E1 quedó vacía.', correcta: false },
+                            { texto: 'La celda mostró 916 799,93 y E1 recibió el aviso.', correcta: false },
+                            { texto: 'La celda mostró #NAME? porque Excel no encontró la función.', correcta: false },
+                        ],
+                        justificacion: 'Llamada desde la celda, la función no devolvió la cuota: la celda mostró #VALUE! y E1 quedó vacía. Llamada desde una rutina, la misma función escribió el aviso y devolvió 916 799,93. Una función personalizada solo puede devolver un valor.',
+                    },
+                    {
+                        seccion: 'cap6',
+                        pregunta: 'La celda con =VPNSinTasa(A1:A5) siguió mostrando 1 087 357,42 después de que la tasa de A7 cambió de 0,1 a 0,15. ¿Por qué no volvió a calcular?',
+                        opciones: [
+                            { texto: 'Porque una función personalizada se calcula una sola vez, al escribir la fórmula, y después la celda guarda el número.', correcta: false },
+                            { texto: 'Porque A7 no está entre sus argumentos, y solo se recalcula cuando cambia alguno de ellos.', correcta: true },
+                            { texto: 'Porque el cambio de la tasa fue menor de lo que Excel considera un cambio.', correcta: false },
+                            { texto: 'Porque la función se detuvo con un error y la celda conservó el valor anterior.', correcta: false },
+                        ],
+                        justificacion: 'La función lee A7 por su cuenta, y en su fórmula A7 no aparece. Una función que no es volátil se recalcula solo cuando cambian sus variables de entrada. La celda de la versión que recibe la tasa como argumento pasó a −21 405,01; la de esta quedó con un número calculado con una tasa que ya no estaba en la hoja, sin ningún aviso.',
+                    },
+                    {
+                        seccion: 'cap7',
+                        pregunta: 'Con los flujos −1 000 000, 660 000 y 605 000 y una tasa de 0,10, la función propia dio 100 000 y la de Excel, con los mismos tres flujos, 90 909,09. ¿De dónde sale la diferencia?',
+                        opciones: [
+                            { texto: 'De un error de redondeo de la función propia, que acumula en Double.', correcta: false },
+                            { texto: 'De que la función de Excel descuenta con la tasa mensual y la propia lo hace con la tasa anual.', correcta: false },
+                            { texto: 'De que Excel no tiene en cuenta los flujos negativos.', correcta: false },
+                            { texto: 'De que la de Excel supone el primer flujo al final del primer periodo, y la propia, hoy.', correcta: true },
+                        ],
+                        justificacion: 'Para la función de Excel los valores ocurren al final de cada periodo, así que descuenta también el primero. La propia lo toma como de hoy y lo divide por 1. Los dos resultados difieren en un periodo de descuento: 90 909,09 por 1,1 da 100 000. Ninguna falló; suponen cosas distintas.',
+                    },
+                ]} />
+
+                <h3>Glosario del capítulo</h3>
+                <div className="overflow-x-auto">
+                    <table>
+                        <thead>
+                            <tr><th>Término</th><th>Definición</th></tr>
+                        </thead>
+                        <tbody>
+                            {GLOSARIO_CAP08.map(([t, d], i) => (
+                                <tr key={i}><th style={{ whiteSpace: 'nowrap' }}>{t}</th><td>{d}</td></tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+                <Fuente propia>con las definiciones de este capítulo</Fuente>
+
+                <h3>El curso, de un vistazo</h3>
+                <p>
+                    Este es el último capítulo. Los ocho, en el orden en que este material los presentó,
+                    y lo que cada uno le dejó para leer un programa:
+                </p>
+                <div className="overflow-x-auto">
+                    {/* fuente-ok: remisiones a los ocho capítulos, cotejadas con el título y los temas de cada uno */}
+                    <table>
+                        <thead>
+                            <tr><th>Capítulo</th><th>Lo que dejó</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th>1. Introducción</th><td>Cómo guarda los números la máquina, qué hace cada operador y por qué el dinero se redondea mal.</td></tr>
+                            <tr><th>2. Introducción a algoritmos</th><td>Qué es un algoritmo, cómo se representa, y la variable y la asignación.</td></tr>
+                            <tr><th>3. Control secuencial</th><td>El orden de las instrucciones, y la prueba de escritorio para seguirlas una por una.</td></tr>
+                            <tr><th>4. Control selectivo</th><td>La condición, y la rama que se ejecuta y la que no.</td></tr>
+                            <tr><th>5. Control repetitivo</th><td>El ciclo: contar, acumular y saber cuándo para.</td></tr>
+                            <tr><th>6. Entorno de programación VBA</th><td>Dónde se escribe el VBA, cómo se ejecuta y cómo se recorre con F8.</td></tr>
+                            <tr><th>7. Arreglos</th><td>Muchos valores bajo un solo nombre, en una dimensión y en dos.</td></tr>
+                            <tr><th>8. Funciones</th><td>Una pieza con nombre: qué recibe, qué devuelve y desde dónde se llama.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <Box type="tip" label="Lo que queda del curso">
+                    El resultado de aprendizaje del curso no es escribir programas: es interpretarlos.
+                    A juicio del docente, lo que queda de los ocho capítulos es una manera de leer. Ante
+                    un programa ajeno, en cualquiera de los cuatro lenguajes, se busca por dónde empieza,
+                    se sigue una llamada a la vez y, para cada rutina, se pregunta qué recibe, qué
+                    devuelve y qué cambia fuera de sí misma. El lenguaje cambia la forma de escribirlo,
+                    y a veces, como se vio en este capítulo, cambia también lo que pasa.
                 </Box>
 
                 <Referencias />
