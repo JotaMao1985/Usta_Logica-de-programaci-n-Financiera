@@ -241,7 +241,10 @@ sufijo. Las demás cadenas no se tocan. Prueba negativa, por código: con
 `"=Doble(21)+SUM(1,2)"` sale `"=Doble_b3(21)+SUM(1,2)"`; `"Doble(21) es la
 fórmula"` y `"=Doble sin paréntesis"` salen iguales; y el arnés de los capítulos 1
 a 7 no cambia (`565322daa1`, 93 bloques, el mismo módulo byte a byte). Lo que no
-reconoce: una fórmula armada por trozos (`"=" & nombre & "(A1)"`). **Falta la
+reconoce: una fórmula armada por trozos (`"=" & nombre & "(A1)"`). Y lo que toca
+de más: un mensaje que empiece por `=` y nombre la rutina con paréntesis
+(`Debug.Print "=Doble(21) es la fórmula"`) también recibe el sufijo; no es
+silencioso, porque `comparar` lo muestra como diferencia. **Falta la
 corrida en Excel** de `UDF_HOJA` con el arnés nuevo: la del 2026-12-08 se hizo con
 el nombre cambiado a mano.
 

@@ -43,7 +43,9 @@ Qué cambia el arnés en cada bloque, y por qué eso no cambia lo que se mide:
     escribe a la hoja, y ahí el nombre de un procedimiento del bloque seguido
     de paréntesis lleva también el sufijo: sin él, la celda llama a una
     función que ya no existe y da `Error 2029`. Una fórmula armada por
-    trozos (`"=" & nombre & "(A1)"`) no se reconoce.
+    trozos (`"=" & nombre & "(A1)"`) no se reconoce, y un mensaje que
+    empiece por «=» y nombre la rutina con paréntesis recibe el sufijo sin
+    ser fórmula: `comparar` lo muestra como diferencia.
   · `MsgBox` e `InputBox` se cambian por versiones del arnés: la primera
     escribe en el mismo canal, la segunda lee de una cola de entradas. Un
     procedimiento del proyecto con ese nombre tiene prioridad sobre el de la

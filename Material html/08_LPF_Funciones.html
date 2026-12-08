@@ -3699,8 +3699,9 @@ End Sub`,
 
         /* ============================================================
            BLOQUES DE LAS SECCIONES 1 A 3 — fases 3 a 5 del plan de la
-           Tarea 18 (2026-12-08). Cada salida se copió de la ejecución;
-           el VBA, en Excel.
+           Tarea 18 (2026-12-08). Las salidas de Python y de R se copiaron
+           de la ejecución. Las de VBA son las mismas cifras y todavía NO
+           han corrido en Excel: queda pendiente (§10 del plan).
         ============================================================ */
 
         // Sección 2 · las cuatro combinaciones de la tabla «tipos según argumentos
@@ -4448,7 +4449,7 @@ End Sub`,
 
                 <Ejercicio tipo="E1"><TablaTraza
                     titulo="Dos llamadas por valor"
-                    enunciado={<>El programa llama dos veces a la misma función, y todo se pasa por valor. Para cada momento, escriba <strong>cuánto valen las dos variables del programa principal y el parámetro de la función</strong>. Si una variable no existe o todavía no tiene valor en ese momento, deje un guion. Los valores son los mismos en los cuatro lenguajes.</>}
+                    enunciado={<>El programa llama dos veces a la misma función, y todo se pasa por valor. Para cada momento, escriba <strong>cuánto valen las dos variables del programa principal y el parámetro de la función</strong>. Si una variable no existe en ese momento, o el programa todavía no le ha asignado nada, deje un guion. Los valores son los mismos en los cuatro lenguajes.</>}
                     codigo={sinSalida(TRAZA_VALOR)}
                     columnas={[
                         { clave: 'donde', titulo: 'Dónde va la ejecución' },
@@ -4559,7 +4560,7 @@ End Sub`,
                         'De límites: el ciclo no recorre todas las cuotas del plan.',
                         'De inicialización: el total no tenía valor cuando se le sumó.',
                         'De tipo: la función devuelve un dato que el programa no puede escribir.',
-                        'Efecto no pedido: la función cambia un dato de quien la llamó.',
+                        'De efecto: la función escribe sobre el dato que recibió, en vez de solo leerlo.',
                     ]}
                     tipoCorrecto={3}
                     consecuencias={[
@@ -4569,7 +4570,7 @@ End Sub`,
                         'En pseudocódigo y VBA informa 800 000; en Python y en R, que no tienen marca, 1 000 000.',
                     ]}
                     consecuenciaCorrecta={1}
-                    explicacion="La línea que rebaja la primera cuota escribe en el arreglo que recibió, y ese arreglo es el de quien llamó. El total con descuento sale bien, 200 000 + 300 000 + 300 000 = 800 000, pero la cuenta se hizo dañando el dato. La consulta se escribe sin tocar el arreglo: el total empieza en la mitad de la primera cuota y el ciclo suma desde la segunda."
+                    explicacion="La línea que rebaja la primera cuota escribe en el arreglo que recibió. En pseudocódigo, Python y VBA ese arreglo es el de quien llamó; en R es una copia, y por eso allí el daño no se ve. El total con descuento sale bien, 200 000 + 300 000 + 300 000 = 800 000, pero la cuenta se hizo escribiendo sobre el dato. La consulta se escribe sin tocar el arreglo: el total empieza en la mitad de la primera cuota y el ciclo suma desde la segunda."
                     impacto="Después de la consulta, el plan del cliente suma 800 000 y no 1 000 000: le faltan los 200 000 del descuento, que nadie aprobó. En R el plan queda intacto, porque la función cambió su propia copia; por eso la misma rutina, traducida, parece correcta en un lenguaje y daña los datos en los otros tres."
                 /></Ejercicio>
             </div>

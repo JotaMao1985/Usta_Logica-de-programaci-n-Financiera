@@ -626,6 +626,27 @@ declarada, para que las herramientas los ejecuten.
    pestaña de lenguaje no se repinta a tiempo, y la sonda hizo clic sobre el listado del
    lenguaje anterior. Se repitió abriendo cada lenguaje desde la preferencia guardada.
 
+### Observaciones de la sesión del capítulo 7 al commit `17521e3`
+
+Llegaron el 2026-12-08, enviadas a pedido del docente; no aprueban nada. Las cuatro
+primeras señalaban errores comprobables y se corrigieron; el docente puede revertir
+cualquiera.
+
+1. **El tipo del E3 era falso en R** («cambia un dato de quien la llamó»). Ahora dice
+   algo cierto en los cuatro: «la función escribe sobre el dato que recibió, en vez de
+   solo leerlo». La explicación dice que en R el arreglo recibido es una copia. La
+   diferencia de R sigue en la consecuencia y en el impacto.
+2. **Un comentario del capítulo decía que el VBA se había copiado de Excel.** No había
+   corrido. Corregido: dice que queda pendiente.
+3. **El E1 pedía un guion para una variable «sin valor»**, y en VBA `nuevo` existe desde
+   el `Dim`. El enunciado pide ahora el guion cuando la variable no existe o el programa
+   todavía no le ha asignado nada.
+4. **Un caso del arnés sin declarar:** un mensaje que empieza por `=` y nombra la rutina
+   con paréntesis recibe el sufijo. Declarado en el README y en el guion.
+5. **Su opinión sobre el cierre:** las secciones 1 a 3 no se dan por cerradas hasta que
+   corran los siete bloques en Excel; las fases 6 y 7 no dependen de esa tanda, la
+   sección 6 sí. Coincido, y así queda en las propuestas de abajo.
+
 ### Lo que propongo cerrar en este punto de control
 
 1. **Las tres secciones**, como están, o con los cambios que indique.
