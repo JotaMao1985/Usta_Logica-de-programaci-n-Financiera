@@ -11,8 +11,9 @@ cinco propuestas. Fases 3 a 5 hechas el mismo día (§10). Punto de control 3 ap
 resultado está en la §12. Punto de control 5 aprobado el 2026-12-08 («Aprobado, fase
 10»), con la decisión de cambiar el arnés. Fase 10 hecha el mismo día; su resultado está
 en la §13. Punto de control 6 aprobado el 2026-12-08 («Aprobado, fase 11»), con cuatro
-arreglos. Fase 11 hecha el mismo día; su resultado está en la §14 y espera el punto de
-control 7. Siguen sin respuesta suya: los libros (decisión 5) y la fuente de VPN y TIR
+arreglos. Fase 11 hecha el mismo día; su resultado está en la §14. Punto de control 7 aprobado el
+2026-12-08 («Aprobado, fase 12»). Lectura crítica final hecha el mismo día (§15); la
+fusión a `main` espera su orden en el punto de control final. Siguen sin respuesta suya: los libros (decisión 5) y la fuente de VPN y TIR
 (decisión 6).
 
 **Archivo:** `Material html/08_LPF_Funciones.html`. Esqueleto creado en la fase 1.
@@ -1023,3 +1024,92 @@ Moodle/` no se tocó**, nada se importó a Moodle.
 3. Si los borradores se copian a `Banco Moodle/` y cuándo.
 4. Las que siguen abiertas: libros (decisión 5), fuente de VPN y TIR (decisión 6), las
    tres convenciones de pseudocódigo y la corrida de los capítulos 1 a 5.
+
+---
+
+## 15. Fase 12 — lectura crítica final (2026-12-08), para el punto de control final
+
+Hecha tras su «Aprobado, fase 12». **La fusión no se hizo**: el plan pone un punto de
+control después de la lectura, y falta su recorrido en el teléfono.
+
+### Cómo se leyó
+
+Cinco lectores sin contexto, uno por tramo (portada y sección 1; secciones 2 y 3; 4 y 5;
+6 y 7; evaluación). Cada uno recibió solo el archivo y su rango de líneas, con el encargo
+de recalcular en Python y en R toda cifra que esté fuera de las líneas `#>` y `'>`:
+prosa, enunciados, opciones, distractores, justificaciones, trazas y tablas; de comprobar
+que la clave de cada ejercicio fuera la correcta y la única, y de resolver el
+cuestionario antes de mirar la clave. No editaron nada. Cada reparo se cotejó contra el
+archivo antes de corregir.
+
+### Lo que encontraron
+
+- **Ninguna cifra equivocada y ninguna clave mala.** Unas 300 cifras y afirmaciones
+  numéricas recalculadas; los bloques de Python y de R, vueltos a ejecutar, coinciden con
+  sus salidas declaradas; las diez preguntas del cuestionario, resueltas a ciegas,
+  coinciden con la clave; el emparejamiento, resuelto en los cuatro lenguajes, coincide
+  con `solucion`; ningún distractor resultó correcto y cada uno sale del error que dice
+  su justificación; las 27 definiciones del glosario no contradicen el capítulo.
+- **Veinticuatro reparos de redacción.** Se corrigieron veintidós frases:
+  - Portada: el recuadro «Con qué se ejecutó» dice ahora que las salidas de VBA con
+    decimales se declaran con punto y que ese Excel las escribió con coma, con remisión
+    al capítulo 6. Los capítulos 3, 5 y 6 lo avisaban y el 8 no.
+  - Sección 1: la fórmula de la cuota quedó «en un solo sitio, `CuotaFija` con el factor
+    que ella llama» (decía «en una sola función»); partir el programa «no cambió ninguna
+    de las dos cifras» (decía «ningún resultado», y el programa del capítulo 5 escribe
+    además la tabla); `TotalIntereses` «como estaba la cuenta en el capítulo 5».
+  - Sección 2: las funciones de R «que devuelven un valor» terminan con ese valor; la
+    justificación de un distractor describía el paso por referencia y lo que produce esa
+    opción es otra cosa; «doce renglones» sin que el enunciado dijera doce.
+  - Sección 3: en Python y en R no hay forma de escribir «con un argumento» la segunda
+    llamada (con `global` y `<<-` sí se puede); el parámetro nace «con el valor del
+    argumento» (decía «una copia», que no es cierto de Python); la función de R «no
+    devuelve el arreglo» (decía «nada», y devuelve de forma invisible el valor asignado).
+  - Sección 4: a `meses` «se puede» llegar nombrándolo (decía «hay que», y R admite dejar
+    el hueco con una coma); en el ordenamiento, «de las instrucciones, la que escribe es
+    la única que está fuera».
+  - Sección 5: la explicación del E3 dice que en Python la línea `global tasa` solo
+    anuncia y la que cambia la tasa es la asignación.
+  - Sección 6: «es el caso de la sección 5»; «entre las dos maneras de que la celda se
+    actualice»; «en su último tramo»; lo que la función lee por su cuenta no la hace
+    recalcular «salvo que se declare volátil».
+  - Sección 7: 90 909,09 por 1,1 da 100 000 «al centavo»; «la tercera línea que escribe
+    la rutina».
+  - Evaluación: la pregunta 6 dice que `n:=24` es de VBA; en el emparejamiento, «Hace que
+    consultas sea la variable de todo el programa» (decía «Usa», y dos de las cuatro
+    pestañas muestran una declaración).
+- **Lo que se dejó, y por qué:**
+  - «A una variable global no se le puede asignar directamente un valor dentro de una
+    función, a menos que se la nombre en una sentencia global»: un lector la midió y
+    Python sí deja asignar, creando una local. La frase es la del tutorial citado y la
+    sección muestra el caso en `AMBITO_LOCAL`; cambiarla es cambiar una cita. **Para su
+    decisión.**
+  - El E3 de la sección 5 acepta en Python solo la línea de la asignación, no la de
+    `global tasa`. Se dejó así y se explica en el veredicto. **Para su decisión.**
+  - «Saldos inflados un 5 %» en una escena declarada inventada; la fila 8 de la tabla del
+    curso («desde dónde se llama») frente a la tríada de la sección 1 («a quién llama»);
+    `"…" & plan(1) + plan(2) + plan(3)`, que funciona por precedencia.
+  - `Private consultas As Long` es de módulo, no de todo el programa: cierto en un
+    programa de un solo módulo, que es lo que hay en el capítulo.
+
+### Comprobaciones tras corregir
+
+- `registrar_afirmaciones.py`: registro al día, las 68 anclas siguen casando.
+- `verificar.py --con-salidas --con-pandoc`: verde en los ocho capítulos.
+- Sonda de navegador en `file`, `320` y `375`: verde, nueve lecciones.
+- Ningún bloque de código cambió: Excel no se volvió a correr.
+
+### Lo que los lectores no pudieron comprobar
+
+El VBA no se ejecuta fuera de Excel; para ellos son dudas, y están cubiertas por las
+corridas en Excel de las fases 2 a 11. Las citas no eran de su encargo: las cubrió el
+verificador sin contexto de cada fase.
+
+### Para el punto de control final
+
+1. **Fusionar `claude/cap08-fase2` a `main` y publicar.** `main` no se ha movido desde
+   que salió la rama. Publicar es subir a GitHub Pages: no se hace sin su orden.
+2. El recorrido en su iPhone, antes o después de publicar.
+3. Las dos frases dejadas para su decisión, las del banco (§14) y las abiertas de
+   siempre: libros, fuente de VPN y TIR, convenciones de pseudocódigo, capítulos 1 a 5
+   en Excel con el arnés nuevo.

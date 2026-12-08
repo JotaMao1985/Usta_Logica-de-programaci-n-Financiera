@@ -5648,3 +5648,22 @@ Punto de control 6 aprobado («Aprobado, fase 11»), con cuatro arreglos.
 - **Pendiente:** el recorrido en el iPhone del docente y la fase 12 (lectura crítica
   final y fusión), con su aprobación.
 
+### Tarea 18 · Capítulo 8, fase 12: lectura crítica final · 2026-12-08
+
+Punto de control 7 aprobado («Aprobado, fase 12»).
+
+- **Cinco lectores sin contexto**, uno por tramo, recalcularon en Python y en R las
+  cifras de la prosa, los ejercicios y los distractores, y resolvieron el cuestionario y
+  el emparejamiento a ciegas: **ninguna cifra equivocada, ninguna clave mala**.
+- **Veintidós frases corregidas**, todas de redacción o de precisión: entre ellas, el
+  aviso de la coma decimal de Excel en la portada, «una copia del argumento» (falso de
+  Python) y «no devuelve nada» (la función de R devuelve de forma invisible).
+- **Dejadas para decisión del docente:** la frase del tutorial de Python sobre asignar a
+  una global, y que el E3 de la sección 5 acepte en Python solo la línea de la asignación.
+- **Tras corregir:** registro de afirmaciones al día, `verificar.py --con-salidas
+  --con-pandoc` verde en los ocho, sonda en `file`, `320` y `375`. Ningún bloque de
+  código cambió.
+- **Sin hacer:** la fusión a `main` y la publicación, que esperan la orden del docente en
+  el punto de control final, y su recorrido en el iPhone. Detalle, en la §15 de
+  `PLAN_TAREA18_CAPITULO_08.md`.
+

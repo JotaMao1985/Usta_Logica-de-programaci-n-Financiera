@@ -4649,7 +4649,7 @@ End Sub`,
 
                 <Box type="warn" label="Con qué se ejecutó">
                     Todo el código de Python y de R que declara una salida se ejecutó, y la salida es la
-                    que dio. Todo el VBA se ejecutó en Excel para Mac, en libros nuevos. Donde el texto
+                    que dio. Todo el VBA se ejecutó en Excel para Mac, en libros nuevos; sus salidas con decimales se declaran con punto, como en todo el material, y ese Excel las escribió con coma, por la configuración regional que explicó el capítulo 6. Donde el texto
                     dice «en este equipo» o «se probó», es porque la documentación leída no lo afirma y
                     se comprobó así; en otro equipo o con otra versión podría salir distinto. Lo que no
                     se ejecutó se dice en su lugar.
@@ -4736,9 +4736,9 @@ End Sub`,
                 <p>
                     El crédito es el del capítulo 5: 10 000 000 al 1,5 % mensual, a 12 cuotas. Las dos cifras
                     que escribe el programa son las de allá, 916 799,93 de cuota y 1 001 599,15 de intereses.
-                    Partir el programa en piezas no cambió ningún resultado: cambió dónde está escrita cada
-                    cuenta. La fórmula de la cuota quedó en una sola
-                    función, {ic('CuotaFija')}, y {ic('TotalIntereses')} ya no la repite: la llama.
+                    Partir el programa en piezas no cambió ninguna de las dos cifras: cambió dónde está escrita cada
+                    cuenta. La fórmula de la cuota quedó en un solo sitio,
+                    {ic('CuotaFija')} con el factor que ella llama, y {ic('TotalIntereses')} ya no la repite: la llama.
                 </p>
 
                 <h3>Cómo se lee un programa partido en piezas</h3>
@@ -4811,7 +4811,7 @@ End Sub`,
                         </p>
                     </>}>
                     Una compañera revisa el programa partido en piezas y propone
-                    dejar {ic('TotalIntereses')} como estaba en el capítulo 5, con la fórmula de la cuota escrita
+                    dejar {ic('TotalIntereses')} como estaba la cuenta en el capítulo 5, con la fórmula de la cuota escrita
                     adentro y sin llamar a {ic('CuotaFija')}: «así se lee de corrido». Diga en cuatro o cinco
                     líneas qué gana y qué pierde su propuesta, y qué pasaría el día en que el banco cambie la
                     forma de calcular la cuota.
@@ -4876,8 +4876,8 @@ End Sub`,
                     <li>
                         <strong>R.</strong> El valor de la expresión que forma la función es el valor que la
                         función devuelve <Cita k="rcoreteam2026introduccion" loc="10 Writing your own functions" />.
-                        Por eso las funciones de R de este capítulo terminan con una línea que solo tiene la
-                        cuenta o el nombre de una variable.
+                        Por eso las funciones de R de este capítulo que devuelven un valor terminan con una línea que solo tiene ese valor:
+                        una cuenta, un número o el nombre de una variable.
                     </li>
                 </ul>
                 <Box type="warn" label="El cero que nadie pidió">
@@ -4916,7 +4916,7 @@ End Sub`,
                 <Ejercicio tipo="E2"><MCQ
                     pregunta={<>El programa de arriba registra dos abonos de 800 000 sobre un saldo de 5 000 000. ¿Qué escribe?</>}
                     opciones={[
-                        { texto: 'saldo 3400000, nuevo 3400000', correcta: false, justificacion: 'Así sería si la función cambiara la variable saldo del programa principal. La función resta dentro de sí misma y entrega el resultado; la variable de quien llama solo cambia si recibe una asignación, y saldo no recibe ninguna después de la primera línea.' },
+                        { texto: 'saldo 3400000, nuevo 3400000', correcta: false, justificacion: 'Así sería si cada llamada dejara su resultado en la variable saldo del programa principal. La función resta dentro de sí misma y entrega el resultado; la variable de quien llama solo cambia si recibe una asignación, y saldo no recibe ninguna después de la primera línea.' },
                         { texto: 'saldo 5000000, nuevo 4200000', correcta: false, justificacion: 'Ese es el valor de nuevo después de la primera llamada. La segunda llamada no parte otra vez de saldo: recibe nuevo, que ya vale 4 200 000, y devuelve 3 400 000.' },
                         { texto: 'saldo 5000000, nuevo 3400000', correcta: true, justificacion: 'La primera llamada devuelve 5 000 000 − 800 000 = 4 200 000, que queda en nuevo. La segunda recibe ese valor y devuelve 4 200 000 − 800 000 = 3 400 000. La variable saldo del principal nunca recibe una asignación nueva: que el parámetro de la función se llame igual no las hace la misma variable.' },
                         { texto: 'saldo 4200000, nuevo 3400000', correcta: false, justificacion: 'Supone que la primera llamada cambió saldo y la segunda cambió nuevo. Ninguna llamada cambia una variable del principal: lo que cambia nuevo es la asignación que recibe el valor devuelto.' },
@@ -4978,7 +4978,7 @@ End Sub`,
                             <li><strong>Function.</strong> Es una cuenta: recibe la tasa mensual y entrega la anual. Quien la llama la usa en otra cuenta o la escribe donde quiera.</li>
                             <li><strong>Sub.</strong> Cambia el aspecto de la hoja y no hay ningún valor que entregar.</li>
                             <li><strong>Function.</strong> La respuesta, sí o no, es el valor que se entrega. Quien llama decide qué hacer con ella dentro de un {ic('Si')}.</li>
-                            <li><strong>Sub.</strong> Escribe doce renglones en la hoja. Lo que produce queda en la hoja, no en una variable.</li>
+                            <li><strong>Sub.</strong> Escribe los renglones del plan en la hoja. Lo que produce queda en la hoja, no en una variable.</li>
                             <li><strong>Las dos se defienden.</strong> Si el programa va a usar el total, conviene una función que lo devuelva y que el mensaje lo muestre quien la llama. Una rutina que calcula y además muestra un mensaje sirve para una sola cosa: no se puede usar el total sin que aparezca el mensaje.</li>
                         </ol>
                     </>}>
@@ -5041,7 +5041,7 @@ End Sub`,
 
                 <p>
                     Las cuatro pestañas no dicen lo mismo, y no es un descuido. El pseudocódigo y VBA tienen tres
-                    llamadas; Python y R, dos. En esos dos lenguajes no hay forma de escribir la segunda, la que
+                    llamadas; Python y R, dos. En esos dos lenguajes no hay forma de escribir con un argumento la segunda, la que
                     cambia un dato suelto de quien llama, y más abajo se ve por qué.
                 </p>
 
@@ -5065,7 +5065,7 @@ End Sub`,
                         { donde: 'Función, segunda llamada', instruccion: ins('saldo <- saldo * 1.05', 'saldo = saldo * 1.05', 'saldo <- saldo * 1.05', 'saldo = saldo * 1.05'), deuda: '2000000', nuevo: '2100000', saldo: '2205000' },
                         { donde: 'Principal', instruccion: ins('deuda <- ConMora(nuevo)', 'deuda = con_mora(nuevo)', 'deuda <- con_mora(nuevo)', 'deuda = ConMora(nuevo)'), deuda: '2205000', nuevo: '2100000', saldo: '—' },
                     ]}
-                    pista="El parámetro saldo nace en cada llamada con una copia del argumento y desaparece cuando la función devuelve. Una variable del principal solo cambia en la línea que le asigna."
+                    pista="El parámetro saldo nace en cada llamada con el valor del argumento y desaparece cuando la función devuelve. Una variable del principal solo cambia en la línea que le asigna."
                 /></Ejercicio>
 
                 <h3>VBA: la marca se escribe siempre</h3>
@@ -5122,7 +5122,7 @@ End Sub`,
                         { texto: '200000 en las cuatro: el procedimiento recibe el plan y le resta el abono.', correcta: false, justificacion: 'Vale para el pseudocódigo, Python y VBA. En R la función trabaja sobre su propia copia del vector, la cambia y no la devuelve: el plan de quien llama sigue con 295 000.' },
                         { texto: '295000 en las cuatro: el procedimiento cambia su copia y el plan queda igual.', correcta: false, justificacion: 'Así se comporta R. En el pseudocódigo el parámetro lleva Ref, en VBA es ByRef y en Python la lista que llega es la misma de quien llama: en los tres, el plan queda con 200 000.' },
                         { texto: '200000 en pseudocódigo y VBA, que tienen la marca; 295000 en Python y en R.', correcta: false, justificacion: 'Python no tiene marca, pero una lista es un objeto mutable y la función recibe una referencia a ella: el cambio de una casilla se ve desde quien llama. Solo R deja el plan como estaba.' },
-                        { texto: '200000 en pseudocódigo, Python y VBA; 295000 en R, donde el plan no cambia.', correcta: true, justificacion: 'En tres pestañas la rutina trabaja sobre el arreglo de quien llama: 295 000 − 95 000 = 200 000. En R, cambiar un argumento dentro de la función no afecta la variable de quien llama, y la traducción línea por línea no devuelve nada: el plan sigue en 295 000.' },
+                        { texto: '200000 en pseudocódigo, Python y VBA; 295000 en R, donde el plan no cambia.', correcta: true, justificacion: 'En tres pestañas la rutina trabaja sobre el arreglo de quien llama: 295 000 − 95 000 = 200 000. En R, cambiar un argumento dentro de la función no afecta la variable de quien llama, y la traducción línea por línea no devuelve el arreglo: el plan sigue en 295 000.' },
                     ]}
                 /></Ejercicio>
 
@@ -5252,7 +5252,7 @@ End Sub`,
                 <Ejercicio tipo="E2"><MCQ
                     pregunta={<>La función de arriba tiene dos parámetros opcionales. Quien escribió la llamada quería el pago de tres meses con el seguro de siempre. ¿Qué escribe el programa?</>}
                     opciones={[
-                        { texto: 'Pago: 2745000, porque (900000 + 15000) × 3 = 2745000', correcta: false, justificacion: 'Es lo que quería quien escribió la llamada, pero no lo que escribió. Por posición, el 3 es el segundo argumento y va al segundo parámetro, que es el seguro. Para llegar a meses hay que nombrarlo o dar también el seguro.' },
+                        { texto: 'Pago: 2745000, porque (900000 + 15000) × 3 = 2745000', correcta: false, justificacion: 'Es lo que quería quien escribió la llamada, pero no lo que escribió. Por posición, el 3 es el segundo argumento y va al segundo parámetro, que es el seguro. Para llegar a meses se puede nombrarlo o dar también el seguro.' },
                         { texto: 'Pago: 900003, porque (900000 + 3) × 1 = 900003', correcta: true, justificacion: 'Los argumentos sin nombre se asignan por posición: el 3 queda en seguro y meses conserva su valor por omisión, 1. La cuenta es (900 000 + 3) × 1 = 900 003. No hay ningún mensaje de error, porque 3 es un seguro tan válido como cualquier otro número.' },
                         { texto: 'Pago: 915000, porque (900000 + 15000) × 1 = 915000', correcta: false, justificacion: 'Así saldría si el 3 se ignorara y los dos opcionales tomaran su valor por omisión. El 3 no se pierde: ocupa el lugar del seguro.' },
                         { texto: 'Pago: 2700009, porque (900000 + 3) × 3 = 2700009', correcta: false, justificacion: 'Supone que el 3 se usa dos veces, como seguro y como meses. Cada argumento va a un solo parámetro: el segundo de la lista.' },
@@ -5292,7 +5292,7 @@ End Sub`,
                     titulo="Un abono que no puede pasarse del saldo"
                     enunciado="La función devuelve el saldo que queda después de un abono; si el abono es mayor que el saldo, solo se toma lo que alcanza. El programa la llama con un saldo de 500 000 y un abono de 800 000, y escribe «Queda: 0». Reconstrúyalo: la función va antes que el programa que la llama."
                     pasos={pasosDe(E5_SALDO)}
-                    pista="El ajuste del abono tiene que ocurrir antes de la resta, y las dos cosas dentro de la función. La línea que escribe es la única que está fuera."
+                    pista="El ajuste del abono tiene que ocurrir antes de la resta, y las dos cosas dentro de la función. De las instrucciones, la que escribe es la única que está fuera."
                 /></Ejercicio>
             </div>
         );
@@ -5450,7 +5450,7 @@ End Sub`,
                         'Informa 360 000: el interés normal y el de mora quedaron sumados.',
                     ]}
                     consecuenciaCorrecta={2}
-                    explicacion="La simulación necesitaba una tasa distinta por un momento y cambió la de todo el programa. La función que calcula el interés no recibe la tasa: lee la global, y después de la simulación la global vale 0,03. La salida es que la función reciba la tasa como parámetro, y que la simulación le pase 0,03 sin tocar la variable de todos."
+                    explicacion="La simulación necesitaba una tasa distinta por un momento y cambió la de todo el programa. La función que calcula el interés no recibe la tasa: lee la global, y después de la simulación la global vale 0,03. La salida es que la función reciba la tasa como parámetro, y que la simulación le pase 0,03 sin tocar la variable de todos. En la pestaña de Python, la línea global tasa solo anuncia; la que cambia la tasa es la asignación que sigue."
                     impacto="Todo interés que se liquide después de la simulación sale al doble: 240 000 en vez de 120 000 para este saldo, y así para cada crédito hasta que alguien note que la tasa cambió. Ningún lenguaje avisa: la asignación es válida en los cuatro."
                 /></Ejercicio>
             </div>
@@ -5989,7 +5989,7 @@ End Sub`,
                 <p>
                     Llamada desde la celda, la función no devolvió la cuota: la celda mostró {ic('#VALUE!')} y E1
                     quedó vacía. Llamada desde la rutina, la misma función escribió el aviso y devolvió
-                    916 799,93. Es la función de la sección 5 que hace algo más que devolver un valor, y aquí se ve
+                    916 799,93. Es el caso de la sección 5, la función que hace algo más que devolver un valor, y aquí se ve
                     lo que cuesta: en la hoja, la cuenta que sí sabía hacer tampoco sale.
                 </p>
 
@@ -6020,13 +6020,13 @@ End Sub`,
                 </p>
 
                 <Box type="info" label="Criterio del docente">
-                    Entre las dos salidas, el docente prefiere la primera: que todo lo que la función necesita le
+                    Entre las dos maneras de que la celda se actualice, el docente prefiere la primera: que todo lo que la función necesita le
                     llegue como argumento. La fórmula queda diciendo de qué celdas depende, y quien revisa la hoja lo
                     lee sin abrir el código.
                 </Box>
 
                 <Ejercicio tipo="E2"><MCQ
-                    pregunta={<>La rutina de arriba termina con la tasa de A7 en 0,15 y la celda de {ic('VPNSinTasa')} mostrando todavía 1 087 357,42. En su última instrucción cambia el flujo de A2, de 3 000 000 a 3 500 000. ¿Qué muestra ahora esa celda?</>}
+                    pregunta={<>La rutina de arriba termina con la tasa de A7 en 0,15 y la celda de {ic('VPNSinTasa')} mostrando todavía 1 087 357,42. En su último tramo cambia el flujo de A2, de 3 000 000 a 3 500 000. ¿Qué muestra ahora esa celda?</>}
                     opciones={[
                         { texto: '1 087 357,42: esa función ya no vuelve a calcular, cambie lo que cambie en la hoja.', correcta: false, justificacion: 'Sí vuelve a calcular cuando cambia algo que recibe. A2 está dentro del rango A1:A5, que es su argumento.' },
                         { texto: '1 541 902,88: suma el nuevo flujo, pero sigue con la tasa de 0,1 con la que calculó la primera vez.', correcta: false, justificacion: 'La función no recuerda la tasa: cada vez que corre vuelve a leer A7, y A7 ya vale 0,15. Los 1 541 902,88 saldrían con 0,1.' },
@@ -6045,7 +6045,7 @@ End Sub`,
                 <Box type="tip" label="Lo que queda de esta sección">
                     Una función para la hoja es una {ic('Function')} que Excel llama desde una celda. Solo puede
                     devolver un valor, y vuelve a calcular cuando cambia algo que recibió. Por eso conviene que
-                    reciba como argumento todo lo que usa: lo que lee por su cuenta no la hace recalcular, y el
+                    reciba como argumento todo lo que usa: lo que lee por su cuenta no la hace recalcular, salvo que se declare volátil, y el
                     número que queda en pantalla puede ser el de antes.
                 </Box>
             </div>
@@ -6154,7 +6154,7 @@ End Sub`,
                     que sumarlo al resultado y no incluirlo entre los
                     valores <Cita k="microsoft2026npv" loc="Remarks" />. La función propia supone lo contrario: que el
                     primer flujo es de hoy. Por eso los dos resultados difieren en un periodo de descuento:
-                    90 909,09 por 1,1 da 100 000. La tercera línea de la rutina hace lo que pide la ayuda, dejar
+                    90 909,09 por 1,1 da 100 000, al centavo. La tercera línea que escribe la rutina hace lo que pide la ayuda, dejar
                     aparte el flujo de hoy, y entonces las dos coinciden.
                 </p>
                 <p>
@@ -6335,7 +6335,7 @@ End Sub`,
                         'Entrega el resultado de la función a quien la llamó.',
                         'Declara un parámetro que vale 12 si la llamada no lo da.',
                         'Llama a una rutina que no recibe nada ni devuelve nada.',
-                        'Usa la variable consultas de todo el programa, y no una local.',
+                        'Hace que consultas sea la variable de todo el programa, y no una local.',
                         'Declara una función que recibe los abonos que haya, sin fijar cuántos son.',
                     ]}
                     solucion={[2, 4, 1, 3, 5, 6, 0]}
@@ -6399,7 +6399,7 @@ End Sub`,
                     },
                     {
                         seccion: 'cap4',
-                        pregunta: 'La función CuotaFija de la sección 4 declara el plazo con 12 por omisión. ¿Qué escribieron CuotaFija(10000000, 0.015) y CuotaFija(10000000, 0.015, n:=24)?',
+                        pregunta: 'La función CuotaFija de la sección 4 declara el plazo con 12 por omisión. ¿Qué escribieron CuotaFija(10000000, 0.015) y la misma llamada con el plazo en 24 dado por nombre (en VBA, n:=24)?',
                         opciones: [
                             { texto: '916 799,93 las dos: el valor por omisión manda sobre el que da la llamada.', correcta: false },
                             { texto: '916 799,93 la primera y 499 241,02 la segunda.', correcta: true },
