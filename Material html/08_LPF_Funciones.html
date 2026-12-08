@@ -3700,8 +3700,9 @@ End Sub`,
         /* ============================================================
            BLOQUES DE LAS SECCIONES 1 A 3 — fases 3 a 5 del plan de la
            Tarea 18 (2026-12-08). Las salidas de Python y de R se copiaron
-           de la ejecución. Las de VBA son las mismas cifras y todavía NO
-           han corrido en Excel: queda pendiente (§10 del plan).
+           de la ejecución. Las de VBA corrieron en Excel el 2026-12-08, con
+           las de las secciones 4 y 5 (arnés 64853935f4, 18 bloques; §11 del
+           plan).
         ============================================================ */
 
         // Sección 2 · las cuatro combinaciones de la tabla «tipos según argumentos
@@ -4063,6 +4064,473 @@ End Sub`,
         const lineasDe = (bloque) => Object.fromEntries(
             Object.entries(sinSalida(bloque)).map(([lang, texto]) => [lang, texto.split('\n')]));
         const ERROR_DESCUENTO_LINEA_OK = { pseudo: 2, python: 2, r: 2, vba: 5 };
+
+        /* ============================================================
+           BLOQUES DE LAS SECCIONES 4 Y 5 — fases 6 y 7 del plan de la
+           Tarea 18 (2026-12-08). Las salidas de Python y de R se copiaron
+           de la ejecución; las de VBA se ejecutan en Excel con el arnés.
+        ============================================================ */
+
+        // Sección 4 · el plazo con valor por omisión. El crédito es el del capítulo 5.
+        const OPCIONAL = {
+            pseudo: `Funcion CuotaFija(capital, tasa, n <- 12)
+    Retornar capital * tasa / (1 - (1 + tasa) ^ (-n))
+FinFuncion
+
+Inicio
+    Escribir "A 12 cuotas: ", CuotaFija(10000000, 0.015)
+    //> A 12 cuotas: 916799.93
+    Escribir "A 24 cuotas: ", CuotaFija(10000000, 0.015, 24)
+    //> A 24 cuotas: 499241.02
+Fin`,
+            python: `def cuota_fija(capital, tasa, n=12):
+    return capital * tasa / (1 - (1 + tasa) ** (-n))
+
+print(f"A 12 cuotas: {cuota_fija(10_000_000, 0.015):.2f}")
+#> A 12 cuotas: 916799.93
+print(f"A 24 cuotas: {cuota_fija(10_000_000, 0.015, n=24):.2f}")
+#> A 24 cuotas: 499241.02`,
+            r: `cuota_fija <- function(capital, tasa, n = 12) {
+  capital * tasa / (1 - (1 + tasa) ^ (-n))
+}
+
+cat(sprintf("A 12 cuotas: %.2f\\n", cuota_fija(10000000, 0.015)))
+#> A 12 cuotas: 916799.93
+cat(sprintf("A 24 cuotas: %.2f\\n", cuota_fija(10000000, 0.015, n = 24)))
+#> A 24 cuotas: 499241.02`,
+            vba: `Option Explicit
+
+Function CuotaFija(ByVal capital As Currency, ByVal tasa As Double, _
+                   Optional ByVal n As Long = 12) As Double
+    CuotaFija = capital * tasa / (1 - (1 + tasa) ^ (-n))
+End Function
+
+Sub ProbarElPlazo()
+    Debug.Print "A 12 cuotas: " & Format(CuotaFija(10000000, 0.015), "0.00")
+    '> A 12 cuotas: 916799.93
+    Debug.Print "A 24 cuotas: " & Format(CuotaFija(10000000, 0.015, n:=24), "0.00")
+    '> A 24 cuotas: 499241.02
+End Sub`,
+        };
+
+        // Sección 4 · un número de abonos que no se conoce al escribir la función.
+        // El pseudocódigo del curso no tiene esa forma: recibe un arreglo.
+        const VARIOS_ABONOS = {
+            pseudo: `Funcion TotalAbonos(Ref abonos, cuantos)
+    total <- 0
+    Para i <- 1 Hasta cuantos Hacer
+        total <- total + abonos[i]
+    FinPara
+    Retornar total
+FinFuncion
+
+Inicio
+    dos  <- [200000, 150000]
+    tres <- [200000, 150000, 300000]
+    Escribir "Dos abonos: ", TotalAbonos(dos, 2)
+    //> Dos abonos: 350000
+    Escribir "Tres abonos: ", TotalAbonos(tres, 3)
+    //> Tres abonos: 650000
+Fin`,
+            python: `def total_abonos(*abonos):
+    total = 0
+    for abono in abonos:
+        total = total + abono
+    return total
+
+print(f"Dos abonos: {total_abonos(200_000, 150_000)}")
+#> Dos abonos: 350000
+print(f"Tres abonos: {total_abonos(200_000, 150_000, 300_000)}")
+#> Tres abonos: 650000`,
+            r: `total_abonos <- function(...) {
+  total <- 0
+  for (abono in c(...)) {
+    total <- total + abono
+  }
+  total
+}
+
+cat(sprintf("Dos abonos: %.0f\\n", total_abonos(200000, 150000)))
+#> Dos abonos: 350000
+cat(sprintf("Tres abonos: %.0f\\n", total_abonos(200000, 150000, 300000)))
+#> Tres abonos: 650000`,
+            vba: `Option Explicit
+
+Function TotalAbonos(ParamArray abonos() As Variant) As Currency
+    Dim total As Currency, i As Long
+    total = 0
+    For i = LBound(abonos) To UBound(abonos)
+        total = total + abonos(i)
+    Next i
+    TotalAbonos = total
+End Function
+
+Sub ProbarLosAbonos()
+    Debug.Print "Dos abonos: " & TotalAbonos(200000, 150000)
+    '> Dos abonos: 350000
+    Debug.Print "Tres abonos: " & TotalAbonos(200000, 150000, 300000)
+    '> Tres abonos: 650000
+End Sub`,
+        };
+
+        // Sección 4 · E2. Dos parámetros opcionales y una llamada que da uno solo,
+        // por posición. Las cifras son inventadas.
+        const E2_SEGURO = {
+            pseudo: `Funcion PagoTotal(cuota, seguro <- 15000, meses <- 1)
+    Retornar (cuota + seguro) * meses
+FinFuncion
+
+Inicio
+    Escribir "Pago: ", PagoTotal(900000, 3)
+    //> Pago: 900003
+Fin`,
+            python: `def pago_total(cuota, seguro=15_000, meses=1):
+    return (cuota + seguro) * meses
+
+print(f"Pago: {pago_total(900_000, 3)}")
+#> Pago: 900003`,
+            r: `pago_total <- function(cuota, seguro = 15000, meses = 1) {
+  (cuota + seguro) * meses
+}
+
+cat(sprintf("Pago: %.0f\\n", pago_total(900000, 3)))
+#> Pago: 900003`,
+            vba: `Option Explicit
+
+Function PagoTotal(ByVal cuota As Currency, Optional ByVal seguro As Currency = 15000, _
+                   Optional ByVal meses As Long = 1) As Currency
+    PagoTotal = (cuota + seguro) * meses
+End Function
+
+Sub ProbarElPago()
+    Debug.Print "Pago: " & PagoTotal(900000, 3)
+    '> Pago: 900003
+End Sub`,
+        };
+
+        // Sección 4 · E5. Sin líneas en blanco, para que cada línea sea un paso.
+        const E5_SALDO = {
+            pseudo: `Funcion SaldoTrasAbono(saldo, abono <- 0)
+    Si abono > saldo Entonces
+        abono <- saldo
+    FinSi
+    Retornar saldo - abono
+FinFuncion
+Inicio
+    Escribir "Queda: ", SaldoTrasAbono(500000, 800000)
+    //> Queda: 0
+Fin`,
+            python: `def saldo_tras_abono(saldo, abono=0):
+    if abono > saldo:
+        abono = saldo
+    return saldo - abono
+print(f"Queda: {saldo_tras_abono(500_000, 800_000)}")
+#> Queda: 0`,
+            r: `saldo_tras_abono <- function(saldo, abono = 0) {
+  if (abono > saldo) {
+    abono <- saldo
+  }
+  saldo - abono
+}
+cat(sprintf("Queda: %.0f\\n", saldo_tras_abono(500000, 800000)))
+#> Queda: 0`,
+            vba: `Function SaldoTrasAbono(ByVal saldo As Currency, Optional ByVal abono As Currency = 0) As Currency
+    If abono > saldo Then
+        abono = saldo
+    End If
+    SaldoTrasAbono = saldo - abono
+End Function
+Sub ProbarElSaldo()
+    Debug.Print "Queda: " & SaldoTrasAbono(500000, 800000)
+    '> Queda: 0
+End Sub`,
+        };
+
+        // Sección 5 · dos variables con el mismo nombre, en dos rutinas.
+        const AMBITO_LOCAL = {
+            pseudo: `Funcion InteresDelMes(saldo, tasa)
+    interes <- saldo * tasa
+    Retornar interes
+FinFuncion
+
+Inicio
+    interes <- 0
+    cobro <- InteresDelMes(10000000, 0.015)
+    Escribir "interes ", interes, ", cobro ", cobro
+    //> interes 0, cobro 150000
+Fin`,
+            python: `def interes_del_mes(saldo, tasa):
+    interes = saldo * tasa
+    return interes
+
+interes = 0
+cobro = interes_del_mes(10_000_000, 0.015)
+print(f"interes {interes}, cobro {cobro:.0f}")
+#> interes 0, cobro 150000`,
+            r: `interes_del_mes <- function(saldo, tasa) {
+  interes <- saldo * tasa
+  interes
+}
+
+interes <- 0
+cobro <- interes_del_mes(10000000, 0.015)
+cat(sprintf("interes %.0f, cobro %.0f\\n", interes, cobro))
+#> interes 0, cobro 150000`,
+            vba: `Option Explicit
+
+Function InteresDelMes(ByVal saldo As Currency, ByVal tasa As Double) As Currency
+    Dim interes As Currency
+    interes = saldo * tasa
+    InteresDelMes = interes
+End Function
+
+Sub ProbarElAmbito()
+    Dim interes As Currency, cobro As Currency
+
+    interes = 0
+    cobro = InteresDelMes(10000000, 0.015)
+    Debug.Print "interes " & interes & ", cobro " & cobro
+    '> interes 0, cobro 150000
+End Sub`,
+        };
+
+        // Sección 5 · una variable que ven todas las rutinas. La función depende de
+        // algo que no recibe, y por eso la misma llamada da dos resultados.
+        const AMBITO_GLOBAL = {
+            pseudo: `Global tasa <- 0.015
+Global consultas <- 0
+
+Funcion InteresDelMes(saldo)
+    consultas <- consultas + 1
+    Retornar saldo * tasa
+FinFuncion
+
+Inicio
+    Escribir "Primera: ", InteresDelMes(10000000)
+    //> Primera: 150000
+    tasa <- 0.02
+    Escribir "Segunda: ", InteresDelMes(10000000)
+    //> Segunda: 200000
+    Escribir "Consultas: ", consultas
+    //> Consultas: 2
+Fin`,
+            python: `tasa = 0.015
+consultas = 0
+
+def interes_del_mes(saldo):
+    global consultas
+    consultas = consultas + 1
+    return saldo * tasa
+
+print(f"Primera: {interes_del_mes(10_000_000):.0f}")
+#> Primera: 150000
+tasa = 0.02
+print(f"Segunda: {interes_del_mes(10_000_000):.0f}")
+#> Segunda: 200000
+print(f"Consultas: {consultas}")
+#> Consultas: 2`,
+            r: `tasa <- 0.015
+consultas <- 0
+
+interes_del_mes <- function(saldo) {
+  consultas <<- consultas + 1
+  saldo * tasa
+}
+
+cat(sprintf("Primera: %.0f\\n", interes_del_mes(10000000)))
+#> Primera: 150000
+tasa <- 0.02
+cat(sprintf("Segunda: %.0f\\n", interes_del_mes(10000000)))
+#> Segunda: 200000
+cat(sprintf("Consultas: %.0f\\n", consultas))
+#> Consultas: 2`,
+            vba: `Option Explicit
+
+Private tasa As Double
+Private consultas As Long
+
+Function InteresDelMes(ByVal saldo As Currency) As Currency
+    consultas = consultas + 1
+    InteresDelMes = saldo * tasa
+End Function
+
+Sub ProbarLaGlobal()
+    tasa = 0.015
+    consultas = 0
+    Debug.Print "Primera: " & InteresDelMes(10000000)
+    '> Primera: 150000
+    tasa = 0.02
+    Debug.Print "Segunda: " & InteresDelMes(10000000)
+    '> Segunda: 200000
+    Debug.Print "Consultas: " & consultas
+    '> Consultas: 2
+End Sub`,
+        };
+
+        // Sección 5 · solo VBA: una variable local que no se borra entre llamadas.
+        const ESTATICA = {
+            vba: `Option Explicit
+
+Function Turno() As Long
+    Static ultimo As Long
+    ultimo = ultimo + 1
+    Turno = ultimo
+End Function
+
+Sub ProbarLosTurnos()
+    Dim primero As Long, segundo As Long, tercero As Long
+
+    primero = Turno()
+    segundo = Turno()
+    tercero = Turno()
+    Debug.Print "Tres turnos seguidos: " & (segundo - primero) & " y " & (tercero - segundo)
+    '> Tres turnos seguidos: 1 y 1
+End Sub`,
+        };
+
+        // Sección 5 · E1. Una variable global y dos locales con el mismo nombre.
+        const TRAZA_AMBITO = {
+            pseudo: `Global recaudo <- 0
+
+Procedimiento Registrar(abono)
+    comision <- abono * 0.01
+    recaudo <- recaudo + abono - comision
+FinProcedimiento
+
+Inicio
+    comision <- 5000
+    Llamar Registrar(200000)
+    Llamar Registrar(300000)
+    Escribir "recaudo ", recaudo, ", comision ", comision
+    //> recaudo 495000, comision 5000
+Fin`,
+            python: `recaudo = 0
+
+def registrar(abono):
+    global recaudo
+    comision = abono * 0.01
+    recaudo = recaudo + abono - comision
+
+comision = 5000
+registrar(200_000)
+registrar(300_000)
+print(f"recaudo {recaudo:.0f}, comision {comision}")
+#> recaudo 495000, comision 5000`,
+            r: `recaudo <- 0
+
+registrar <- function(abono) {
+  comision <- abono * 0.01
+  recaudo <<- recaudo + abono - comision
+}
+
+comision <- 5000
+registrar(200000)
+registrar(300000)
+cat(sprintf("recaudo %.0f, comision %.0f\\n", recaudo, comision))
+#> recaudo 495000, comision 5000`,
+            vba: `Option Explicit
+
+Private recaudo As Currency
+
+Sub Registrar(ByVal abono As Currency)
+    Dim comision As Currency
+    comision = abono * 0.01
+    recaudo = recaudo + abono - comision
+End Sub
+
+Sub ProbarElRecaudo()
+    Dim comision As Currency
+
+    recaudo = 0
+    comision = 5000
+    Registrar 200000
+    Registrar 300000
+    Debug.Print "recaudo " & recaudo & ", comision " & comision
+    '> recaudo 495000, comision 5000
+End Sub`,
+        };
+
+        // Sección 5 · E3. Una simulación que cambia la tasa de todos. Sin líneas en
+        // blanco dentro de las rutinas; las cifras son inventadas.
+        const ERROR_TASA = {
+            pseudo: `Global tasa <- 0.015
+
+Funcion InteresDelMes(saldo)
+    Retornar saldo * tasa
+FinFuncion
+
+Procedimiento SimularMora(saldo)
+    tasa <- 0.03
+    Escribir "Con mora: ", InteresDelMes(saldo)
+FinProcedimiento
+
+Inicio
+    Escribir "Normal: ", InteresDelMes(8000000)
+    //> Normal: 120000
+    Llamar SimularMora(8000000)
+    //> Con mora: 240000
+    Escribir "Normal: ", InteresDelMes(8000000)
+    //> Normal: 240000
+Fin`,
+            python: `tasa = 0.015
+
+def interes_del_mes(saldo):
+    return saldo * tasa
+
+def simular_mora(saldo):
+    global tasa
+    tasa = 0.03
+    print(f"Con mora: {interes_del_mes(saldo):.0f}")
+
+print(f"Normal: {interes_del_mes(8_000_000):.0f}")
+#> Normal: 120000
+simular_mora(8_000_000)
+#> Con mora: 240000
+print(f"Normal: {interes_del_mes(8_000_000):.0f}")
+#> Normal: 240000`,
+            r: `tasa <- 0.015
+
+interes_del_mes <- function(saldo) {
+  saldo * tasa
+}
+
+simular_mora <- function(saldo) {
+  tasa <<- 0.03
+  cat(sprintf("Con mora: %.0f\\n", interes_del_mes(saldo)))
+}
+
+cat(sprintf("Normal: %.0f\\n", interes_del_mes(8000000)))
+#> Normal: 120000
+simular_mora(8000000)
+#> Con mora: 240000
+cat(sprintf("Normal: %.0f\\n", interes_del_mes(8000000)))
+#> Normal: 240000`,
+            vba: `Option Explicit
+
+Private tasa As Double
+
+Function InteresDelMes(ByVal saldo As Currency) As Currency
+    InteresDelMes = saldo * tasa
+End Function
+
+Sub SimularMora(ByVal saldo As Currency)
+    tasa = 0.03
+    Debug.Print "Con mora: " & InteresDelMes(saldo)
+End Sub
+
+Sub ProbarLaSimulacion()
+    tasa = 0.015
+    Debug.Print "Normal: " & InteresDelMes(8000000)
+    '> Normal: 120000
+    SimularMora 8000000
+    '> Con mora: 240000
+    Debug.Print "Normal: " & InteresDelMes(8000000)
+    '> Normal: 240000
+End Sub`,
+        };
+        const ERROR_TASA_LINEA_OK = { pseudo: 8, python: 8, r: 8, vba: 10 };
+        const pasosDe = (bloque) => Object.fromEntries(
+            Object.entries(sinSalida(bloque)).map(([lang, texto]) => [lang, texto.split('\n').filter(l => l.trim())]));
 
         /* ============================================================
            ESQUELETO — fase 1 del plan de la Tarea 18 (2026-12-07)
@@ -4576,25 +5044,285 @@ End Sub`,
             </div>
         );
 
-        // Sección 4 — «Argumentos opcionales». Por escribir en la fase 6 del plan
-        // (PLAN_TAREA18_CAPITULO_08.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           SECCIÓN 4 — ARGUMENTOS OPCIONALES
+           Fase 6 del plan de la Tarea 18 (2026-12-08). La escena de la
+           motivación es inventada.
+        ============================================================ */
         const Cap4Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
-                </Box>
+                <Motivacion icon="fa-sliders"
+                    gancho="¿Cómo se le da a una función un dato que casi nunca cambia, sin obligar a escribirlo en cada llamada?">
+                    En una cooperativa, nueve de cada diez créditos de consumo salen a 12 cuotas. La función
+                    de la cuota pide el plazo en cada llamada, y en el libro de macros hay doscientas llamadas
+                    que terminan en «, 12». Un día alguien escribe «, 21» donde quería «, 12». La función
+                    calcula sin protestar: 21 es un plazo tan válido como cualquier otro.
+                </Motivacion>
+
+                <h3>Un valor para cuando no se dice nada</h3>
+                <p>
+                    Un parámetro puede traer su propio valor para cuando quien llama no lo da. En VBA, los
+                    argumentos opcionales van precedidos de la palabra {ic('Optional')} en la definición del
+                    procedimiento, y allí mismo se les puede dar un valor por
+                    omisión <Cita k="microsoft2018namedarguments" loc="In this article" />. Si la llamada no
+                    especifica el argumento opcional, se usa ese
+                    valor <Cita k="microsoft2018namedarguments" loc="In this article" />. En Python, especificar un
+                    valor por omisión para uno o más argumentos crea una función que puede ser llamada con menos
+                    argumentos de los que
+                    permite <Cita k="psf2026controlflujo" loc="4.9.1. Argumentos con valores por omisión" />. En R,
+                    un argumento escrito como {ic('símbolo = valor')} tiene un valor por omisión, que se usa si la
+                    función se llama sin dar valor a ese
+                    argumento <Cita k="rcoreteam2026lenguaje" loc="2.1.5 Function objects" />.
+                </p>
+                <p>
+                    En el pseudocódigo del curso, el valor por omisión se escribe en la lista de parámetros con
+                    la flecha de asignación: {ic('n <- 12')}.
+                </p>
+
+                <CodeTabs bloques={OPCIONAL} titulo="El plazo, con 12 por omisión" defecto="vba" />
+
+                <p>
+                    La primera llamada no da el plazo y la función usa 12: la cuota es la del capítulo 5,
+                    916 799,93. La segunda lo da, y la cuota baja a 499 241,02 porque el mismo crédito se
+                    paga en 24 meses.
+                </p>
+                <p>
+                    Hay una regla de orden. En VBA, si un argumento lleva {ic('Optional')}, todos los que le
+                    siguen en la lista también tienen que ser
+                    opcionales <Cita k="microsoft2018function" loc="Syntax" />. Por eso los parámetros opcionales
+                    van al final, y este curso los escribe así en los cuatro lenguajes.
+                </p>
+
+                <h3>Por posición o por nombre</h3>
+                <p>
+                    Hasta aquí todas las llamadas del capítulo dieron los argumentos por posición: el primero
+                    para el primer parámetro, el segundo para el segundo. La segunda llamada del programa de
+                    arriba hace otra cosa en tres de las pestañas: nombra el parámetro. Al llamar un
+                    procedimiento de VBA, los argumentos se pueden dar por posición, en el orden en que aparecen
+                    en la definición, o por nombre, sin importar la
+                    posición <Cita k="microsoft2018namedarguments" loc="In this article" />. Un argumento con
+                    nombre es el nombre del argumento, seguido de dos puntos y un signo igual, y después el
+                    valor <Cita k="microsoft2018namedarguments" loc="In this article" />: {ic('n:=24')}.
+                </p>
+                <p>
+                    En Python, las funciones también se pueden llamar con argumentos nombrados, de la
+                    forma {ic('kwarg=value')} <Cita k="psf2026controlflujo" loc="4.9.2. Palabras claves como argumentos" />.
+                    En R, los argumentos que se dan en la forma {ic('name=object')} pueden ir en cualquier orden, y
+                    la lista puede empezar por posición y seguir con argumentos
+                    nombrados <Cita k="rcoreteam2026introduccion" loc="10.3 Named arguments and defaults" />. El
+                    pseudocódigo del curso no tiene argumentos con nombre: su pestaña da el plazo por posición.
+                </p>
+                <p>
+                    El nombre no cambia el resultado. Cambia lo que se lee: {ic('CuotaFija(10000000, 0.015, n:=24)')} dice
+                    qué es el 24, y eso importa cuando una función tiene varios parámetros opcionales, como
+                    muestra el ejercicio.
+                </p>
+
+                <CodeTabs bloques={sinSalida(E2_SEGURO)} titulo="Una cuota, un seguro y unos meses" defecto="vba" />
+                <Ejercicio tipo="E2"><MCQ
+                    pregunta={<>La función de arriba tiene dos parámetros opcionales. Quien escribió la llamada quería el pago de tres meses con el seguro de siempre. ¿Qué escribe el programa?</>}
+                    opciones={[
+                        { texto: 'Pago: 2745000, porque (900000 + 15000) × 3 = 2745000', correcta: false, justificacion: 'Es lo que quería quien escribió la llamada, pero no lo que escribió. Por posición, el 3 es el segundo argumento y va al segundo parámetro, que es el seguro. Para llegar a meses hay que nombrarlo o dar también el seguro.' },
+                        { texto: 'Pago: 900003, porque (900000 + 3) × 1 = 900003', correcta: true, justificacion: 'Los argumentos sin nombre se asignan por posición: el 3 queda en seguro y meses conserva su valor por omisión, 1. La cuenta es (900 000 + 3) × 1 = 900 003. No hay ningún mensaje de error, porque 3 es un seguro tan válido como cualquier otro número.' },
+                        { texto: 'Pago: 915000, porque (900000 + 15000) × 1 = 915000', correcta: false, justificacion: 'Así saldría si el 3 se ignorara y los dos opcionales tomaran su valor por omisión. El 3 no se pierde: ocupa el lugar del seguro.' },
+                        { texto: 'Pago: 2700009, porque (900000 + 3) × 3 = 2700009', correcta: false, justificacion: 'Supone que el 3 se usa dos veces, como seguro y como meses. Cada argumento va a un solo parámetro: el segundo de la lista.' },
+                    ]}
+                /></Ejercicio>
+
+                <h3>Un número de argumentos que no se conoce</h3>
+                <p>
+                    A veces lo que no se sabe al escribir la función es cuántos datos van a llegar: los abonos
+                    de un cliente pueden ser dos o veinte. En VBA, un arreglo de parámetros sirve para pasarle a
+                    un procedimiento un arreglo de argumentos, sin tener que conocer el número de elementos al
+                    definir el procedimiento <Cita k="microsoft2018parameterarrays" loc="In this article" />. Se
+                    marca con la palabra {ic('ParamArray')}, tiene que declararse como arreglo de
+                    tipo {ic('Variant')} y tiene que ser el último argumento de la
+                    definición <Cita k="microsoft2018parameterarrays" loc="In this article" />.
+                </p>
+                <p>
+                    Python tiene una forma parecida, que su tutorial llama la opción usada con menos frecuencia:
+                    la función se puede llamar con un número arbitrario de argumentos, que se organizan en una
+                    tupla <Cita k="psf2026controlflujo" loc="4.9.4. Listas de argumentos arbitrarios" />. En R, el
+                    argumento especial {ic('...')} puede contener cualquier número de
+                    argumentos <Cita k="rcoreteam2026lenguaje" loc="2.1.5 Function objects" />. El pseudocódigo
+                    del curso no tiene una forma propia: la función recibe un arreglo y su tamaño.
+                </p>
+
+                <CodeTabs bloques={VARIOS_ABONOS} titulo="Dos abonos o tres, con la misma función" defecto="vba" />
+
+                <p>
+                    Las cuatro pestañas escriben lo mismo y no se llaman igual. En Python, R y VBA la llamada
+                    lleva los abonos sueltos, separados por comas; en el pseudocódigo hay que armar antes el
+                    arreglo. En VBA la función recorre lo que recibió
+                    de {ic('LBound(abonos)')} a {ic('UBound(abonos)')}, las dos funciones que el capítulo 7 usó
+                    para no suponer desde dónde se cuenta un arreglo.
+                </p>
+
+                <Ejercicio tipo="E5"><OrdenaPasos
+                    titulo="Un abono que no puede pasarse del saldo"
+                    enunciado="La función devuelve el saldo que queda después de un abono; si el abono es mayor que el saldo, solo se toma lo que alcanza. El programa la llama con un saldo de 500 000 y un abono de 800 000, y escribe «Queda: 0». Reconstrúyalo: la función va antes que el programa que la llama."
+                    pasos={pasosDe(E5_SALDO)}
+                    pista="El ajuste del abono tiene que ocurrir antes de la resta, y las dos cosas dentro de la función. La línea que escribe es la única que está fuera."
+                /></Ejercicio>
             </div>
         );
 
-        // Sección 5 — «Dónde vive una variable». Por escribir en la fase 7 del plan
-        // (PLAN_TAREA18_CAPITULO_08.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           SECCIÓN 5 — DÓNDE VIVE UNA VARIABLE
+           Fase 7 del plan de la Tarea 18 (2026-12-08). La escena de la
+           motivación es inventada.
+        ============================================================ */
         const Cap5Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
-                </Box>
+                <Motivacion icon="fa-layer-group"
+                    gancho="Si dos rutinas usan una variable con el mismo nombre, ¿es la misma variable?">
+                    Dos analistas trabajan en el mismo libro de macros. Una escribe la rutina que liquida
+                    intereses; el otro, la que calcula comisiones. Los dos usan una variable
+                    llamada {ic('total')}. El viernes juntan las dos rutinas en un programa, y la pregunta
+                    que nadie se había hecho decide si el cierre del mes cuadra: cuando la segunda rutina pone
+                    su total en cero, ¿borra el de la primera?
+                </Motivacion>
+
+                <h3>Cada rutina tiene sus variables</h3>
+                <p>
+                    La respuesta corta es no, y es la regla que hace posible trabajar con piezas. En VBA, una
+                    variable definida dentro de un procedimiento no es visible fuera de él: solo puede usarla el
+                    procedimiento que contiene su
+                    declaración <Cita k="microsoft2019scope" loc="In this article" />. Una variable así
+                    es <strong>local</strong>. En Python, todas las asignaciones de variables dentro de una función
+                    guardan el valor en la tabla de símbolos local de la
+                    función <Cita k="psf2026controlflujo" loc="4.8. Definir funciones" />. En R, cuando se llama
+                    una función se crea un entorno nuevo, y las variables locales se crean dentro de
+                    él <Cita k="rcoreteam2026lenguaje" loc="2.1.5 Function objects" />.
+                </p>
+
+                <CodeTabs bloques={AMBITO_LOCAL} titulo="Dos variables llamadas interes" defecto="vba" />
+
+                <p>
+                    El programa principal tiene una variable {ic('interes')} que vale 0. La función tiene otra,
+                    con el mismo nombre, y le asigna 150 000. Al final, la del principal sigue en 0. Son dos
+                    variables distintas que comparten nombre, y ninguna rutina puede tocar la de la otra. Lo que
+                    la función calculó salió por el único camino que tiene: el valor devuelto.
+                </p>
+                <p>
+                    La variable local, además, dura poco. En VBA, una variable de procedimiento declarada
+                    con {ic('Dim')} conserva su valor hasta que el procedimiento
+                    termina <Cita k="microsoft2018lifetime" loc="In this article" />, y cuando un
+                    procedimiento empieza a ejecutarse sus variables numéricas se inicializan en
+                    cero <Cita k="microsoft2018lifetime" loc="In this article" />. La función no recuerda nada de
+                    la llamada anterior.
+                </p>
+
+                <h3>La variable que ven todas</h3>
+                <p>
+                    Hay variables que no son de ninguna rutina. VBA distingue tres niveles de alcance: el de
+                    procedimiento, el de módulo privado y el de módulo
+                    público <Cita k="microsoft2019scope" loc="In this article" />. Las variables de módulo se
+                    definen en la sección de declaraciones del módulo, y las privadas están disponibles solo para
+                    los procedimientos de ese módulo <Cita k="microsoft2019scope" loc="In this article" />. Esa
+                    sección va antes del primer procedimiento, y este curso escribe esas variables
+                    con {ic('Private')}.
+                </p>
+                <p>
+                    Python y R las tratan con una asimetría que conviene conocer: leer una variable de afuera es
+                    libre, y asignarle pide decirlo. En Python, a una variable global no se le puede asignar
+                    directamente un valor dentro de una función, a menos que se la nombre en una
+                    sentencia {ic('global')}, aunque sí se la puede
+                    leer <Cita k="psf2026controlflujo" loc="4.8. Definir funciones" />. En R, para una asignación
+                    global y permanente dentro de una función se puede usar el operador de
+                    superasignación, {ic('<<-')} <Cita k="rcoreteam2026introduccion" loc="10.5 Assignments within functions" />.
+                    En el pseudocódigo del curso, una variable global se declara antes de las rutinas con la
+                    palabra {ic('Global')}.
+                </p>
+
+                <CodeTabs bloques={AMBITO_GLOBAL} titulo="Una tasa y un contador a la vista de todos" defecto="vba" />
+
+                <p>
+                    El contador muestra para qué sirve una variable global: cuenta las consultas, cosa que una
+                    variable local no puede hacer porque no recuerda. La tasa muestra lo que cuesta. Las dos
+                    llamadas son idénticas, {ic('InteresDelMes(10000000)')}, y devuelven 150 000 y 200 000. Entre
+                    una y otra alguien cambió la tasa, y nada en la llamada lo dice.
+                </p>
+
+                <h3>La función que solo depende de lo que recibe</h3>
+                <p>
+                    Compare esa función con la de la sección 2, {ic('InteresDelMes(saldo, tasa)')}. Aquella recibe
+                    todo lo que usa: con los mismos argumentos devuelve siempre lo mismo, y para saber qué va a
+                    devolver basta leer la llamada. Este curso llama <strong>pura</strong> a una función así. La de
+                    esta sección depende de una variable que no recibe, y para saber qué devuelve hay que saber
+                    quién tocó esa variable antes.
+                </p>
+                <p>
+                    Es criterio del docente: una cuenta se escribe como función pura siempre que se pueda, y lo
+                    que la cuenta necesita entra por los parámetros. Las variables de módulo quedan para lo que
+                    de verdad es de todo el programa. La documentación de VBA da además una razón práctica: las
+                    variables de módulo consumen memoria hasta que se les restablece el valor, y recomienda
+                    usarlas solo cuando sea
+                    necesario <Cita k="microsoft2018lifetime" loc="In this article" />.
+                </p>
+
+                <Ejercicio tipo="E1"><TablaTraza
+                    titulo="Una global y dos locales con el mismo nombre"
+                    enunciado={<>El programa registra dos abonos. Hay una variable global, <span className="inline-code">recaudo</span>, y dos variables llamadas <span className="inline-code">comision</span>: una del programa principal y otra de la rutina. Para cada momento, escriba <strong>cuánto vale cada una</strong>. Si una variable no existe en ese momento, deje un guion. Los valores son los mismos en los cuatro lenguajes.</>}
+                    codigo={sinSalida(TRAZA_AMBITO)}
+                    columnas={[
+                        { clave: 'donde', titulo: 'Dónde va la ejecución' },
+                        { clave: 'instruccion', titulo: 'Acaba de ejecutarse' },
+                        { clave: 'recaudo', titulo: 'recaudo' },
+                        { clave: 'principal', titulo: 'comision (principal)' },
+                        { clave: 'rutina', titulo: 'comision (rutina)' },
+                    ]}
+                    ocultas={['recaudo', 'principal', 'rutina']}
+                    exigeRespuesta
+                    filas={[
+                        { donde: 'Principal', instruccion: ins('comision <- 5000', 'comision = 5000', 'comision <- 5000', 'comision = 5000'), recaudo: '0', principal: '5000', rutina: '—' },
+                        { donde: 'Rutina, primer abono', instruccion: ins('comision <- abono * 0.01', 'comision = abono * 0.01', 'comision <- abono * 0.01', 'comision = abono * 0.01'), recaudo: '0', principal: '5000', rutina: '2000' },
+                        { donde: 'Rutina, primer abono', instruccion: ins('recaudo <- recaudo + abono - comision', 'recaudo = recaudo + abono - comision', 'recaudo <<- recaudo + abono - comision', 'recaudo = recaudo + abono - comision'), recaudo: '198000', principal: '5000', rutina: '2000' },
+                        { donde: 'Rutina, segundo abono', instruccion: ins('comision <- abono * 0.01', 'comision = abono * 0.01', 'comision <- abono * 0.01', 'comision = abono * 0.01'), recaudo: '198000', principal: '5000', rutina: '3000' },
+                        { donde: 'Rutina, segundo abono', instruccion: ins('recaudo <- recaudo + abono - comision', 'recaudo = recaudo + abono - comision', 'recaudo <<- recaudo + abono - comision', 'recaudo = recaudo + abono - comision'), recaudo: '495000', principal: '5000', rutina: '3000' },
+                        { donde: 'Principal', instruccion: ins('Llamar Registrar(300000)', 'registrar(300_000)', 'registrar(300000)', 'Registrar 300000'), recaudo: '495000', principal: '5000', rutina: '—' },
+                    ]}
+                    pista="La comisión de la rutina nace en cada llamada y desaparece al terminar; la del principal no cambia nunca. El recaudo es de todos: lo que la rutina le suma se queda."
+                /></Ejercicio>
+
+                <h3>Static: una local que recuerda</h3>
+                <p>
+                    VBA tiene un caso intermedio, que no existe con esa forma en los otros tres lenguajes. Una
+                    variable declarada con {ic('Static')} dentro de un procedimiento conserva su valor mientras el
+                    código esté en ejecución <Cita k="microsoft2018static" loc="In this article" />: es visible
+                    solo dentro del procedimiento, pero su vida es la del módulo en que el procedimiento está
+                    definido <Cita k="microsoft2018static" loc="Remarks" />. Sirve para lo mismo que el contador
+                    de arriba, sin dejar la variable a la vista de las demás rutinas.
+                </p>
+                <CodeBlock lang="vba" plegable={false} code={ESTATICA.vba} />
+                <p>
+                    Cada llamada devuelve un turno más que la anterior: la variable {ic('ultimo')} no vuelve a
+                    cero entre una llamada y otra. El programa escribe la diferencia entre turnos seguidos, y no
+                    los turnos, porque el primero depende de cuántas veces se haya llamado la función antes. Esa dependencia es la misma objeción de antes: la función ya no es pura.
+                </p>
+
+                <Ejercicio tipo="E3"><DetectaError
+                    titulo="Una simulación que no se deshace"
+                    enunciado={<>El programa informa el interés normal de un saldo, simula cuánto sería con la tasa de mora y vuelve a informar el interés normal. La simulación es solo una consulta. Los dos primeros renglones salen bien. <strong>Ubique la línea, diga qué clase de error es y anticipe qué informa el tercer renglón.</strong></>}
+                    lineas={lineasDe(ERROR_TASA)}
+                    lineaCorrecta={ERROR_TASA_LINEA_OK}
+                    tipos={[
+                        'De alcance: la rutina cambia una variable que es de todo el programa.',
+                        'De tipo: la tasa de mora no cabe en la variable que la recibe.',
+                        'De paso de argumentos: el saldo llega por referencia y la rutina lo altera.',
+                        'De inicialización: la tasa no tiene valor cuando la función la usa.',
+                    ]}
+                    tipoCorrecto={0}
+                    consecuencias={[
+                        'Informa 120 000: la tasa de mora solo existió dentro de la simulación.',
+                        'Informa 0: al terminar la simulación la tasa quedó sin valor.',
+                        'Informa 240 000: la tasa de mora quedó puesta para todo lo que siga.',
+                        'Informa 360 000: el interés normal y el de mora quedaron sumados.',
+                    ]}
+                    consecuenciaCorrecta={2}
+                    explicacion="La simulación necesitaba una tasa distinta por un momento y cambió la de todo el programa. La función que calcula el interés no recibe la tasa: lee la global, y después de la simulación la global vale 0,03. La salida es que la función reciba la tasa como parámetro, y que la simulación le pase 0,03 sin tocar la variable de todos."
+                    impacto="Todo interés que se liquide después de la simulación sale al doble: 240 000 en vez de 120 000 para este saldo, y así para cada crédito hasta que alguien note que la tasa cambió. Ningún lenguaje avisa: la asignación es válida en los cuatro."
+                /></Ejercicio>
             </div>
         );
 
@@ -4872,15 +5600,20 @@ End Sub`,
     <script type="application/json" id="lp-referencias">
 {
   "v": 2,
-  "huella": "f8dec7a4f2f0d4564238f4c01c6aadd8fa5cadea8de4aeec76e0a4ba49acb129",
-  "sello": "b8a695baa2c9c55770bf6a34b01c5e07e029e10a0c3b4aba8697baac27d6309d",
+  "huella": "717f05728f00ee1e5842bd79a033f75ccd167721d04498185a1b1f6337251818",
+  "sello": "4c7b79b472c74a840ddabab98daecae3527c7316a08585d5764c3da04659cf74",
   "orden": [
     "microsoft2017arrayargument",
     "microsoft2017byrefmismatch",
     "microsoft2018function",
+    "microsoft2018static",
     "microsoft2018passingarguments",
+    "microsoft2018namedarguments",
+    "microsoft2018parameterarrays",
+    "microsoft2018lifetime",
     "microsoft2018writingfunction",
     "microsoft2018writingsub",
+    "microsoft2019scope",
     "microsoft2019callingprocedures",
     "psf2026controlflujo",
     "rcoreteam2026introduccion",
@@ -4905,29 +5638,59 @@ End Sub`,
       "html": "Microsoft. (2018a, diciembre 3). \u003cem>Function statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement\u003c/a>",
       "plano": "Microsoft. (2018a, diciembre 3). Function statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement"
     },
-    "microsoft2018passingarguments": {
+    "microsoft2018static": {
       "autor": "Microsoft",
       "anio": "2018b",
-      "html": "Microsoft. (2018b, diciembre 21). \u003cem>Passing arguments efficiently (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently\u003c/a>",
-      "plano": "Microsoft. (2018b, diciembre 21). Passing arguments efficiently (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently"
+      "html": "Microsoft. (2018b, diciembre 3). \u003cem>Static statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/static-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/static-statement\u003c/a>",
+      "plano": "Microsoft. (2018b, diciembre 3). Static statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/static-statement"
+    },
+    "microsoft2018passingarguments": {
+      "autor": "Microsoft",
+      "anio": "2018c",
+      "html": "Microsoft. (2018c, diciembre 21). \u003cem>Passing arguments efficiently (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently\u003c/a>",
+      "plano": "Microsoft. (2018c, diciembre 21). Passing arguments efficiently (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently"
+    },
+    "microsoft2018namedarguments": {
+      "autor": "Microsoft",
+      "anio": "2018d",
+      "html": "Microsoft. (2018d, diciembre 21). \u003cem>Understanding named arguments and optional arguments\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-named-arguments-and-optional-arguments\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-named-arguments-and-optional-arguments\u003c/a>",
+      "plano": "Microsoft. (2018d, diciembre 21). Understanding named arguments and optional arguments. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-named-arguments-and-optional-arguments"
+    },
+    "microsoft2018parameterarrays": {
+      "autor": "Microsoft",
+      "anio": "2018e",
+      "html": "Microsoft. (2018e, diciembre 26). \u003cem>Understanding parameter arrays\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-parameter-arrays\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-parameter-arrays\u003c/a>",
+      "plano": "Microsoft. (2018e, diciembre 26). Understanding parameter arrays. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-parameter-arrays"
+    },
+    "microsoft2018lifetime": {
+      "autor": "Microsoft",
+      "anio": "2018f",
+      "html": "Microsoft. (2018f, diciembre 26). \u003cem>Understanding the lifetime of variables\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-the-lifetime-of-variables\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-the-lifetime-of-variables\u003c/a>",
+      "plano": "Microsoft. (2018f, diciembre 26). Understanding the lifetime of variables. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-the-lifetime-of-variables"
     },
     "microsoft2018writingfunction": {
       "autor": "Microsoft",
-      "anio": "2018c",
-      "html": "Microsoft. (2018c, diciembre 26). \u003cem>Writing a Function procedure (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure\u003c/a>",
-      "plano": "Microsoft. (2018c, diciembre 26). Writing a Function procedure (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure"
+      "anio": "2018g",
+      "html": "Microsoft. (2018g, diciembre 26). \u003cem>Writing a Function procedure (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure\u003c/a>",
+      "plano": "Microsoft. (2018g, diciembre 26). Writing a Function procedure (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure"
     },
     "microsoft2018writingsub": {
       "autor": "Microsoft",
-      "anio": "2018d",
-      "html": "Microsoft. (2018d, diciembre 26). \u003cem>Writing a Sub procedure (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure\u003c/a>",
-      "plano": "Microsoft. (2018d, diciembre 26). Writing a Sub procedure (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure"
+      "anio": "2018h",
+      "html": "Microsoft. (2018h, diciembre 26). \u003cem>Writing a Sub procedure (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure\u003c/a>",
+      "plano": "Microsoft. (2018h, diciembre 26). Writing a Sub procedure (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure"
+    },
+    "microsoft2019scope": {
+      "autor": "Microsoft",
+      "anio": "2019a",
+      "html": "Microsoft. (2019a, enero 7). \u003cem>Understanding scope and visibility\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-scope-and-visibility\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-scope-and-visibility\u003c/a>",
+      "plano": "Microsoft. (2019a, enero 7). Understanding scope and visibility. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-scope-and-visibility"
     },
     "microsoft2019callingprocedures": {
       "autor": "Microsoft",
-      "anio": "2019",
-      "html": "Microsoft. (2019, agosto 14). \u003cem>Calling Sub and Function procedures (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\u003c/a>",
-      "plano": "Microsoft. (2019, agosto 14). Calling Sub and Function procedures (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures"
+      "anio": "2019b",
+      "html": "Microsoft. (2019b, agosto 14). \u003cem>Calling Sub and Function procedures (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\u003c/a>",
+      "plano": "Microsoft. (2019b, agosto 14). Calling Sub and Function procedures (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures"
     },
     "psf2026controlflujo": {
       "autor": "Python Software Foundation",

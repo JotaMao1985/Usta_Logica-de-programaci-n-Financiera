@@ -1635,6 +1635,37 @@
     "language": "en"
   },
   {
+    "id": "microsoft2018lifetime",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Understanding the lifetime of variables",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          26
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-the-lifetime-of-variables",
+    "language": "en"
+  },
+  {
     "id": "microsoft2018locales",
     "type": "webpage",
     "author": [
@@ -1695,6 +1726,37 @@
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/currency-data-type",
     "language": "es"
+  },
+  {
+    "id": "microsoft2018namedarguments",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Understanding named arguments and optional arguments",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          21
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-named-arguments-and-optional-arguments",
+    "language": "en"
   },
   {
     "id": "microsoft2018onerror",
@@ -1788,6 +1850,37 @@
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/option-explicit-statement",
     "language": "es"
+  },
+  {
+    "id": "microsoft2018parameterarrays",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Understanding parameter arrays",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          26
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-parameter-arrays",
+    "language": "en"
   },
   {
     "id": "microsoft2018passingarguments",
@@ -2036,6 +2129,37 @@
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/split-function",
     "language": "es"
+  },
+  {
+    "id": "microsoft2018static",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Static statement (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          3
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/static-statement",
+    "language": "en"
   },
   {
     "id": "microsoft2018sub",
@@ -2686,6 +2810,37 @@
       ]
     },
     "URL": "https://learn.microsoft.com/en-us/office/vba/api/excel.range.resize",
+    "language": "en"
+  },
+  {
+    "id": "microsoft2019scope",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Understanding scope and visibility",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2019",
+          1,
+          7
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-scope-and-visibility",
     "language": "en"
   },
   {

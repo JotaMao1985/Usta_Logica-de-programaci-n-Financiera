@@ -5,8 +5,9 @@ fase 1»), con los tres ajustes que propuso la sesión del capítulo 7 (H8.6, la
 tandas de H4 y la decisión 6). Fase 1 hecha el mismo día (§8). Punto de control 1
 aprobado el 2026-12-08 («Aprobado, fase 2»), con sus seis propuestas. Fase 2 hecha el
 2026-12-08 (§9). Punto de control 2 aprobado el 2026-12-08 («Aprobado, fase 3»), con sus
-cinco propuestas. Fases 3 a 5 hechas el mismo día; su resultado está en la §10 y espera
-el punto de control 3. Siguen sin
+cinco propuestas. Fases 3 a 5 hechas el mismo día (§10). Punto de control 3 aprobado el
+2026-12-08 («Aprobado, fase 6»). Fases 6 y 7 hechas el mismo día; su resultado está en
+la §11 y espera el punto de control 4. Siguen sin
 respuesta suya: los libros (decisión 5) y la fuente de VPN y TIR (decisión 6).
 
 **Archivo:** `Material html/08_LPF_Funciones.html`. Esqueleto creado en la fase 1.
@@ -655,3 +656,92 @@ cualquiera.
 4. **Seguir con las fases 6 y 7** (secciones 4 y 5) y parar tras la 7, como dice la
    decisión 9.
 
+## 11. Fases 6 y 7 — resultado (2026-12-08), para el punto de control 4
+
+Punto de control 3 aprobado («Aprobado, fase 6»): seguir con las secciones 4 y 5 y parar
+tras la fase 7. Rama `claude/cap08-fase2`. Nada se fusionó ni se publicó.
+
+### Lo que quedó pendiente en la §10 y ya se cerró
+
+- **La tanda de Excel se hizo.** Con la pantalla desbloqueada y el control de pantalla
+  aprobado para pegar los dos módulos, `ejecutar_vba.py comparar` dio: arnés
+  `64853935f4`, 18 bloques comparados, las salidas declaradas coinciden con las de
+  Excel. En tres bloques (`DESCOMPOSICION`, `UDF_HOJA`, `OPCIONAL`) coinciden salvo el
+  separador regional, porque este Excel escribe «,» decimal; el guion lo avisa y lo da
+  por bueno. Entran los seis bloques que faltaban de las secciones 1 a 3, `UDF_HOJA`
+  con el arnés nuevo (el sufijo dentro de la fórmula funciona en Excel real) y los
+  nueve de las secciones 4 y 5. Excel se cerró sin guardar (`Book1` y `Book2`, ambos
+  de la prueba; no había otro libro abierto) y el portapapeles se dejó como estaba.
+- El comentario del capítulo y el README ya no dicen que falta esa corrida.
+
+### Las dos secciones
+
+- **Sección 4, «Argumentos opcionales».** Valor por omisión, argumentos con nombre y
+  número variable de argumentos. Tres bloques (`OPCIONAL`, `VARIOS_ABONOS`,
+  `E2_SEGURO`), 13 citas, un E2 (el 3 sin nombre cae en el seguro y no en los meses:
+  «Pago: 900003») y un E5 que reconstruye `E5_SALDO` con `pasos={pasosDe(E5_SALDO)}`.
+- **Sección 5, «Dónde vive una variable».** Local, de módulo o global, vida de la
+  variable y `Static`. Cuatro bloques (`AMBITO_LOCAL`, `AMBITO_GLOBAL`, `ESTATICA` solo
+  en VBA, `TRAZA_AMBITO`), 12 citas, un E1 de 18 celdas sobre una global y dos locales
+  del mismo nombre, y un E3 (`ERROR_TASA`: la simulación cambia la tasa de todo el
+  programa; el interés siguiente sale en 240 000 en vez de 120 000).
+- El capítulo queda con 10 ejercicios: E1:2 E2:3 E3:2 E5:1 E8:2. Para la cuota faltan
+  un E1, los dos E7, el E4 y el E6, que el plan reparte entre las secciones 6 y 7 y la
+  evaluación.
+
+### Fuentes
+
+- **Tanda 17 de Zotero**, presentada y aprobada por usted antes de importar: cinco
+  páginas de Microsoft Learn (argumentos con nombre y opcionales, `ParamArray`, alcance
+  y visibilidad, vida de las variables, `Static`). `referencias.json` pasó de 142 a 147
+  entradas. Lo de Python y R sale de los pasajes leídos el 2026-12-07.
+- **25 afirmaciones citadas** (`c08-s4-a01` a `c08-s5-a12`), cada una con su nota en el
+  vault y el pasaje copiado. El verificador sin contexto dio las 25 por respaldadas, con
+  cuatro salvedades menores; por una de ellas se cambió «cada vez que» por «cuando» en
+  la frase sobre la inicialización de las variables. `afirmaciones/08.yaml` tiene ahora
+  las 46 filas.
+
+### Comprobado
+
+- Python y R: todas las salidas `#>` de los bloques nuevos, ejecutadas. VBA: en Excel
+  (arriba). Cifras de la prosa y de los distractores, con `comprobar_cifras.js`.
+- En el navegador, por DOM: el E2 de la sección 4 con respuesta mala y buena; el E5 en
+  los cuatro lenguajes (barajado no pasa, el orden del bloque sí; 9, 5, 7 y 9 pasos);
+  el E1 de la sección 5 con 17/18 y 18/18; el E3 en los cuatro lenguajes, con la línea
+  de cada uno (8, 8, 8 y 10), bueno y malo.
+- Espacios comidos entre texto y elemento en línea: ninguno en las secciones 4 y 5, con
+  prueba negativa (un `texto<strong>pegado</strong>aquí` inyectado da dos avisos).
+- Sondas `file`, `320` y `375`, de a una: 9 de 9 lecciones, sin errores de JS.
+- `verificar.py --con-salidas --con-pandoc`: capítulos 1 a 7 en verde; el 8 falla solo
+  por la cuota y por las lecciones que aún no se escriben (portada, 6, 7 y evaluación).
+
+### Convenciones de pseudocódigo, provisionales
+
+Aparecieron al escribir y no están en el README; las dejo para que usted decida:
+
+1. El valor por omisión se escribe en la lista de parámetros: `meses <- 12`.
+2. El pseudocódigo no tiene argumentos con nombre ni número variable de argumentos: la
+   rutina recibe el arreglo y su tamaño.
+3. La variable global se declara antes de las rutinas: `Global nombre <- valor`.
+
+### Huecos y tropiezos
+
+- **El ancla de 80 caracteres** la conocía la política, pero mi lista de afirmaciones
+  traía tres más largas y solo lo supe al escribir las notas. No es un hueco del
+  repositorio: `registrar_afirmaciones.py` no llegó a verlas.
+- **El título de una nota no admite «:» ni «<»**, porque es nombre de archivo. Dos
+  títulos se reescribieron.
+- **`Editar › Pegar` del editor de VBA sigue pidiendo control de pantalla**: en segundo
+  plano el menú se niega porque toca el portapapeles. Es lo que ya decía la memoria de
+  la sesión; se confirma.
+- En la carpeta temporal del arnés queda un `arnes_1_formulas.bas` de otra corrida
+  (`efe2267a7d`). `preparar` no lo usa ni lo borra. No estorbó; lo anoto por si confunde.
+
+### Lo que propongo cerrar en este punto de control
+
+1. **Las secciones 4 y 5**, como están, o con los cambios que indique.
+2. **Las secciones 1 a 3**, ya con el VBA ejecutado en Excel.
+3. **Las tres convenciones de pseudocódigo**: si las aprueba, van al README.
+4. **Seguir con las fases 8 y 9** (secciones 6 y 7) y parar tras la 9, como dice la
+   decisión 9. Para la sección 7 sigue haciendo falta su respuesta sobre la fuente de
+   VPN y TIR (decisión 6).

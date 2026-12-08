@@ -244,9 +244,9 @@ a 7 no cambia (`565322daa1`, 93 bloques, el mismo módulo byte a byte). Lo que n
 reconoce: una fórmula armada por trozos (`"=" & nombre & "(A1)"`). Y lo que toca
 de más: un mensaje que empiece por `=` y nombre la rutina con paréntesis
 (`Debug.Print "=Doble(21) es la fórmula"`) también recibe el sufijo; no es
-silencioso, porque `comparar` lo muestra como diferencia. **Falta la
-corrida en Excel** de `UDF_HOJA` con el arnés nuevo: la del 2026-12-08 se hizo con
-el nombre cambiado a mano.
+silencioso, porque `comparar` lo muestra como diferencia. `UDF_HOJA` corrió en
+Excel con el arnés nuevo el 2026-12-08 (arnés `64853935f4`, 18 bloques del
+capítulo 8) y su salida coincide.
 
 **Las salidas del pseudocódigo se cotejan con las de Python** (regla 25, desde el
 2026-11-02). Las `//>` no las ejecuta nada; las `#>` de Python del mismo bloque sí,

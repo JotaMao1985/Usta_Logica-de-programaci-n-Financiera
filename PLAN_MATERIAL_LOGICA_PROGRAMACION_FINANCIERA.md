@@ -5569,3 +5569,21 @@ Punto de control 2 aprobado («Aprobado, fase 3»). Rama `claude/cap08-fase2`.
   `DetectaError` pueden salir de un bloque con salida declarada (`sinSalida`, y un
   `lineasDe` local), y así las herramientas los ejecutan.
 
+### Tarea 18 · Capítulo 8, fases 6 y 7: secciones 4 y 5, y la tanda de Excel · 2026-12-08
+
+Punto de control 3 aprobado («Aprobado, fase 6»). Rama `claude/cap08-fase2`.
+
+- **Secciones 4 y 5 escritas:** argumentos opcionales y ámbito de las variables. Nueve
+  bloques nuevos, 25 citas y cuatro ejercicios (E2, E5, E1, E3). Detalle, en la §11 de
+  `PLAN_TAREA18_CAPITULO_08.md`.
+- **Fuentes:** tanda 17 de Zotero, aprobada por el docente antes de importar: cinco
+  páginas de Microsoft Learn; `referencias.json` pasó de 142 a 147. 25 notas de
+  afirmación; el verificador sin contexto respaldó las 25 y una frase se ajustó.
+- **VBA en Excel:** corrieron los 18 bloques del capítulo (arnés `64853935f4`), incluidos
+  los seis que quedaron pendientes en las fases 3 a 5 y `UDF_HOJA` con el arnés que pone
+  el sufijo dentro de la fórmula. Todas las salidas coinciden.
+- **Comprobado:** ejercicios conducidos por DOM en los cuatro lenguajes, con respuesta
+  buena y mala; sondas `file`, `320` y `375`; `verificar.py` solo falla en el 8 por la
+  cuota y las lecciones sin escribir.
+- **Para decidir:** tres convenciones de pseudocódigo provisionales (valor por omisión,
+  sin argumentos con nombre ni número variable, `Global`).
