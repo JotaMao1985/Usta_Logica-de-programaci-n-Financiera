@@ -232,12 +232,18 @@ lo acepta; el 2026-12-07 el guion esperó así, y detenerlo a mano y restablecer
 proyecto tumbó Excel. Ahora dice que se mire la pantalla. Si aparece el aviso, se
 acepta y se cierra el libro de pruebas sin guardar antes de corregir.
 
-**Lo que el arnés todavía no hace:** una fórmula escrita desde VBA que llama a una
-función del bloque (`Range("C1").Formula = "=MiVPN(A1:A5,A7)"`) queda apuntando a
-un nombre que ya no existe, porque el sufijo no entra en las cadenas, y la celda
-da `Error 2029`. El bloque `UDF_HOJA` del capítulo 8 se ejecutó el 2026-12-08
-cambiando el nombre a mano en el módulo pegado; hasta que se decida cómo cerrarlo,
-`comparar` da ese bloque por distinto.
+**Las fórmulas escritas desde VBA** (desde el 2026-12-08). Una fórmula que llama a
+una función del bloque (`Range("C1").Formula = "=MiVPN(A1:A5,A7)"`) quedaba
+apuntando a un nombre que ya no existía, porque el sufijo no entraba en las
+cadenas, y la celda daba `Error 2029`. Ahora, en una cadena que empieza por `=`,
+el nombre de un procedimiento del bloque seguido de paréntesis lleva también el
+sufijo. Las demás cadenas no se tocan. Prueba negativa, por código: con
+`"=Doble(21)+SUM(1,2)"` sale `"=Doble_b3(21)+SUM(1,2)"`; `"Doble(21) es la
+fórmula"` y `"=Doble sin paréntesis"` salen iguales; y el arnés de los capítulos 1
+a 7 no cambia (`565322daa1`, 93 bloques, el mismo módulo byte a byte). Lo que no
+reconoce: una fórmula armada por trozos (`"=" & nombre & "(A1)"`). **Falta la
+corrida en Excel** de `UDF_HOJA` con el arnés nuevo: la del 2026-12-08 se hizo con
+el nombre cambiado a mano.
 
 **Las salidas del pseudocódigo se cotejan con las de Python** (regla 25, desde el
 2026-11-02). Las `//>` no las ejecuta nada; las `#>` de Python del mismo bloque sí,

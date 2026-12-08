@@ -3698,6 +3698,372 @@ End Sub`,
         const UDF_FORMULA = '=MiVPN(A1:A5;A7)';
 
         /* ============================================================
+           BLOQUES DE LAS SECCIONES 1 A 3 — fases 3 a 5 del plan de la
+           Tarea 18 (2026-12-08). Cada salida se copió de la ejecución;
+           el VBA, en Excel.
+        ============================================================ */
+
+        // Sección 2 · las cuatro combinaciones de la tabla «tipos según argumentos
+        // y retorno» del syllabus, en un solo programa. El saldo del segundo mes
+        // (9 233 200) es inventado, redondo para que el interés sea entero.
+        const SUB_Y_FUNCTION = {
+            pseudo: `Funcion InteresDelMes(saldo, tasa)
+    Retornar saldo * tasa
+FinFuncion
+
+Funcion TasaVigente()
+    Retornar 0.015
+FinFuncion
+
+Procedimiento EscribirEncabezado()
+    Escribir "Plan de pagos"
+FinProcedimiento
+
+Procedimiento EscribirRenglon(mes, saldo, tasa)
+    Escribir "Mes ", mes, ": se cobran ", InteresDelMes(saldo, tasa)
+FinProcedimiento
+
+Inicio
+    Llamar EscribirEncabezado()
+    //> Plan de pagos
+    tasa <- TasaVigente()
+    Llamar EscribirRenglon(1, 10000000, tasa)
+    //> Mes 1: se cobran 150000
+    Llamar EscribirRenglon(2, 9233200, tasa)
+    //> Mes 2: se cobran 138498
+Fin`,
+            python: `def interes_del_mes(saldo, tasa):
+    return saldo * tasa
+
+def tasa_vigente():
+    return 0.015
+
+def escribir_encabezado():
+    print("Plan de pagos")
+
+def escribir_renglon(mes, saldo, tasa):
+    print(f"Mes {mes}: se cobran {interes_del_mes(saldo, tasa):.0f}")
+
+escribir_encabezado()
+#> Plan de pagos
+tasa = tasa_vigente()
+escribir_renglon(1, 10_000_000, tasa)
+#> Mes 1: se cobran 150000
+escribir_renglon(2, 9_233_200, tasa)
+#> Mes 2: se cobran 138498`,
+            r: `interes_del_mes <- function(saldo, tasa) {
+  saldo * tasa
+}
+
+tasa_vigente <- function() {
+  0.015
+}
+
+escribir_encabezado <- function() {
+  cat("Plan de pagos\\n")
+}
+
+escribir_renglon <- function(mes, saldo, tasa) {
+  cat(sprintf("Mes %d: se cobran %.0f\\n", mes, interes_del_mes(saldo, tasa)))
+}
+
+escribir_encabezado()
+#> Plan de pagos
+tasa <- tasa_vigente()
+escribir_renglon(1, 10000000, tasa)
+#> Mes 1: se cobran 150000
+escribir_renglon(2, 9233200, tasa)
+#> Mes 2: se cobran 138498`,
+            vba: `Option Explicit
+
+Function InteresDelMes(ByVal saldo As Currency, ByVal tasa As Double) As Currency
+    InteresDelMes = saldo * tasa
+End Function
+
+Function TasaVigente() As Double
+    TasaVigente = 0.015
+End Function
+
+Sub EscribirEncabezado()
+    Debug.Print "Plan de pagos"
+End Sub
+
+Sub EscribirRenglon(ByVal mes As Long, ByVal saldo As Currency, ByVal tasa As Double)
+    Debug.Print "Mes " & mes & ": se cobran " & InteresDelMes(saldo, tasa)
+End Sub
+
+Sub ProbarLasCuatro()
+    Dim tasa As Double
+
+    EscribirEncabezado
+    '> Plan de pagos
+    tasa = TasaVigente()
+    EscribirRenglon 1, 10000000, tasa
+    '> Mes 1: se cobran 150000
+    EscribirRenglon 2, 9233200, tasa
+    '> Mes 2: se cobran 138498
+End Sub`,
+        };
+
+        // Sección 2 · E2. El abono y el saldo son inventados. La variable de quien
+        // llama se llama igual que el parámetro a propósito.
+        const E2_ABONAR = {
+            pseudo: `Funcion Abonar(saldo, abono)
+    Retornar saldo - abono
+FinFuncion
+
+Inicio
+    saldo <- 5000000
+    nuevo <- Abonar(saldo, 800000)
+    nuevo <- Abonar(nuevo, 800000)
+    Escribir "saldo ", saldo, ", nuevo ", nuevo
+    //> saldo 5000000, nuevo 3400000
+Fin`,
+            python: `def abonar(saldo, abono):
+    return saldo - abono
+
+saldo = 5_000_000
+nuevo = abonar(saldo, 800_000)
+nuevo = abonar(nuevo, 800_000)
+print(f"saldo {saldo}, nuevo {nuevo}")
+#> saldo 5000000, nuevo 3400000`,
+            r: `abonar <- function(saldo, abono) {
+  saldo - abono
+}
+
+saldo <- 5000000
+nuevo <- abonar(saldo, 800000)
+nuevo <- abonar(nuevo, 800000)
+cat(sprintf("saldo %.0f, nuevo %.0f\\n", saldo, nuevo))
+#> saldo 5000000, nuevo 3400000`,
+            vba: `Option Explicit
+
+Function Abonar(ByVal saldo As Currency, ByVal abono As Currency) As Currency
+    Abonar = saldo - abono
+End Function
+
+Sub ProbarAbonar()
+    Dim saldo As Currency, nuevo As Currency
+
+    saldo = 5000000
+    nuevo = Abonar(saldo, 800000)
+    nuevo = Abonar(nuevo, 800000)
+    Debug.Print "saldo " & saldo & ", nuevo " & nuevo
+    '> saldo 5000000, nuevo 3400000
+End Sub`,
+        };
+
+        // Sección 3 · E1. Todo se pasa por valor, así que los cuatro lenguajes
+        // dejan lo mismo en cada variable. La deuda es inventada.
+        const TRAZA_VALOR = {
+            pseudo: `Funcion ConMora(saldo)
+    saldo <- saldo * 1.05
+    Retornar saldo
+FinFuncion
+
+Inicio
+    deuda <- 2000000
+    nuevo <- ConMora(deuda)
+    deuda <- ConMora(nuevo)
+    Escribir "deuda ", deuda, ", nuevo ", nuevo
+    //> deuda 2205000, nuevo 2100000
+Fin`,
+            python: `def con_mora(saldo):
+    saldo = saldo * 1.05
+    return saldo
+
+deuda = 2_000_000
+nuevo = con_mora(deuda)
+deuda = con_mora(nuevo)
+print(f"deuda {deuda:.0f}, nuevo {nuevo:.0f}")
+#> deuda 2205000, nuevo 2100000`,
+            r: `con_mora <- function(saldo) {
+  saldo <- saldo * 1.05
+  saldo
+}
+
+deuda <- 2000000
+nuevo <- con_mora(deuda)
+deuda <- con_mora(nuevo)
+cat(sprintf("deuda %.0f, nuevo %.0f\\n", deuda, nuevo))
+#> deuda 2205000, nuevo 2100000`,
+            vba: `Option Explicit
+
+Function ConMora(ByVal saldo As Currency) As Currency
+    saldo = saldo * 1.05
+    ConMora = saldo
+End Function
+
+Sub ProbarLaTraza()
+    Dim deuda As Currency, nuevo As Currency
+
+    deuda = 2000000
+    nuevo = ConMora(deuda)
+    deuda = ConMora(nuevo)
+    Debug.Print "deuda " & deuda & ", nuevo " & nuevo
+    '> deuda 2205000, nuevo 2100000
+End Sub`,
+        };
+
+        // Sección 3 · E2. El mismo procedimiento, traducido línea por línea. La
+        // pestaña de R no dice lo mismo que las otras tres, y esa es la pregunta:
+        // por eso el bloque está en COTEJO_DISTINTO de verificar.py.
+        const ARREGLO_LITERAL = {
+            pseudo: `Procedimiento Abonar(Ref cuotas, abono)
+    cuotas[2] <- cuotas[2] - abono
+FinProcedimiento
+
+Inicio
+    plan <- [310000, 295000, 280000]
+    Llamar Abonar(plan, 95000)
+    Escribir "Segunda cuota: ", plan[2]
+    //> Segunda cuota: 200000
+Fin`,
+            python: `def abonar(cuotas, abono):
+    cuotas[1] = cuotas[1] - abono
+
+plan = [310_000, 295_000, 280_000]
+abonar(plan, 95_000)
+print(f"Segunda cuota: {plan[1]}")
+#> Segunda cuota: 200000`,
+            r: `abonar <- function(cuotas, abono) {
+  cuotas[2] <- cuotas[2] - abono
+}
+
+plan <- c(310000, 295000, 280000)
+abonar(plan, 95000)
+cat(sprintf("Segunda cuota: %.0f\\n", plan[2]))
+#> Segunda cuota: 295000`,
+            vba: `Option Explicit
+
+Sub Abonar(ByRef cuotas() As Currency, ByVal abono As Currency)
+    cuotas(2) = cuotas(2) - abono
+End Sub
+
+Sub ProbarElAbono()
+    Dim plan(1 To 3) As Currency
+
+    plan(1) = 310000
+    plan(2) = 295000
+    plan(3) = 280000
+    Abonar plan, 95000
+    Debug.Print "Segunda cuota: " & plan(2)
+    '> Segunda cuota: 200000
+End Sub`,
+        };
+
+        // Sección 3 · la forma de R cuando la rutina tiene que cambiar el arreglo:
+        // devolverlo y que quien llama asigne lo devuelto.
+        const ARREGLO_EN_R = {
+            r: `abonar <- function(cuotas, abono) {
+  cuotas[2] <- cuotas[2] - abono
+  cuotas
+}
+
+plan <- c(310000, 295000, 280000)
+plan <- abonar(plan, 95000)
+cat(sprintf("Segunda cuota: %.0f\\n", plan[2]))
+#> Segunda cuota: 200000`,
+        };
+
+        // Sección 3 · solo VBA: el argumento entre paréntesis propios.
+        const PARENTESIS = {
+            vba: `Option Explicit
+
+Sub Recargar(ByRef saldo As Currency)
+    saldo = saldo * 1.05
+End Sub
+
+Sub ProbarLosParentesis()
+    Dim deuda As Currency
+
+    deuda = 1000000
+    Recargar deuda
+    Debug.Print "Recargar deuda: " & deuda
+    '> Recargar deuda: 1050000
+
+    deuda = 1000000
+    Recargar (deuda)
+    Debug.Print "Recargar (deuda): " & deuda
+    '> Recargar (deuda): 1000000
+End Sub`,
+        };
+
+        // Sección 3 · E3. La función debía informar un total sin tocar el plan. Las
+        // tres cuotas y el descuento son inventados. En R el plan no cambia: la
+        // consecuencia correcta lo dice. También va en COTEJO_DISTINTO.
+        const ERROR_DESCUENTO = {
+            pseudo: `Funcion TotalConDescuento(Ref cuotas, n)
+    cuotas[1] <- cuotas[1] * 0.5
+    total <- 0
+    Para i <- 1 Hasta n Hacer
+        total <- total + cuotas[i]
+    FinPara
+    Retornar total
+FinFuncion
+
+Inicio
+    plan <- [400000, 300000, 300000]
+    Escribir "Con descuento: ", TotalConDescuento(plan, 3)
+    //> Con descuento: 800000
+    Escribir "Plan original: ", plan[1] + plan[2] + plan[3]
+    //> Plan original: 800000
+Fin`,
+            python: `def total_con_descuento(cuotas, n):
+    cuotas[0] = cuotas[0] * 0.5
+    total = 0
+    for i in range(n):
+        total = total + cuotas[i]
+    return total
+
+plan = [400_000, 300_000, 300_000]
+print(f"Con descuento: {total_con_descuento(plan, 3):.0f}")
+#> Con descuento: 800000
+print(f"Plan original: {plan[0] + plan[1] + plan[2]:.0f}")
+#> Plan original: 800000`,
+            r: `total_con_descuento <- function(cuotas, n) {
+  cuotas[1] <- cuotas[1] * 0.5
+  total <- 0
+  for (i in 1:n) {
+    total <- total + cuotas[i]
+  }
+  total
+}
+
+plan <- c(400000, 300000, 300000)
+cat(sprintf("Con descuento: %.0f\\n", total_con_descuento(plan, 3)))
+#> Con descuento: 800000
+cat(sprintf("Plan original: %.0f\\n", plan[1] + plan[2] + plan[3]))
+#> Plan original: 1000000`,
+            vba: `Option Explicit
+
+Function TotalConDescuento(ByRef cuotas() As Currency, ByVal n As Long) As Currency
+    Dim total As Currency, i As Long
+    cuotas(1) = cuotas(1) * 0.5
+    total = 0
+    For i = 1 To n
+        total = total + cuotas(i)
+    Next i
+    TotalConDescuento = total
+End Function
+
+Sub ProbarElDescuento()
+    Dim plan(1 To 3) As Currency
+
+    plan(1) = 400000
+    plan(2) = 300000
+    plan(3) = 300000
+    Debug.Print "Con descuento: " & TotalConDescuento(plan, 3)
+    '> Con descuento: 800000
+    Debug.Print "Plan original: " & plan(1) + plan(2) + plan(3)
+    '> Plan original: 800000
+End Sub`,
+        };
+        const lineasDe = (bloque) => Object.fromEntries(
+            Object.entries(sinSalida(bloque)).map(([lang, texto]) => [lang, texto.split('\n')]));
+        const ERROR_DESCUENTO_LINEA_OK = { pseudo: 2, python: 2, r: 2, vba: 5 };
+
+        /* ============================================================
            ESQUELETO — fase 1 del plan de la Tarea 18 (2026-12-07)
            Las siete secciones del plan maestro, vacías. Cada una se escribe
            entera en su fase: motivación, texto con citas, código ejecutado
@@ -3711,15 +4077,54 @@ End Sub`,
             </div>
         );
 
-        // Sección 1 — «Partir el problema en piezas». Por escribir en la fase 3 del plan
-        // (PLAN_TAREA18_CAPITULO_08.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           SECCIÓN 1 — PARTIR EL PROBLEMA EN PIEZAS
+           Fase 3 del plan de la Tarea 18 (2026-12-08). La escena de la
+           motivación y el cambio de regla son inventados.
+        ============================================================ */
         const Cap1Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita. Lo que sigue es su artefacto, puesto aquí en la
-                    fase 2 para poder probarlo, y el código que produjo sus cifras.
-                </Box>
+                <Motivacion icon="fa-puzzle-piece"
+                    gancho="¿Cómo se escribe una cuenta una sola vez, para corregirla en un solo sitio?">
+                    Viernes, cuatro de la tarde. El comité de riesgo decide que la cuota de los créditos se
+                    redondee al peso hacia arriba. La analista abre el libro de macros y busca la fórmula de
+                    la cuota: está en el plan de pagos, en el simulador de plazos, en el saldo insoluto y en
+                    la tasa interna de retorno. Corrige tres. El lunes, el simulador le ofrece a un cliente
+                    una cuota que el plan de pagos no reconoce.
+                </Motivacion>
+
+                <h3>La misma línea, en cuatro programas</h3>
+                <p>
+                    El capítulo 5 tomó la fórmula de la cuota fija como dada y avisó que este capítulo la
+                    convertiría en una función. Allí la línea
+                    {' '}<span className="inline-code">cuota &lt;- capital * tasa / (1 - (1 + tasa) ^ (-n))</span> está
+                    escrita, idéntica, al menos en cuatro programas: el plan de pagos, el simulador de plazos, el saldo
+                    insoluto y la tasa interna de retorno.
+                </p>
+                <p>
+                    Cada copia funciona. El costo aparece el día en que la cuenta cambia: hay que encontrar
+                    todas las copias, cambiarlas todas igual y probarlas todas. Una copia que se quede atrás no
+                    produce ningún mensaje de error; produce dos cifras distintas para la misma cuota, y alguien
+                    tiene que notar que no coinciden.
+                </p>
+
+                <h3>Una pieza con nombre</h3>
+                <p>
+                    La salida es escribir la cuenta una vez, ponerle nombre y usarla por ese nombre. En VBA esa
+                    pieza se llama procedimiento, y la documentación define el procedimiento {ic('Function')} como
+                    una serie de instrucciones encerradas entre {ic('Function')} y {ic('End Function')}, parecido
+                    a un {ic('Sub')} pero que además puede devolver un
+                    valor <Cita k="microsoft2018writingfunction" loc="In this article" />. Puede recibir argumentos,
+                    como constantes, variables o expresiones que le pasa el procedimiento que lo
+                    llama <Cita k="microsoft2018writingfunction" loc="In this article" />.
+                </p>
+                <p>
+                    De ahí salen las tres preguntas con las que se lee cualquier función, en cualquiera de los
+                    cuatro lenguajes: <strong>qué recibe</strong>, <strong>qué devuelve</strong> y <strong>a
+                    quién llama</strong>. El diagrama que sigue parte en piezas el programa del plan de pagos del
+                    capítulo 5. Cada caja es una rutina y cada flecha es una llamada. Toque una caja para ver sus
+                    tres respuestas.
+                </p>
 
                 <DescomposicionSVG
                     titulo="La cuota de un crédito, partida en piezas"
@@ -3728,36 +4133,445 @@ End Sub`,
                     nota={<Fuente ilustrativo />}
                 />
                 <CodeTabs bloques={DESCOMPOSICION} titulo="Las mismas piezas, en código" />
+
+                <p>
+                    El crédito es el del capítulo 5: 10 000 000 al 1,5 % mensual, a 12 cuotas. Las dos cifras
+                    que escribe el programa son las de allá, 916 799,93 de cuota y 1 001 599,15 de intereses.
+                    Partir el programa en piezas no cambió ningún resultado: cambió dónde está escrita cada
+                    cuenta. La fórmula de la cuota quedó en una sola
+                    función, {ic('CuotaFija')}, y {ic('TotalIntereses')} ya no la repite: la llama.
+                </p>
+
+                <h3>Cómo se lee un programa partido en piezas</h3>
+                <p>
+                    Un programa con funciones no se lee de arriba abajo. Las rutinas van escritas primero, y
+                    leerlas en ese orden es leer piezas sueltas. Se empieza por el programa principal, que en
+                    el pseudocódigo del curso es lo que va entre {ic('Inicio')} y {ic('Fin')}, y se sigue cada
+                    llamada hasta la rutina que nombra. En el ejemplo de la documentación de VBA, cuando el
+                    procedimiento llamado termina, el control vuelve al procedimiento que lo llamó, y este pasa a
+                    su llamada siguiente <Cita k="microsoft2019callingprocedures" loc="In this article" />.
+                </p>
+                <p>
+                    Siga una llamada completa. El principal
+                    pide {ic('CuotaFija(capital, tasa, n)')}. Esa función
+                    necesita {ic('FactorAnualidad(tasa, n)')}, que devuelve un número. Con los datos del
+                    ejemplo ese número es 10,9075, porque 10 000 000 ÷ 916 799,93 ≈ 10,9075. La
+                    función {ic('CuotaFija')} divide el capital por él y devuelve la cuota al principal, que la
+                    escribe. Tres rutinas trabajaron para una sola línea de salida.
+                </p>
+
+                <h3>Qué se gana</h3>
+                <p>
+                    La documentación de VBA recomienda usar un procedimiento {ic('Sub')} para organizar otros
+                    procedimientos, de modo que sean más fáciles de entender y de
+                    depurar <Cita k="microsoft2019callingprocedures" loc="In this article" />. En el ejemplo de esta
+                    sección se ven tres ganancias, y las tres son criterio del docente:
+                </p>
+                <ul>
+                    <li>
+                        <strong>Un solo sitio para corregir.</strong> El cambio de regla de la escena inicial toca
+                        una línea, la de {ic('CuotaFija')}, y todo lo que la llama queda corregido.
+                    </li>
+                    <li>
+                        <strong>Un nombre que dice qué se hace.</strong> La
+                        línea {ic('interes <- InteresDelMes(saldo, tasa)')} se entiende sin leer la cuenta que
+                        hay detrás.
+                    </li>
+                    <li>
+                        <strong>Una pieza que se prueba sola.</strong> Para saber si {ic('FactorAnualidad')} está
+                        bien basta darle una tasa y un plazo y mirar lo que devuelve, sin ejecutar el plan entero.
+                    </li>
+                </ul>
+                <p>
+                    También tiene un costo: para entender una línea hay que ir a leer otra rutina y volver.
+                    Con cinco piezas el viaje es corto. Con cincuenta, los nombres bien puestos son lo que
+                    evita hacerlo.
+                </p>
+
+                <Ejercicio tipo="E8"><Reto
+                    titulo="¿Vale la pena partirlo?"
+                    solucion={<>
+                        <p>
+                            Lo que sigue es el criterio del docente, no la única respuesta admisible.
+                        </p>
+                        <p>
+                            <strong>Qué gana la versión de corrido.</strong> Se lee sin saltar: todo lo que la
+                            rutina hace está a la vista. Si esa cuenta de la cuota se usara en un solo programa y
+                            nunca fuera a cambiar, la función añadiría un viaje y no ahorraría nada.
+                        </p>
+                        <p>
+                            <strong>Qué pierde.</strong> La fórmula vuelve a estar en dos sitios, porque el
+                            principal también la necesita para escribir la cuota. El día que cambie la regla hay
+                            que acordarse de los dos, y nada avisa si se olvida uno: el programa escribiría una
+                            cuota y calcularía los intereses con otra.
+                        </p>
+                        <p>
+                            <strong>El criterio.</strong> Una cuenta merece su función cuando se usa en más de un
+                            sitio o cuando tiene un nombre en el negocio. «La cuota» cumple las dos condiciones.
+                            Una suma que solo existe dentro de un ciclo no cumple ninguna.
+                        </p>
+                    </>}>
+                    Una compañera revisa el programa partido en piezas y propone
+                    dejar {ic('TotalIntereses')} como estaba en el capítulo 5, con la fórmula de la cuota escrita
+                    adentro y sin llamar a {ic('CuotaFija')}: «así se lee de corrido». Diga en cuatro o cinco
+                    líneas qué gana y qué pierde su propuesta, y qué pasaría el día en que el banco cambie la
+                    forma de calcular la cuota.
+                </Reto></Ejercicio>
             </div>
         );
 
-        // Sección 2 — «Sub y Function». Por escribir en la fase 4 del plan
-        // (PLAN_TAREA18_CAPITULO_08.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           SECCIÓN 2 — SUB Y FUNCTION
+           Fase 4 del plan de la Tarea 18 (2026-12-08). La escena de la
+           motivación es inventada.
+        ============================================================ */
         const Cap2Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
+                <Motivacion icon="fa-right-left"
+                    gancho="¿Qué diferencia hay entre una rutina que entrega un resultado y una que solo hace algo?">
+                    Un practicante hereda un libro con cuarenta macros. Necesita el interés de mora de un
+                    cliente para ponerlo en una carta, y encuentra una macro que lo calcula. La ejecuta: la
+                    macro escribe la cifra en una celda de otra hoja y termina. Para usarla en la carta, su
+                    programa tendría que ir a leer esa celda. La cuenta está hecha, pero nadie se la entregó:
+                    quedó escrita en un sitio.
+                </Motivacion>
+
+                <h3>Una entrega, la otra hace</h3>
+                <p>
+                    Las cuatro piezas de la sección anterior entregaban un número. No todas las rutinas lo
+                    hacen. La documentación de VBA define el procedimiento {ic('Sub')} como una serie de
+                    instrucciones, encerradas entre {ic('Sub')} y {ic('End Sub')}, que realiza acciones pero no
+                    devuelve un valor <Cita k="microsoft2018writingsub" loc="In this article" />. Todas las
+                    rutinas de VBA de los capítulos 6 y 7 fueron de esta clase: leían, calculaban y escribían
+                    en la ventana Inmediato o en la hoja.
+                </p>
+                <p>
+                    El pseudocódigo del curso usa dos palabras para la misma
+                    distinción: {ic('Funcion')} para la rutina que devuelve un valor,
+                    con {ic('Retornar')}, y {ic('Procedimiento')} para la que no devuelve nada. En Python y en R
+                    las cuatro rutinas del programa que sigue se escriben de la misma forma,
+                    con {ic('def')} y con {ic('function')}: lo que cambia es si su última línea entrega algo.
+                    El programa tiene dos rutinas de cada clase.
+                </p>
+
+                <CodeTabs bloques={SUB_Y_FUNCTION} titulo="Dos que entregan y dos que hacen" defecto="vba" />
+
+                <h3>Cómo devuelve cada lenguaje</h3>
+                <p>
+                    En el pseudocódigo, {ic('Retornar')} dice qué valor se entrega. Los otros tres lenguajes lo
+                    dicen cada uno a su manera:
+                </p>
+                <ul>
+                    <li>
+                        <strong>VBA.</strong> Una función devuelve un valor asignándoselo a su propio
+                        nombre <Cita k="microsoft2018writingfunction" loc="In this article" />. Por eso la última
+                        línea de {ic('InteresDelMes')} es {ic('InteresDelMes = saldo * tasa')}. Si no se le asigna
+                        ningún valor al nombre, una función numérica devuelve
+                        0 <Cita k="microsoft2018function" loc="Remarks" />.
+                    </li>
+                    <li>
+                        <strong>Python.</strong> La sentencia {ic('return')} retorna un valor en una función;
+                        un {ic('return')} sin expresión retorna {ic('None')}, y lo mismo pasa si se llega al final
+                        de la función <Cita k="psf2026controlflujo" loc="4.8. Definir funciones" />.
+                    </li>
+                    <li>
+                        <strong>R.</strong> El valor de la expresión que forma la función es el valor que la
+                        función devuelve <Cita k="rcoreteam2026introduccion" loc="10 Writing your own functions" />.
+                        Por eso las funciones de R de este capítulo terminan con una línea que solo tiene la
+                        cuenta o el nombre de una variable.
+                    </li>
+                </ul>
+                <Box type="warn" label="El cero que nadie pidió">
+                    La regla de VBA tiene una consecuencia que conviene tener presente al leer macros ajenas: una
+                    función a la que se le olvidó la asignación a su nombre no falla. Devuelve 0, y quien la
+                    llamó sigue calculando con ese cero.
                 </Box>
+
+                <h3>Cómo se llama cada una</h3>
+                <p>
+                    Una función se llama dentro de una expresión. Para usar el valor que devuelve, la
+                    documentación de VBA dice que se asigna la función a una variable y se encierran los
+                    argumentos entre
+                    paréntesis <Cita k="microsoft2019callingprocedures" loc="Use parentheses when calling function procedures" />,
+                    como en {ic('tasa = TasaVigente()')}. A diferencia de un {ic('Sub')}, una función se puede
+                    usar al lado derecho de una expresión, igual que una función propia del
+                    lenguaje <Cita k="microsoft2018function" loc="Remarks" />.
+                </p>
+                <p>
+                    Para llamar a un {ic('Sub')} desde otro procedimiento se escribe su nombre y los valores de
+                    los argumentos. La llamada ocupa la instrucción entera. La palabra {ic('Call')} no es obligatoria, pero si se usa, los argumentos van
+                    entre paréntesis <Cita k="microsoft2019callingprocedures" loc="In this article" />. Las dos
+                    formas, {ic('EscribirRenglon 1, 10000000, tasa')} y {ic('Call EscribirRenglon(1, 10000000, tasa)')},
+                    hacen lo mismo. Este curso escribe la primera. En el pseudocódigo, la llamada a un
+                    procedimiento se escribe con {ic('Llamar')}.
+                </p>
+                <p>
+                    Hay un caso intermedio que aparece en macros ajenas. Si el valor que devuelve una función no
+                    interesa, se la puede llamar igual que a un {ic('Sub')}: sin paréntesis, con los argumentos
+                    en lista y sin asignarla a una
+                    variable <Cita k="microsoft2019callingprocedures" loc="Use parentheses when calling function procedures" />.
+                    El valor se calcula y se pierde.
+                </p>
+
+                <CodeTabs bloques={sinSalida(E2_ABONAR)} titulo="Un saldo y dos abonos" defecto="vba" />
+                <Ejercicio tipo="E2"><MCQ
+                    pregunta={<>El programa de arriba registra dos abonos de 800 000 sobre un saldo de 5 000 000. ¿Qué escribe?</>}
+                    opciones={[
+                        { texto: 'saldo 3400000, nuevo 3400000', correcta: false, justificacion: 'Así sería si la función cambiara la variable saldo del programa principal. La función resta dentro de sí misma y entrega el resultado; la variable de quien llama solo cambia si recibe una asignación, y saldo no recibe ninguna después de la primera línea.' },
+                        { texto: 'saldo 5000000, nuevo 4200000', correcta: false, justificacion: 'Ese es el valor de nuevo después de la primera llamada. La segunda llamada no parte otra vez de saldo: recibe nuevo, que ya vale 4 200 000, y devuelve 3 400 000.' },
+                        { texto: 'saldo 5000000, nuevo 3400000', correcta: true, justificacion: 'La primera llamada devuelve 5 000 000 − 800 000 = 4 200 000, que queda en nuevo. La segunda recibe ese valor y devuelve 4 200 000 − 800 000 = 3 400 000. La variable saldo del principal nunca recibe una asignación nueva: que el parámetro de la función se llame igual no las hace la misma variable.' },
+                        { texto: 'saldo 4200000, nuevo 3400000', correcta: false, justificacion: 'Supone que la primera llamada cambió saldo y la segunda cambió nuevo. Ninguna llamada cambia una variable del principal: lo que cambia nuevo es la asignación que recibe el valor devuelto.' },
+                    ]}
+                /></Ejercicio>
+
+                <h3>Tipos según argumentos y retorno</h3>
+                <p>
+                    Una rutina recibe argumentos o no los recibe, y devuelve un valor o no lo devuelve. De las
+                    dos preguntas salen cuatro combinaciones, y el primer programa de esta sección tiene una
+                    rutina de cada una:
+                </p>
+                <div className="overflow-x-auto">
+                    <table>
+                        <thead>
+                            <tr><th></th><th>Devuelve un valor</th><th>No devuelve nada</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th>Recibe argumentos</th>
+                                <td><span className="inline-code">InteresDelMes(saldo, tasa)</span><br />Calcula con lo que le dan y entrega el resultado.</td>
+                                <td><span className="inline-code">EscribirRenglon(mes, saldo, tasa)</span><br />Hace algo con lo que le dan: aquí, escribir.</td>
+                            </tr>
+                            <tr>
+                                <th>No recibe argumentos</th>
+                                <td><span className="inline-code">TasaVigente()</span><br />Entrega un valor que no depende de quien la llama.</td>
+                                <td><span className="inline-code">EscribirEncabezado()</span><br />Hace siempre lo mismo.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <Fuente propia>con las cuatro rutinas del programa «Dos que entregan y dos que hacen»</Fuente>
+                <p>
+                    En VBA, la fila dice si la rutina lleva algo entre los paréntesis de su declaración, y la
+                    columna dice si es {ic('Function')} o {ic('Sub')}. La casilla de arriba a la izquierda es la
+                    más fácil de probar y de reutilizar: todo lo que necesita le llega por los argumentos y todo
+                    lo que produce sale por el valor devuelto. Es criterio del docente preferirla siempre que la
+                    tarea sea una cuenta.
+                </p>
+
+                <h3>En el depurador: entrar o pasar de largo</h3>
+                <p>
+                    El capítulo 6 recorrió una rutina instrucción por instrucción con F8, y dejó anotado un
+                    comando del menú Debug que entonces no hacía falta: Step Over, que ejecuta cada procedimiento
+                    llamado como si fuera una sola instrucción. Ahora hace falta. F8 avanza una instrucción cada
+                    vez, así que el recorrido del programa del plan de pagos pasa también por las líneas
+                    de {ic('CuotaFija')} y de {ic('FactorAnualidad')}. Si esas dos piezas ya se probaron, Step Over las ejecuta
+                    completas y se detiene en la línea siguiente del principal.
+                </p>
+
+                <Ejercicio tipo="E8"><Reto
+                    titulo="Cinco tareas: ¿Sub o Function?"
+                    solucion={<>
+                        <p>
+                            Lo que sigue es el criterio del docente. La pregunta que decide cada caso es la
+                            misma: ¿quien llama necesita recibir un valor para seguir trabajando?
+                        </p>
+                        <ol>
+                            <li><strong>Function.</strong> Es una cuenta: recibe la tasa mensual y entrega la anual. Quien la llama la usa en otra cuenta o la escribe donde quiera.</li>
+                            <li><strong>Sub.</strong> Cambia el aspecto de la hoja y no hay ningún valor que entregar.</li>
+                            <li><strong>Function.</strong> La respuesta, sí o no, es el valor que se entrega. Quien llama decide qué hacer con ella dentro de un {ic('Si')}.</li>
+                            <li><strong>Sub.</strong> Escribe doce renglones en la hoja. Lo que produce queda en la hoja, no en una variable.</li>
+                            <li><strong>Las dos se defienden.</strong> Si el programa va a usar el total, conviene una función que lo devuelva y que el mensaje lo muestre quien la llama. Una rutina que calcula y además muestra un mensaje sirve para una sola cosa: no se puede usar el total sin que aparezca el mensaje.</li>
+                        </ol>
+                    </>}>
+                    Para cada tarea, diga si la escribiría como {ic('Sub')} o como {ic('Function')} y por qué, en
+                    una línea: (1) convertir una tasa mensual en efectiva anual; (2) pintar de rojo las celdas de
+                    los créditos en mora; (3) decir si un cliente cumple el cupo de endeudamiento; (4) escribir en
+                    la hoja el plan de pagos de un crédito; (5) sumar la cartera vencida y mostrar el total en un
+                    mensaje.
+                </Reto></Ejercicio>
             </div>
         );
 
-        // Sección 3 — «Cómo se pasan los argumentos». Por escribir en la fase 5 del plan
-        // (PLAN_TAREA18_CAPITULO_08.md). Sin motivación todavía: una
-        // motivación de relleno pasaría la regla 5 sin decir nada.
+        /* ============================================================
+           SECCIÓN 3 — CÓMO SE PASAN LOS ARGUMENTOS
+           Fase 5 del plan de la Tarea 18 (2026-12-08). La escena de la
+           motivación es inventada.
+        ============================================================ */
+        const ins = (pseudo, python, r, vba) => ({ pseudo, python, r, vba });
+
         const Cap3Section = () => (
             <div className="prose-lp">
-                <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita. Lo que sigue es su artefacto, puesto aquí en la
-                    fase 2 para poder probarlo, y el código que produjo sus cifras.
-                </Box>
+                <Motivacion icon="fa-arrow-right-arrow-left"
+                    gancho="Cuando una rutina cambia el dato que recibió, ¿cambia también el de quien la llamó?">
+                    Una macro de cobranza calcula, para cada cliente, cuánto debería con el recargo de mora, y
+                    lo muestra para que el asesor negocie. Es una consulta. Tres semanas después, auditoría
+                    encuentra saldos inflados un 5 % en la cartera: cada consulta había cambiado el saldo
+                    guardado. En toda la macro no hay una línea que diga «cambie el saldo del cliente».
+                </Motivacion>
+
+                <h3>Parámetro y argumento</h3>
+                <p>
+                    Dos palabras que se suelen usar como si fueran una. El <strong>parámetro</strong> es el
+                    nombre que la rutina escribe en su declaración: {ic('saldo')}, en {ic('ConMora(saldo)')}.
+                    El <strong>argumento</strong> es lo que quien llama pone en ese lugar al
+                    llamarla: {ic('deuda')}, en {ic('ConMora(deuda)')}. La pregunta de esta sección es qué
+                    relación hay entre los dos mientras la rutina se ejecuta.
+                </p>
+
+                <h3>Copiar o compartir</h3>
+                <p>
+                    Hay dos respuestas, y VBA tiene las dos. Pasar un argumento <strong>por valor</strong> copia
+                    la variable original, y los cambios que el procedimiento le haga al argumento no se reflejan
+                    en ella <Cita k="microsoft2018passingarguments" loc="In this article" />. Pasarlo <strong>por
+                    referencia</strong> es lo contrario: el parámetro es otro nombre para la variable de quien
+                    llama, y lo que la rutina le asigne queda asignado allá.
+                </p>
+                <p>
+                    El pseudocódigo del curso lo dice así: un dato suelto se pasa por valor, salvo que el
+                    parámetro lleve la marca {ic('Ref')}; un arreglo entero se pasa siempre con {ic('Ref')}. En
+                    el visualizador, elija un lenguaje y un caso, y avance paso a paso: a la izquierda está lo
+                    que tiene quien llama y a la derecha lo que tiene la rutina.
+                </p>
 
                 <ByValByRefVisualizer
                     titulo="Qué se copia y qué se comparte en una llamada"
                     casos={PASO_CASOS}
                     nota={<Fuente ilustrativo />}
                 />
-                <CodeTabs bloques={PASO_ARGUMENTOS} titulo="Las mismas llamadas, en código" />
+                <CodeTabs bloques={PASO_ARGUMENTOS} titulo="Las mismas llamadas, en código" defecto="vba" />
+
+                <p>
+                    Las cuatro pestañas no dicen lo mismo, y no es un descuido. El pseudocódigo y VBA tienen tres
+                    llamadas; Python y R, dos. En esos dos lenguajes no hay forma de escribir la segunda, la que
+                    cambia un dato suelto de quien llama, y más abajo se ve por qué.
+                </p>
+
+                <Ejercicio tipo="E1"><TablaTraza
+                    titulo="Dos llamadas por valor"
+                    enunciado={<>El programa llama dos veces a la misma función, y todo se pasa por valor. Para cada momento, escriba <strong>cuánto valen las dos variables del programa principal y el parámetro de la función</strong>. Si una variable no existe o todavía no tiene valor en ese momento, deje un guion. Los valores son los mismos en los cuatro lenguajes.</>}
+                    codigo={sinSalida(TRAZA_VALOR)}
+                    columnas={[
+                        { clave: 'donde', titulo: 'Dónde va la ejecución' },
+                        { clave: 'instruccion', titulo: 'Acaba de ejecutarse' },
+                        { clave: 'deuda', titulo: 'deuda' },
+                        { clave: 'nuevo', titulo: 'nuevo' },
+                        { clave: 'saldo', titulo: 'saldo' },
+                    ]}
+                    ocultas={['deuda', 'nuevo', 'saldo']}
+                    exigeRespuesta
+                    filas={[
+                        { donde: 'Principal', instruccion: ins('deuda <- 2000000', 'deuda = 2_000_000', 'deuda <- 2000000', 'deuda = 2000000'), deuda: '2000000', nuevo: '—', saldo: '—' },
+                        { donde: 'Función, primera llamada', instruccion: ins('saldo <- saldo * 1.05', 'saldo = saldo * 1.05', 'saldo <- saldo * 1.05', 'saldo = saldo * 1.05'), deuda: '2000000', nuevo: '—', saldo: '2100000' },
+                        { donde: 'Principal', instruccion: ins('nuevo <- ConMora(deuda)', 'nuevo = con_mora(deuda)', 'nuevo <- con_mora(deuda)', 'nuevo = ConMora(deuda)'), deuda: '2000000', nuevo: '2100000', saldo: '—' },
+                        { donde: 'Función, segunda llamada', instruccion: ins('saldo <- saldo * 1.05', 'saldo = saldo * 1.05', 'saldo <- saldo * 1.05', 'saldo = saldo * 1.05'), deuda: '2000000', nuevo: '2100000', saldo: '2205000' },
+                        { donde: 'Principal', instruccion: ins('deuda <- ConMora(nuevo)', 'deuda = con_mora(nuevo)', 'deuda <- con_mora(nuevo)', 'deuda = ConMora(nuevo)'), deuda: '2205000', nuevo: '2100000', saldo: '—' },
+                    ]}
+                    pista="El parámetro saldo nace en cada llamada con una copia del argumento y desaparece cuando la función devuelve. Una variable del principal solo cambia en la línea que le asigna."
+                /></Ejercicio>
+
+                <h3>VBA: la marca se escribe siempre</h3>
+                <p>
+                    En VBA la marca va en la declaración del procedimiento, delante de cada parámetro. Y hay que
+                    saber qué pasa cuando no se escribe: todos los argumentos se pasan por referencia, salvo que
+                    se especifique otra cosa <Cita k="microsoft2018passingarguments" loc="In this article" />. La
+                    página de la instrucción {ic('Function')} lo repite: {ic('ByRef')} es el valor por omisión en
+                    VBA <Cita k="microsoft2018function" loc="Syntax" />.
+                </p>
+                <p>
+                    Esa es la explicación de la macro de cobranza. Quien la escribió declaró el parámetro sin
+                    marca, {ic('Function ConMora(saldo As Currency)')}, y dentro le aplicó el recargo. Sin marca
+                    es {ic('ByRef')}: el recargo quedó en la variable de quien llamó. Por eso este curso escribe
+                    siempre una de las dos palabras, {ic('ByVal')} o {ic('ByRef')}, como escribe siempre los dos
+                    límites de un arreglo. La regla es criterio del docente. Un parámetro sin marca se lee
+                    como {ic('ByRef')}, y solo debería aparecerle en macros ajenas.
+                </p>
+
+                <h3>Python y R: no hay marca</h3>
+                <p>
+                    Ni Python ni R tienen una palabra para elegir. En Python, los argumentos se pasan usando
+                    llamada por valor, donde el valor es siempre una referencia al objeto y no el valor del
+                    objeto <Cita k="psf2026controlflujo" loc="4.8. Definir funciones" />. La consecuencia la da
+                    el mismo tutorial en una nota: si se pasa un objeto mutable, quien hace la llamada verá
+                    cualquier cambio que se haga sobre él, como los ítems insertados en una
+                    lista <Cita k="psf2026controlflujo" loc="Notas al pie, 1" />. En el programa de arriba se ven
+                    los dos lados. Asignarle otro valor al parámetro {ic('saldo')} no cambia {ic('deuda')}.
+                    Cambiar una casilla de la lista que llegó como {ic('cuotas')} sí cambia {ic('plan')}, porque
+                    es la misma lista.
+                </p>
+                <p>
+                    En R la semántica es de llamada por valor: cambiar el valor de un argumento dentro de una
+                    función no afecta el valor de la variable en quien
+                    llama <Cita k="rcoreteam2026lenguaje" loc="4.3.3 Argument evaluation" />. Vale también para un
+                    vector entero, y por eso la pestaña de R del programa de arriba escribe 310 000 como primera
+                    cuota de {ic('plan')} después de la llamada.
+                </p>
+
+                <h3>El arreglo entero</h3>
+                <p>
+                    VBA trata el arreglo de otra manera que el dato suelto. Un elemento de un arreglo se puede
+                    pasar {ic('ByVal')}, pero un arreglo entero tiene que
+                    pasarse {ic('ByRef')} <Cita k="microsoft2017arrayargument" loc="In this article" />. Declarar
+                    el parámetro {ic('ByVal cuotas() As Currency')} no compila. La rutina que recibe un arreglo
+                    trabaja siempre sobre el de quien llama, y de ahí sale la regla del pseudocódigo: el arreglo
+                    entero lleva {ic('Ref')}.
+                </p>
+
+                <CodeTabs bloques={sinSalida(ARREGLO_LITERAL)} titulo="Un abono a la segunda cuota" defecto="vba" />
+                <Ejercicio tipo="E2"><MCQ
+                    pregunta={<>El procedimiento de arriba se tradujo línea por línea a los cuatro lenguajes. El plan tiene cuotas de 310 000, 295 000 y 280 000, y el abono es de 95 000. ¿Qué escribe cada pestaña como segunda cuota?</>}
+                    opciones={[
+                        { texto: '200000 en las cuatro: el procedimiento recibe el plan y le resta el abono.', correcta: false, justificacion: 'Vale para el pseudocódigo, Python y VBA. En R la función trabaja sobre su propia copia del vector, la cambia y no la devuelve: el plan de quien llama sigue con 295 000.' },
+                        { texto: '295000 en las cuatro: el procedimiento cambia su copia y el plan queda igual.', correcta: false, justificacion: 'Así se comporta R. En el pseudocódigo el parámetro lleva Ref, en VBA es ByRef y en Python la lista que llega es la misma de quien llama: en los tres, el plan queda con 200 000.' },
+                        { texto: '200000 en pseudocódigo y VBA, que tienen la marca; 295000 en Python y en R.', correcta: false, justificacion: 'Python no tiene marca, pero una lista es un objeto mutable y la función recibe una referencia a ella: el cambio de una casilla se ve desde quien llama. Solo R deja el plan como estaba.' },
+                        { texto: '200000 en pseudocódigo, Python y VBA; 295000 en R, donde el plan no cambia.', correcta: true, justificacion: 'En tres pestañas la rutina trabaja sobre el arreglo de quien llama: 295 000 − 95 000 = 200 000. En R, cambiar un argumento dentro de la función no afecta la variable de quien llama, y la traducción línea por línea no devuelve nada: el plan sigue en 295 000.' },
+                    ]}
+                /></Ejercicio>
+
+                <p>
+                    Un procedimiento con {ic('Ref')} que cambia el arreglo no se traduce a R línea por línea. En R
+                    se escribe de otra forma, y es la que usa este capítulo: la función <strong>devuelve</strong> el
+                    vector cambiado y quien llama <strong>asigna</strong> lo devuelto.
+                </p>
+                <CodeBlock lang="r" plegable={false} code={ARREGLO_EN_R.r} />
+
+                <h3>Los paréntesis que protegen sin avisar</h3>
+                <p>
+                    Queda una trampa de VBA para quien lee macros ajenas. Un argumento encerrado en sus propios
+                    paréntesis se evalúa como una expresión; el resultado queda en un lugar temporal, el
+                    procedimiento recibe una referencia a ese lugar, y la variable original conserva su
+                    valor <Cita k="microsoft2017byrefmismatch" loc="In this article" />. La llamada tiene el
+                    parámetro {ic('ByRef')} y aun así no cambia nada:
+                </p>
+                <CodeBlock lang="vba" plegable={false} code={PARENTESIS.vba} />
+                <p>
+                    La diferencia entre las dos llamadas es un par de paréntesis. {ic('Recargar deuda')} le
+                    entrega la variable; {ic('Recargar (deuda)')} le entrega el resultado de una expresión. Es
+                    fácil escribirlos por costumbre, y entonces la rutina deja de hacer lo que su declaración
+                    promete.
+                </p>
+
+                <Ejercicio tipo="E3"><DetectaError
+                    titulo="Una consulta que deja huella"
+                    enunciado={<>La función informa cuánto se pagaría si la primera cuota tuviera un descuento del 50 %. Es una consulta: el plan del cliente, que suma 1 000 000, no debía cambiar. El primer renglón que escribe el programa es correcto. <strong>Ubique la línea, diga qué clase de error es y anticipe qué informa el segundo renglón.</strong></>}
+                    lineas={lineasDe(ERROR_DESCUENTO)}
+                    lineaCorrecta={ERROR_DESCUENTO_LINEA_OK}
+                    tipos={[
+                        'De límites: el ciclo no recorre todas las cuotas del plan.',
+                        'De inicialización: el total no tenía valor cuando se le sumó.',
+                        'De tipo: la función devuelve un dato que el programa no puede escribir.',
+                        'Efecto no pedido: la función cambia un dato de quien la llamó.',
+                    ]}
+                    tipoCorrecto={3}
+                    consecuencias={[
+                        'En los cuatro lenguajes informa 1 000 000: la función trabajó sobre una copia del plan.',
+                        'En pseudocódigo, Python y VBA informa 800 000 en vez de 1 000 000; en R informa 1 000 000.',
+                        'En los cuatro lenguajes informa 800 000: el plan quedó con la primera cuota a la mitad.',
+                        'En pseudocódigo y VBA informa 800 000; en Python y en R, que no tienen marca, 1 000 000.',
+                    ]}
+                    consecuenciaCorrecta={1}
+                    explicacion="La línea que rebaja la primera cuota escribe en el arreglo que recibió, y ese arreglo es el de quien llamó. El total con descuento sale bien, 200 000 + 300 000 + 300 000 = 800 000, pero la cuenta se hizo dañando el dato. La consulta se escribe sin tocar el arreglo: el total empieza en la mitad de la primera cuota y el ciclo suma desde la segunda."
+                    impacto="Después de la consulta, el plan del cliente suma 800 000 y no 1 000 000: le faltan los 200 000 del descuento, que nadie aprobó. En R el plan queda intacto, porque la función cambió su propia copia; por eso la misma rutina, traducida, parece correcta en un lenguaje y daña los datos en los otros tres."
+                /></Ejercicio>
             </div>
         );
 
@@ -3819,6 +4633,8 @@ End Sub`,
                 <Box type="info" label="En construcción">
                     La evaluación y el glosario se escriben en la fase 10.
                 </Box>
+
+                <Referencias />
             </div>
         );
 
@@ -4051,6 +4867,93 @@ End Sub`,
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
     </script>
+    <!-- === LP-REFS INICIO — no editar a mano: se genera con estampar_referencias.py === -->
+    <script type="application/json" id="lp-referencias">
+{
+  "v": 2,
+  "huella": "f8dec7a4f2f0d4564238f4c01c6aadd8fa5cadea8de4aeec76e0a4ba49acb129",
+  "sello": "b8a695baa2c9c55770bf6a34b01c5e07e029e10a0c3b4aba8697baac27d6309d",
+  "orden": [
+    "microsoft2017arrayargument",
+    "microsoft2017byrefmismatch",
+    "microsoft2018function",
+    "microsoft2018passingarguments",
+    "microsoft2018writingfunction",
+    "microsoft2018writingsub",
+    "microsoft2019callingprocedures",
+    "psf2026controlflujo",
+    "rcoreteam2026introduccion",
+    "rcoreteam2026lenguaje"
+  ],
+  "entradas": {
+    "microsoft2017arrayargument": {
+      "autor": "Microsoft",
+      "anio": "2017a",
+      "html": "Microsoft. (2017a, junio 8). \u003cem>Array argument must be ByRef\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/array-argument-must-be-byref\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/array-argument-must-be-byref\u003c/a>",
+      "plano": "Microsoft. (2017a, junio 8). Array argument must be ByRef. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/array-argument-must-be-byref"
+    },
+    "microsoft2017byrefmismatch": {
+      "autor": "Microsoft",
+      "anio": "2017b",
+      "html": "Microsoft. (2017b, junio 8). \u003cem>ByRef argument type mismatch\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/byref-argument-type-mismatch\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/byref-argument-type-mismatch\u003c/a>",
+      "plano": "Microsoft. (2017b, junio 8). ByRef argument type mismatch. Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/byref-argument-type-mismatch"
+    },
+    "microsoft2018function": {
+      "autor": "Microsoft",
+      "anio": "2018a",
+      "html": "Microsoft. (2018a, diciembre 3). \u003cem>Function statement (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement\">https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement\u003c/a>",
+      "plano": "Microsoft. (2018a, diciembre 3). Function statement (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement"
+    },
+    "microsoft2018passingarguments": {
+      "autor": "Microsoft",
+      "anio": "2018b",
+      "html": "Microsoft. (2018b, diciembre 21). \u003cem>Passing arguments efficiently (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently\u003c/a>",
+      "plano": "Microsoft. (2018b, diciembre 21). Passing arguments efficiently (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently"
+    },
+    "microsoft2018writingfunction": {
+      "autor": "Microsoft",
+      "anio": "2018c",
+      "html": "Microsoft. (2018c, diciembre 26). \u003cem>Writing a Function procedure (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure\u003c/a>",
+      "plano": "Microsoft. (2018c, diciembre 26). Writing a Function procedure (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure"
+    },
+    "microsoft2018writingsub": {
+      "autor": "Microsoft",
+      "anio": "2018d",
+      "html": "Microsoft. (2018d, diciembre 26). \u003cem>Writing a Sub procedure (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure\u003c/a>",
+      "plano": "Microsoft. (2018d, diciembre 26). Writing a Sub procedure (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure"
+    },
+    "microsoft2019callingprocedures": {
+      "autor": "Microsoft",
+      "anio": "2019",
+      "html": "Microsoft. (2019, agosto 14). \u003cem>Calling Sub and Function procedures (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\u003c/a>",
+      "plano": "Microsoft. (2019, agosto 14). Calling Sub and Function procedures (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures"
+    },
+    "psf2026controlflujo": {
+      "autor": "Python Software Foundation",
+      "anio": "2026",
+      "html": "Python Software Foundation. (2026, diciembre 1). \u003cem>4. Más herramientas para control de flujo\u003c/em>. Documentación de Python 3.15.2. \u003ca href=\"https://docs.python.org/es/3/tutorial/controlflow.html\">https://docs.python.org/es/3/tutorial/controlflow.html\u003c/a>",
+      "plano": "Python Software Foundation. (2026, diciembre 1). 4. Más herramientas para control de flujo. Documentación de Python 3.15.2. https://docs.python.org/es/3/tutorial/controlflow.html"
+    },
+    "rcoreteam2026introduccion": {
+      "autor": "R Core Team",
+      "anio": "2026a",
+      "html": "R Core Team. (2026a, octubre 29). \u003cem>An Introduction to R (version 4.6.2)\u003c/em>. \u003ca href=\"https://cran.r-project.org/doc/manuals/r-release/R-intro.html\">https://cran.r-project.org/doc/manuals/r-release/R-intro.html\u003c/a>",
+      "plano": "R Core Team. (2026a, octubre 29). An Introduction to R (version 4.6.2). https://cran.r-project.org/doc/manuals/r-release/R-intro.html"
+    },
+    "rcoreteam2026lenguaje": {
+      "autor": "R Core Team",
+      "anio": "2026b",
+      "html": "R Core Team. (2026b, octubre 29). \u003cem>The R Language Definition (version 4.6.2)\u003c/em>. \u003ca href=\"https://cran.r-project.org/doc/manuals/r-release/R-lang.html\">https://cran.r-project.org/doc/manuals/r-release/R-lang.html\u003c/a>",
+      "plano": "R Core Team. (2026b, octubre 29). The R Language Definition (version 4.6.2). https://cran.r-project.org/doc/manuals/r-release/R-lang.html"
+    }
+  },
+  "profundizar": {
+    "orden": [],
+    "entradas": {}
+  }
+}
+    </script>
+    <!-- === LP-REFS FIN === -->
 </body>
 
 </html>

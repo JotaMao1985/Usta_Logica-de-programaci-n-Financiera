@@ -4,7 +4,9 @@
 fase 1»), con los tres ajustes que propuso la sesión del capítulo 7 (H8.6, la lectura por
 tandas de H4 y la decisión 6). Fase 1 hecha el mismo día (§8). Punto de control 1
 aprobado el 2026-12-08 («Aprobado, fase 2»), con sus seis propuestas. Fase 2 hecha el
-2026-12-08; su resultado está en la §9 y espera el punto de control 2. Siguen sin
+2026-12-08 (§9). Punto de control 2 aprobado el 2026-12-08 («Aprobado, fase 3»), con sus
+cinco propuestas. Fases 3 a 5 hechas el mismo día; su resultado está en la §10 y espera
+el punto de control 3. Siguen sin
 respuesta suya: los libros (decisión 5) y la fuente de VPN y TIR (decisión 6).
 
 **Archivo:** `Material html/08_LPF_Funciones.html`. Esqueleto creado en la fase 1.
@@ -553,3 +555,82 @@ cotejadas con lo que se hizo, para decidir con el documento al día.
 5. **Los paréntesis propios frente a `ByRef`, en la sección 3:** un bloque ejecutado en
    Excel y un párrafo, solo si alguna de las páginas ya leídas lo dice; si no, se lee la
    fuente antes de escribirlo o queda como resultado ejecutado, sin cita.
+
+## 10. Fases 3 a 5 — resultado (2026-12-08), para el punto de control 3
+
+Rama `claude/cap08-fase2`, la misma de la fase 2. Sin fusionar.
+
+### Lo que se cerró del punto de control 2
+
+- **El arnés y las fórmulas.** `ejecutar_vba.py` pone el sufijo también dentro de una
+  cadena que empieza por `=`, y solo al nombre de un procedimiento del bloque seguido de
+  paréntesis. Prueba negativa por código y explicación, en el README. El arnés de los
+  capítulos 1 a 7 es el mismo, byte a byte (`565322daa1`, 93 bloques).
+- **R y el arreglo con `Ref`.** La sección 3 lo dice y lo muestra: el E2 pregunta qué
+  escribe la traducción línea por línea, y después va la forma de R, que devuelve el
+  vector y asigna lo devuelto.
+- **Los paréntesis propios.** La página «ByRef argument type mismatch», leída el
+  2026-12-07, lo dice: va citada, con un bloque de VBA.
+
+### Las tres secciones
+
+| Sección | Contenido | Citas | Ejercicios |
+|---|---|:-:|---|
+| 1 · Partir el problema en piezas | La línea de la cuota repetida en el capítulo 5; qué es una función; cómo se lee un programa con piezas; qué se gana y qué cuesta | 4 | E8 |
+| 2 · Sub y Function | Devolver o hacer; cómo devuelve cada lenguaje; cómo se llama cada una; la tabla del syllabus (argumentos y retorno); Step Over, por remisión al capítulo 6 | 9 | E2, E8 (cinco tareas) |
+| 3 · Cómo se pasan los argumentos | Parámetro y argumento; copiar o compartir; `ByVal` y `ByRef` siempre escritos; Python y R; el arreglo entero; los paréntesis propios | 8 | E1, E2, E3 |
+
+Seis bloques de código nuevos (`SUB_Y_FUNCTION`, `E2_ABONAR`, `TRAZA_VALOR`,
+`ARREGLO_LITERAL`, `ERROR_DESCUENTO`, en cuatro lenguajes, y `PARENTESIS`, solo VBA), más
+`ARREGLO_EN_R`. El código del E1 y las líneas del E3 salen de bloques con salida
+declarada, para que las herramientas los ejecuten.
+
+### Comprobado
+
+- **Python y R:** las salidas de todos los bloques, con `verificar.py --con-salidas`.
+- **Citas:** 21 notas de afirmación en el vault, con pasajes leídos el 2026-12-07 (los de
+  Python, en la página en español, que es la que está en Zotero). Un verificador sin
+  contexto recibió solo frase y pasaje: 18 respaldan y 3 con reparo. Dos frases se
+  cambiaron (`c08-s1-a02`, `c08-s2-a08`); el tercer reparo era de procedencia y la nota
+  de la fuente lo resuelve. `afirmaciones/08.yaml` y la isla de referencias, generadas.
+- **Ejercicios, por DOM:** el E1 con las 15 celdas buenas (15 de 15) y con tres malas
+  (12 de 15); los dos E2 con la buena y con una mala; el E3 con la respuesta buena en los
+  cuatro lenguajes, con solo la línea mal y con todo mal; los dos retos abren su
+  solución. Ningún espacio comido en las tres secciones, con prueba negativa.
+- **Sondas** `file`, 320 y 375: pasan, sin errores de JS.
+- **`verificar.py --con-salidas --con-pandoc`:** capítulos 1 a 7 en verde. En el 8
+  quedan la cuota (faltan E1, E3, E4, E5, E6 y E7 de las secciones 4 a 7 y la
+  evaluación) y las seis lecciones sin motivación que aún no se escriben.
+
+### Pendiente, declarado
+
+- **El VBA nuevo no se ejecutó en Excel.** La pantalla estaba bloqueada y Excel no
+  acepta acciones así. Faltan seis bloques (`SUB_Y_FUNCTION`, `E2_ABONAR`,
+  `TRAZA_VALOR`, `ARREGLO_LITERAL`, `PARENTESIS`, `ERROR_DESCUENTO`) y `UDF_HOJA` con el
+  arnés nuevo. Sus `'>` son las cifras de Python, y lo que afirman de `ByVal`, `ByRef`,
+  el arreglo y los paréntesis se midió en Excel en la fase 1 con otras rutinas, pero
+  estos bloques no han corrido. El arnés está preparado (`5e092a6ec1`, 9 bloques): hace
+  falta que usted esté y apruebe el control de pantalla para pegar el módulo.
+- **El E3 fijado por el plan maestro era «`ByRef` sin querer» sobre un dato suelto.**
+  Quedó sobre un arreglo, porque así el ejercicio existe en los cuatro lenguajes; el caso
+  del dato suelto sin marca está en la prosa de la sección 3. Si lo prefiere solo en
+  VBA, se cambia.
+
+### Huecos de las herramientas
+
+1. **La pantalla bloqueada detiene toda la tanda de VBA**, y el guion no puede saberlo
+   antes de preparar: `preparar` ya había pisado el portapapeles. Se devolvió a mano.
+2. **`ejecutar_salidas.py` no audita un bloque suelto de un solo lenguaje** (ya
+   conocido): `ARREGLO_EN_R` va como `{ r: … }` para que entre.
+3. **Mi sonda del E3 leyó mal dos veces:** dentro de un `iframe` fuera de pantalla la
+   pestaña de lenguaje no se repinta a tiempo, y la sonda hizo clic sobre el listado del
+   lenguaje anterior. Se repitió abriendo cada lenguaje desde la preferencia guardada.
+
+### Lo que propongo cerrar en este punto de control
+
+1. **Las tres secciones**, como están, o con los cambios que indique.
+2. **La tanda de Excel**, cuando usted esté frente al equipo: siete bloques.
+3. **El E3 sobre el arreglo**, o volver al dato suelto solo en VBA.
+4. **Seguir con las fases 6 y 7** (secciones 4 y 5) y parar tras la 7, como dice la
+   decisión 9.
+

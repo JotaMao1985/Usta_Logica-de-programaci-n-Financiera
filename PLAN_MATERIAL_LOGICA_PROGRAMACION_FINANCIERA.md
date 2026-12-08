@@ -5550,3 +5550,22 @@ aprobó el 2026-12-08 con sus seis propuestas.
   celda que llama a la función del bloque da `Error 2029`. `UDF_HOJA` se ejecutó
   cambiando el nombre a mano en el módulo pegado; el cambio del guion se propone en el
   punto de control 2.
+
+### Tarea 18 · Capítulo 8, fases 3 a 5: las tres primeras secciones · 2026-12-08
+
+Punto de control 2 aprobado («Aprobado, fase 3»). Rama `claude/cap08-fase2`.
+
+- **Secciones 1, 2 y 3 escritas:** motivación, texto con 21 citas, seis bloques de código
+  nuevos y seis ejercicios (E1, E2 ×2, E3, E8 ×2). Detalle, en la §10 de
+  `PLAN_TAREA18_CAPITULO_08.md`.
+- **Fuentes:** todo sale de los pasajes leídos el 2026-12-07. 21 notas de afirmación en
+  el vault; el verificador sin contexto pidió cambiar dos frases, y se cambiaron.
+- **Arnés de VBA:** el sufijo entra ahora en las fórmulas (cadenas que empiezan por
+  `=`). Prueba negativa en el README; el arnés de los capítulos 1 a 7 no cambió.
+- **Pendiente:** el VBA de los seis bloques nuevos y `UDF_HOJA` con el arnés nuevo no
+  corrieron en Excel: la pantalla estaba bloqueada. Queda para cuando el docente esté.
+- **Lo aprendido:** una sonda que cambia de lenguaje dentro de un `iframe` fuera de
+  pantalla lee el listado anterior; el código de un `TablaTraza` y las líneas de un
+  `DetectaError` pueden salir de un bloque con salida declarada (`sinSalida`, y un
+  `lineasDe` local), y así las herramientas los ejecutan.
+

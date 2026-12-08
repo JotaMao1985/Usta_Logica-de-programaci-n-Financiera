@@ -38,7 +38,12 @@ Qué cambia el arnés en cada bloque, y por qué eso no cambia lo que se mide:
     las zonas de la coma, el `;` final que no salta de renglón.
   · Los procedimientos y las variables de módulo llevan el sufijo `_b<N>`,
     porque dos bloques con el mismo `Sub` no caben en un módulo. Se renombra
-    solo el código: nunca el texto entre comillas ni los comentarios.
+    solo el código: nunca los comentarios, y del texto entre comillas solo
+    las fórmulas. Una cadena que empieza por «=» es una fórmula que VBA le
+    escribe a la hoja, y ahí el nombre de un procedimiento del bloque seguido
+    de paréntesis lleva también el sufijo: sin él, la celda llama a una
+    función que ya no existe y da `Error 2029`. Una fórmula armada por
+    trozos (`"=" & nombre & "(A1)"`) no se reconoce.
   · `MsgBox` e `InputBox` se cambian por versiones del arnés: la primera
     escribe en el mismo canal, la segunda lee de una cola de entradas. Un
     procedimiento del proyecto con ese nombre tiene prioridad sobre el de la
@@ -237,6 +242,14 @@ def adaptar(bloque, n):
     sufijo = f"_b{n}"
     nombres = [p for p, _ in procs] + otros
     patron = re.compile(r"\b(" + "|".join(map(re.escape, nombres)) + r")\b", re.I) if nombres else None
+    # Una fórmula escrita desde VBA —una cadena que empieza por «=»— nombra las
+    # funciones del bloque como las nombraría la hoja. Si no se les pone el
+    # sufijo también ahí, la celda busca un nombre que ya no existe y da
+    # `Error 2029` (se vio el 2026-12-07 con `"=Doble(21)"`). Solo se toca el
+    # nombre de un procedimiento del bloque seguido de paréntesis, y solo en
+    # cadenas que empiezan por «=»: un mensaje que nombre la rutina queda igual.
+    en_formula = (re.compile(r"\b(" + "|".join(re.escape(p) for p, _ in procs) + r")(?=\s*\()", re.I)
+                  if procs else None)
 
     fuera, declaraciones = [], []
     dentro = en_tipo = sigue = False
@@ -247,6 +260,8 @@ def adaptar(bloque, n):
                 t = re.sub(r"\bDebug\.Print\b", "Print #canalArnes,", t, flags=re.I)
                 if patron:
                     t = patron.sub(lambda m: m.group(0) + sufijo, t)
+            elif tipo == "cadena" and en_formula and t.startswith('"='):
+                t = en_formula.sub(lambda m: m.group(1) + sufijo, t)
             partes.append(t)
         adaptada = "".join(partes)
         # Las declaraciones de módulo no pueden quedarse donde están: en el
