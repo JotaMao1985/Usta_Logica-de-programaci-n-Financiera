@@ -2793,6 +2793,911 @@
         };
 
         /* ============================================================
+           ARTEFACTOS DEL CAPÍTULO — fase 2 del plan de la Tarea 18
+           (2026-12-08). Los tres son locales: no van a LP-CORE.
+
+           Ninguno calcula las cifras que muestra. La cuota, los intereses,
+           lo que queda en cada variable tras una llamada y lo que devuelve
+           la función de la hoja se copian de la salida de los bloques
+           DESCOMPOSICION, PASO_ARGUMENTOS y UDF_HOJA, que están más abajo y
+           que auditan `ejecutar_salidas.py` (Python y R) y
+           `ejecutar_vba.py` (Excel).
+
+           Convención del pseudocódigo, cerrada en el punto de control 1
+           (2026-12-08): `Funcion … Retornar … FinFuncion` y
+           `Procedimiento … FinProcedimiento`; un dato suelto se pasa por
+           valor salvo que el parámetro lleve `Ref`, y un arreglo entero
+           lleva siempre `Ref`. En VBA, `ByVal` o `ByRef` siempre escritos.
+           Provisional hasta la sección 2: las rutinas van antes de
+           `Inicio`, y un procedimiento se llama con `Llamar`.
+        ============================================================ */
+
+        // Espacio duro en los miles y signo menos tipográfico, como en la prosa.
+        const enMiles = (n) => (n < 0 ? '−' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        const MONO = { fontFamily: "'Fira Code', monospace" };
+        // El índice del primer elemento de un arreglo en cada lenguaje (capítulo 7).
+        const PRIMER_INDICE = { pseudo: 1, python: 0, r: 1, vba: 1 };
+
+        /* ------------------------------------------------------------
+           DescomposicionSVG — un cálculo partido en piezas con nombre.
+
+           Cada caja es una rutina; cada flecha va de la que llama a la
+           llamada. Al elegir una caja se dice qué recibe, qué devuelve, a
+           quién llama y quién la llama. Las flechas salen de `aristas`,
+           que se cotejan a mano con el bloque DESCOMPOSICION: una flecha
+           por cada llamada escrita en el código, y ninguna más.
+        ------------------------------------------------------------ */
+        const DescomposicionSVG = ({ titulo = 'Un cálculo partido en piezas', enunciado, nodos, aristas, nota }) => {
+            const [lang, cambiarLang] = useLenguajeActivo(LANG_ORDEN, 'pseudo');
+            const [sel, setSel] = useState(nodos[0].id);
+            const W = 128, H = 34;
+            const porId = Object.fromEntries(nodos.map(n => [n.id, n]));
+            const nombre = (id) => porLenguaje(porId[id].nombre, lang);
+            const nodo = porId[sel];
+            const llama = aristas.filter(a => a.de === sel).map(a => a.a);
+            const laLlaman = aristas.filter(a => a.a === sel).map(a => a.de);
+            const MORADO = '#3D008D', VERDE = '#0E7490', GRIS = '#9CA3AF';
+
+            const enLista = (ids) => ids.map((id, k) => (
+                <React.Fragment key={id}>
+                    {k === 0 ? '' : k < ids.length - 1 ? ', ' : /^h?i/i.test(nombre(id)) ? ' e ' : ' y '}
+                    <span className="inline-code">{nombre(id)}</span>
+                </React.Fragment>
+            ));
+            const tecla = (e, id) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(id); }
+            };
+            // De la que llama a la llamada: en la misma fila, de lado a lado; si no, de abajo arriba.
+            const trazo = (a) => {
+                const A = porId[a.de], B = porId[a.a];
+                if (A.y === B.y) {
+                    const haciaDerecha = B.x > A.x;
+                    return { x1: haciaDerecha ? A.x + W : A.x, y1: A.y + H / 2, x2: haciaDerecha ? B.x - 3 : B.x + W + 3, y2: B.y + H / 2 };
+                }
+                const cx = B.x + W / 2;
+                return { x1: Math.max(A.x + 18, Math.min(A.x + W - 18, cx)), y1: A.y + H, x2: cx, y2: B.y - 3 };
+            };
+            const tono = (a) => (a.de === sel ? 'morado' : a.a === sel ? 'verde' : 'gris');
+            const COLOR = { morado: MORADO, verde: VERDE, gris: GRIS };
+
+            return (
+                <div className="my-6 rounded-2xl border-2 border-primary/20 bg-white p-4 sm:p-5 shadow-sm not-prose">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <span className="lp-gradient text-white p-2 rounded-lg"><i className="fas fa-diagram-project"></i></span>
+                        <h4 className="text-base font-bold text-primary" style={{ margin: 0 }}>{titulo}</h4>
+                        <span className="ml-auto text-[0.65rem] uppercase tracking-wider font-bold text-white bg-teal rounded px-2 py-0.5">Interactivo</span>
+                    </div>
+                    {enunciado && <div className="text-[0.95rem] text-gray-700 mb-3">{enunciado}</div>}
+
+                    <SelectorLenguaje disponibles={LANG_ORDEN} activo={lang} onCambiar={cambiarLang} />
+
+                    <div className="mx-auto" style={{ maxWidth: '28rem' }}>
+                        {/* fuente-ok: el grafo dibuja las llamadas escritas en DESCOMPOSICION, que la sección muestra junto al componente; su <Fuente> llega en `nota` */}
+                        <svg viewBox="0 0 280 232" width="100%" role="group"
+                            aria-label="Las cinco piezas del cálculo y las llamadas entre ellas. Elija una pieza.">
+                            <defs>
+                                {Object.entries(COLOR).map(([k, c]) => (
+                                    <marker key={k} id={`desc-punta-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill={c} />
+                                    </marker>
+                                ))}
+                            </defs>
+                            {aristas.map(a => {
+                                const t = trazo(a), k = tono(a);
+                                return (
+                                    <line key={a.de + '>' + a.a} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} aria-hidden="true"
+                                        stroke={COLOR[k]} strokeWidth={k === 'gris' ? 1.2 : 2.2} markerEnd={`url(#desc-punta-${k})`} />
+                                );
+                            })}
+                            {nodos.map(n => {
+                                const activa = n.id === sel;
+                                const vecina = llama.includes(n.id) ? MORADO : laLlaman.includes(n.id) ? VERDE : null;
+                                return (
+                                    <g key={n.id} role="button" tabIndex={0} aria-pressed={activa} style={{ cursor: 'pointer' }}
+                                        aria-label={`${nombre(n.id)}${activa ? ', elegida' : ''}`}
+                                        onClick={() => setSel(n.id)} onKeyDown={(e) => tecla(e, n.id)}>
+                                        <rect x={n.x} y={n.y} width={W} height={H} rx="8"
+                                            fill={activa ? '#FFFBEB' : '#FFFFFF'}
+                                            stroke={activa ? '#F59E0B' : vecina || '#9CA3AF'} strokeWidth={activa || vecina ? 2.2 : 1.2} />
+                                        <text x={n.x + W / 2} y={n.y + H / 2 + 4} textAnchor="middle" fill="#111827"
+                                            fontSize="12" fontWeight={activa ? 700 : 500}
+                                            style={n.principal ? {} : MONO}>{nombre(n.id)}</text>
+                                    </g>
+                                );
+                            })}
+                        </svg>
+                    </div>
+                    <p className="text-xs text-gray-600 mb-3">
+                        Cada flecha va de la pieza que llama a la pieza llamada. Con una pieza elegida,
+                        en <strong style={{ color: MORADO }}>morado</strong> van las llamadas que ella hace y
+                        en <strong style={{ color: VERDE }}>verde azulado</strong> las que recibe. Toque una caja.
+                    </p>
+
+                    <div role="status" aria-live="polite" className="rounded-lg border border-gray-200 p-3 text-sm text-gray-700 space-y-1">
+                        <p className="font-semibold text-gray-900 break-words" style={nodo.principal ? {} : { ...MONO, fontSize: '0.8rem' }}>
+                            {porLenguaje(nodo.firma, lang) || nombre(sel)}
+                        </p>
+                        <p><strong>Recibe:</strong> {nodo.recibe}</p>
+                        <p><strong>Devuelve:</strong> {nodo.devuelve}</p>
+                        <p><strong>Llama a:</strong> {llama.length ? <>{enLista(llama)}.</> : 'ninguna otra pieza.'}</p>
+                        <p><strong>La llaman:</strong> {laLlaman.length ? <>{enLista(laLlaman)}.</> : 'ninguna: por aquí empieza el programa.'}</p>
+                        {nodo.ejemplo && <p><strong>En el ejemplo:</strong> {nodo.ejemplo}</p>}
+                    </div>
+                    {nota && <div className="text-sm text-gray-700 mt-3">{nota}</div>}
+                </div>
+            );
+        };
+
+        /* ------------------------------------------------------------
+           ByValByRefVisualizer — qué se copia y qué se comparte.
+
+           Dos paneles lado a lado: las variables de quien llama y las de
+           la función. Una llamada se recorre en cuatro momentos: antes,
+           al llamar, al cambiar el parámetro y al volver. Cuando el
+           parámetro no tiene caja propia se dibuja con borde punteado y
+           la caja de quien llama lleva el aviso de su otro nombre.
+
+           `casos` trae, por lenguaje, las llamadas que ese lenguaje
+           permite: el pseudocódigo y VBA eligen cómo pasa un dato suelto;
+           Python y R no. Los valores de cada momento se copian de la
+           salida de PASO_ARGUMENTOS.
+        ------------------------------------------------------------ */
+        const ByValByRefVisualizer = ({ titulo = 'Qué se copia y qué se comparte', enunciado, casos, nota }) => {
+            const [lang, cambiarLang] = useLenguajeActivo(LANG_ORDEN, 'pseudo');
+            const lista = casos[lang];
+            const [idCaso, setIdCaso] = useState(lista[0].id);
+            const [paso, setPaso] = useState(0);
+            const caso = lista.find(c => c.id === idCaso) || lista[0];
+            const total = caso.pasos.length - 1;
+            const hechos = Math.min(paso, total);
+            const p = caso.pasos[hechos];
+            const base = PRIMER_INDICE[lang];
+            const MAGENTA = '#BE185D';
+
+            useEffect(() => { setPaso(0); }, [lang, caso.id]);
+
+            const ir = (n) => setPaso(Math.max(0, Math.min(total, n)));
+            const teclado = (e) => {
+                if (e.key === 'ArrowRight') { e.preventDefault(); ir(hechos + 1); }
+                else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(hechos - 1); }
+                else if (e.key === 'Home') { e.preventDefault(); ir(0); }
+                else if (e.key === 'End') { e.preventDefault(); ir(total); }
+            };
+
+            const pintarValor = (x) => (Array.isArray(x.v) ? (
+                <div className="space-y-0.5">
+                    {x.v.map((celda, k) => (
+                        <div key={k} className="flex items-baseline gap-1.5 rounded px-1"
+                            style={x.cambiaEn === k + 1 ? { background: '#CCFBF1' } : {}}>
+                            <span className="text-[0.65rem] text-gray-600" style={MONO}><span className="sr-only">Índice </span>{k + base}</span>
+                            <span className="ml-auto font-semibold text-gray-900 whitespace-nowrap" style={{ ...MONO, fontSize: '0.75rem' }}>{celda}</span>
+                            {x.cambiaEn === k + 1 && <span className="sr-only"> (acaba de cambiar)</span>}
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <div className="font-semibold text-gray-900 whitespace-nowrap text-right" style={{ ...MONO, fontSize: '0.8rem' }}>
+                    {x.v}{x.cambia && <span className="sr-only"> (acaba de cambiar)</span>}
+                </div>
+            ));
+
+            // El aviso del otro nombre ocupa su renglón también cuando no se ve, para
+            // que los botones no cambien de sitio de un momento al siguiente.
+            const otroNombre = (n) => {
+                for (const q of caso.pasos) for (const y of q.llama) if (y.n === n && y.alias) return y.alias;
+                return null;
+            };
+            const pintarCaja = (x) => {
+                const prestada = x.modo === 'misma';
+                const reserva = x.alias ? null : otroNombre(x.n);
+                const estilo = prestada ? { borderColor: MAGENTA, borderStyle: 'dashed', background: '#FFFFFF' }
+                    : { borderColor: x.alias ? MAGENTA : '#9CA3AF', background: x.cambia && !Array.isArray(x.v) ? '#CCFBF1' : '#FFFFFF' };
+                return (
+                    <div key={x.n} className="rounded-lg border-2 px-2 py-1.5 mb-1.5" style={estilo}>
+                        <div className="text-xs text-gray-600 mb-0.5" style={MONO}>{x.n}</div>
+                        {prestada ? (
+                            <div className="text-xs leading-snug" style={{ color: MAGENTA }}>
+                                <i className="fas fa-arrow-left mr-1" aria-hidden="true"></i>sin caja propia: es la
+                                de <span className="font-semibold" style={MONO}>{x.de}</span>
+                            </div>
+                        ) : pintarValor(x)}
+                        {x.alias && (
+                            <div className="text-[0.7rem] leading-snug mt-1" style={{ color: MAGENTA }}>
+                                en la función se llama <span className="font-semibold" style={MONO}>{x.alias}</span>
+                            </div>
+                        )}
+                        {reserva && (
+                            <div className="text-[0.7rem] leading-snug mt-1" style={{ visibility: 'hidden' }} aria-hidden="true">
+                                en la función se llama <span className="font-semibold" style={MONO}>{reserva}</span>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            return (
+                <div className="my-6 rounded-2xl border-2 border-primary/20 bg-white p-4 sm:p-5 shadow-sm not-prose">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <span className="lp-gradient text-white p-2 rounded-lg"><i className="fas fa-right-left"></i></span>
+                        <h4 className="text-base font-bold text-primary" style={{ margin: 0 }}>{titulo}</h4>
+                        <span className="ml-auto text-[0.65rem] uppercase tracking-wider font-bold text-white bg-teal rounded px-2 py-0.5">Visualizador</span>
+                    </div>
+                    {enunciado && <div className="text-[0.95rem] text-gray-700 mb-3">{enunciado}</div>}
+
+                    <SelectorLenguaje disponibles={LANG_ORDEN} activo={lang} onCambiar={cambiarLang} />
+
+                    <div className="flex flex-wrap gap-1.5 mb-3" role="group" aria-label="Qué se le pasa a la función">
+                        {lista.map(c => (
+                            <button key={c.id} type="button" onClick={() => setIdCaso(c.id)} aria-pressed={c.id === caso.id}
+                                className={`px-3 py-1.5 rounded-lg border text-sm font-semibold ${c.id === caso.id ? 'bg-primary text-white border-primary' : 'bg-white text-gray-700 border-gray-300'}`}>
+                                {c.rotulo}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Los botones van arriba: debajo cambiarían de sitio con el largo del texto. */}
+                    <div className="flex flex-wrap gap-2 mb-3">
+                        <button type="button" onClick={() => ir(hechos + 1)} disabled={hechos >= total}
+                            className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold disabled:opacity-40">
+                            <i className="fas fa-forward-step mr-2" aria-hidden="true"></i>Siguiente momento
+                        </button>
+                        <button type="button" onClick={() => ir(hechos - 1)} disabled={hechos === 0}
+                            className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-semibold disabled:opacity-40">
+                            Anterior
+                        </button>
+                        <button type="button" onClick={() => ir(0)} disabled={hechos === 0}
+                            className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-semibold disabled:opacity-40">
+                            Reiniciar
+                        </button>
+                    </div>
+                    <div tabIndex={0} onKeyDown={teclado} role="group"
+                        aria-label={`${titulo}. Con la flecha derecha se avanza un momento de la llamada; con la izquierda se retrocede.`}
+                        className="rounded-xl outline-none focus:ring-2 focus:ring-secondary/60">
+                        <div className="grid grid-cols-2 gap-2">
+                            <div className="rounded-xl border border-gray-300 p-2 min-w-0">
+                                <div className="text-[0.7rem] font-bold uppercase tracking-wide text-gray-600 mb-1.5">Quien llama</div>
+                                {p.llama.map(pintarCaja)}
+                            </div>
+                            <div className={`rounded-xl border p-2 min-w-0 ${p.funcion ? 'border-gray-300' : 'border-dashed border-gray-300 bg-gray-50'}`}>
+                                <div className="text-[0.7rem] font-bold uppercase tracking-wide text-gray-600 mb-1.5 break-words">
+                                    La rutina <span className="normal-case" style={MONO}>{caso.nombre}</span>
+                                </div>
+                                {p.funcion ? p.funcion.map(pintarCaja) : (
+                                    <p className="text-xs text-gray-600" style={{ margin: 0 }}>
+                                        {hechos === 0 ? 'Nadie la ha llamado: todavía no existe ninguna variable suya.' : 'Terminó: sus variables ya no existen.'}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="text-sm text-gray-700 mt-3" role="status" aria-live="polite">
+                        <p style={{ margin: 0 }}>
+                            <strong>Momento {hechos + 1} de {total + 1}.</strong>{' '}
+                            {p.linea && <>{hechos === total ? 'Termina' : 'Se ejecuta'} <span className="inline-code">{p.linea}</span>.{' '}</>}
+                            {p.texto}
+                        </p>
+                        {hechos === total && (
+                            <p className="mt-1.5" style={{ margin: '0.375rem 0 0' }}>
+                                Lo que escribió el programa:{' '}
+                                <span className="text-gray-900 break-words" style={{ ...MONO, fontSize: '0.8rem' }}>{caso.salida}</span>
+                            </p>
+                        )}
+                    </div>
+
+                    {nota && <div className="text-sm text-gray-700 mt-3">{nota}</div>}
+                </div>
+            );
+        };
+
+        /* ------------------------------------------------------------
+           UDFEnAccion — una función propia llamada desde una celda.
+
+           El plan maestro la pedía como una hoja donde se escribe la
+           fórmula. Por la decisión 3 del plan del capítulo no acepta lo
+           que se teclee: una hoja libre tendría que calcular en el
+           navegador y sus cifras no saldrían de Excel. La fórmula es una
+           sola, y la tasa se elige de una lista; lo que muestra la celda
+           se copia de lo que escribió Excel al ejecutar UDF_HOJA.
+
+           `tasas` lleva, por cada opción, lo que queda escrito en la celda
+           de la tasa y lo que mostró la celda de la fórmula.
+        ------------------------------------------------------------ */
+        const UDFEnAccion = ({ titulo = 'Una función propia, llamada desde una celda', enunciado, flujos, tasas, formula, funcion = 'MiVPN', nota }) => {
+            const [iTasa, setITasa] = useState(0);
+            const [celda, setCelda] = useState('C1');
+            const t = tasas[iTasa];
+            const filaTasa = flujos.length + 2;
+            const refTasa = 'A' + filaTasa, refFlujos = `A1:A${flujos.length}`;
+            const contenido = { C1: t.resultado, [refTasa]: t.celda };
+            flujos.forEach((f, k) => { contenido['A' + (k + 1)] = f; });
+            const enBarra = celda === 'C1' ? formula : contenido[celda];
+            const MORADO = '#3D008D', VERDE = '#0E7490';
+
+            const estiloDe = (ref) => {
+                const activa = ref === celda;
+                const e = { borderColor: '#D1D5DB', background: '#FFFFFF' };
+                if (ref === 'C1') { e.background = '#FFFBEB'; }
+                else if (ref === refTasa) { e.borderColor = VERDE; e.background = '#F0F9FB'; }
+                else if (contenido[ref] !== undefined) { e.borderColor = MORADO; e.background = '#F6F1FB'; }
+                if (activa) { e.boxShadow = 'inset 0 0 0 2px #F59E0B'; }
+                return e;
+            };
+            const pintarCelda = (col, fila) => {
+                const ref = col + fila;
+                const hay = contenido[ref] !== undefined;
+                return (
+                    <td key={ref} className="border p-0" style={estiloDe(ref)}>
+                        {hay ? (
+                            <button type="button" onClick={() => setCelda(ref)} aria-pressed={ref === celda}
+                                aria-label={`Celda ${ref}: ${contenido[ref]}`}
+                                className="block w-full text-right px-2 py-1 text-gray-900 whitespace-nowrap outline-none focus:ring-2 focus:ring-secondary/60"
+                                style={{ ...MONO, fontSize: '0.78rem' }}>
+                                {contenido[ref]}
+                            </button>
+                        ) : <span className="block px-2 py-1" aria-hidden="true">&nbsp;</span>}
+                    </td>
+                );
+            };
+
+            return (
+                <div className="my-6 rounded-2xl border-2 border-primary/20 bg-white p-4 sm:p-5 shadow-sm not-prose">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <span className="lp-gradient text-white p-2 rounded-lg"><i className="fas fa-table-cells"></i></span>
+                        <h4 className="text-base font-bold text-primary" style={{ margin: 0 }}>{titulo}</h4>
+                        <span className="ml-auto text-[0.65rem] uppercase tracking-wider font-bold text-white bg-teal rounded px-2 py-0.5">Hoja simulada</span>
+                    </div>
+                    {enunciado && <div className="text-[0.95rem] text-gray-700 mb-3">{enunciado}</div>}
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div className="min-w-0">
+                            <div className="flex items-stretch rounded-lg border border-gray-300 overflow-hidden mb-2 text-sm">
+                                <span className="px-2 py-1 bg-gray-100 text-gray-700 font-semibold border-r border-gray-300" style={MONO}>{celda}</span>
+                                <span className="px-2 py-1 text-gray-600 italic border-r border-gray-300" aria-hidden="true">fx</span>
+                                <span className="px-2 py-1 text-gray-900 overflow-x-auto whitespace-nowrap flex-1" style={{ ...MONO, fontSize: '0.8rem' }}>
+                                    <span className="sr-only">Barra de fórmulas: </span>{enBarra}
+                                </span>
+                            </div>
+                            <div className="overflow-x-auto">
+                                {/* fuente-ok: los valores de las celdas son los que UDF_HOJA escribe y los que Excel mostró al ejecutarlo; su <Fuente> llega en `nota`, debajo del componente */}
+                                <table className="text-sm w-full" style={{ margin: 0, borderCollapse: 'collapse' }}>
+                                    <caption className="sr-only">Hoja simulada: los flujos en {refFlujos}, la tasa en {refTasa} y la fórmula en C1. Elija una celda para ver lo que contiene.</caption>
+                                    <thead>
+                                        <tr>
+                                            <th className="border border-gray-300 bg-gray-100 w-8" aria-hidden="true"></th>
+                                            {['A', 'B', 'C'].map(c => (
+                                                <th key={c} scope="col" className="border border-gray-300 bg-gray-100 text-xs font-semibold text-gray-600 py-0.5">{c}</th>
+                                            ))}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {Array.from({ length: filaTasa }, (_, k) => k + 1).map(fila => (
+                                            <tr key={fila}>
+                                                <th scope="row" className="border border-gray-300 bg-gray-100 text-xs font-semibold text-gray-600 px-1">{fila}</th>
+                                                {['A', 'B', 'C'].map(col => pintarCelda(col, fila))}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div className="min-w-0">
+                            <div className="text-sm font-semibold text-gray-800 mb-1.5" id="udf-tasa">Escribir en {refTasa}:</div>
+                            <div className="flex flex-wrap gap-1.5 mb-3" role="group" aria-labelledby="udf-tasa">
+                                {tasas.map((x, k) => (
+                                    <button key={x.celda} type="button" onClick={() => { setITasa(k); setCelda('C1'); }} aria-pressed={k === iTasa}
+                                        className={`px-3 py-1.5 rounded-lg border text-sm font-semibold ${k === iTasa ? 'bg-primary text-white border-primary' : 'bg-white text-gray-700 border-gray-300'}`}
+                                        style={MONO}>
+                                        {x.celda}
+                                    </button>
+                                ))}
+                            </div>
+                            <div role="status" aria-live="polite" className="text-sm text-gray-700 space-y-1.5">
+                                <p style={{ margin: 0 }}>
+                                    La celda C1 no guarda un número: guarda la fórmula que llama
+                                    a <span className="inline-code">{funcion}</span>. Lo que muestra
+                                    es lo que la función devolvió: <span className="font-semibold text-gray-900 whitespace-nowrap" style={MONO}>{t.resultado}</span>.
+                                </p>
+                                <p style={{ margin: 0 }}>
+                                    <span className="font-semibold" style={{ color: MORADO }}>{refFlujos}</span> llega
+                                    al parámetro <span className="inline-code">flujos</span> y{' '}
+                                    <span className="font-semibold" style={{ color: VERDE }}>{refTasa}</span>, que
+                                    ahora vale <span className="whitespace-nowrap" style={MONO}>{t.celda}</span>, al
+                                    parámetro <span className="inline-code">tasa</span>.
+                                </p>
+                                <p style={{ margin: 0 }}>
+                                    En Excel, al escribir en {refTasa} cada una de estas tasas, C1 cambió sin que
+                                    nadie volviera a escribir la fórmula.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {nota && <div className="text-sm text-gray-700 mt-3">{nota}</div>}
+                </div>
+            );
+        };
+
+        /* ============================================================
+           LOS BLOQUES QUE ALIMENTAN LOS ARTEFACTOS
+           Ejecutados el 2026-12-08: Python y R con `ejecutar_salidas.py`, y
+           el VBA en Excel para Mac con `ejecutar_vba.py` (arnés
+           `efe2267a7d`). Las cifras de los tres artefactos se copian de
+           aquí. En Excel solo cambió la coma decimal regional, en
+           DESCOMPOSICION y en UDF_HOJA.
+        ============================================================ */
+
+        // Sección 1 · el plan de pagos del capítulo 5, partido en cuatro funciones.
+        // Mismo crédito: 10 000 000 al 1,5 % mensual en 12 cuotas. La cuota y el
+        // total de intereses son los que ese capítulo obtuvo sin funciones.
+        const DESCOMPOSICION = {
+            pseudo: `Funcion FactorAnualidad(tasa, n)
+    Retornar (1 - (1 + tasa) ^ (-n)) / tasa
+FinFuncion
+
+Funcion CuotaFija(capital, tasa, n)
+    Retornar capital / FactorAnualidad(tasa, n)
+FinFuncion
+
+Funcion InteresDelMes(saldo, tasa)
+    Retornar saldo * tasa
+FinFuncion
+
+Funcion TotalIntereses(capital, tasa, n)
+    cuota <- CuotaFija(capital, tasa, n)
+    saldo <- capital
+    total <- 0
+    Para k <- 1 Hasta n Hacer
+        interes <- InteresDelMes(saldo, tasa)
+        saldo   <- saldo - (cuota - interes)
+        total   <- total + interes
+    FinPara
+    Retornar total
+FinFuncion
+
+Inicio
+    capital <- 10000000
+    tasa    <- 0.015
+    n       <- 12
+
+    Escribir "Cuota: ", CuotaFija(capital, tasa, n)
+    //> Cuota: 916799.93
+    Escribir "Intereses: ", TotalIntereses(capital, tasa, n)
+    //> Intereses: 1001599.15
+Fin`,
+            python: `def factor_anualidad(tasa, n):
+    return (1 - (1 + tasa) ** (-n)) / tasa
+
+def cuota_fija(capital, tasa, n):
+    return capital / factor_anualidad(tasa, n)
+
+def interes_del_mes(saldo, tasa):
+    return saldo * tasa
+
+def total_intereses(capital, tasa, n):
+    cuota = cuota_fija(capital, tasa, n)
+    saldo = capital
+    total = 0
+    for k in range(1, n + 1):
+        interes = interes_del_mes(saldo, tasa)
+        saldo   = saldo - (cuota - interes)
+        total   = total + interes
+    return total
+
+capital = 10_000_000
+tasa    = 0.015
+n       = 12
+
+print(f"Cuota: {cuota_fija(capital, tasa, n):,.2f}")
+#> Cuota: 916,799.93
+print(f"Intereses: {total_intereses(capital, tasa, n):,.2f}")
+#> Intereses: 1,001,599.15`,
+            r: `factor_anualidad <- function(tasa, n) {
+  (1 - (1 + tasa) ^ (-n)) / tasa
+}
+
+cuota_fija <- function(capital, tasa, n) {
+  capital / factor_anualidad(tasa, n)
+}
+
+interes_del_mes <- function(saldo, tasa) {
+  saldo * tasa
+}
+
+total_intereses <- function(capital, tasa, n) {
+  cuota <- cuota_fija(capital, tasa, n)
+  saldo <- capital
+  total <- 0
+  for (k in 1:n) {
+    interes <- interes_del_mes(saldo, tasa)
+    saldo   <- saldo - (cuota - interes)
+    total   <- total + interes
+  }
+  total
+}
+
+capital <- 10000000
+tasa    <- 0.015
+n       <- 12
+
+cat(sprintf("Cuota: %.2f\\n", cuota_fija(capital, tasa, n)))
+#> Cuota: 916799.93
+cat(sprintf("Intereses: %.2f\\n", total_intereses(capital, tasa, n)))
+#> Intereses: 1001599.15`,
+            vba: `Option Explicit
+
+Function FactorAnualidad(ByVal tasa As Double, ByVal n As Integer) As Double
+    FactorAnualidad = (1 - (1 + tasa) ^ (-n)) / tasa
+End Function
+
+Function CuotaFija(ByVal capital As Double, ByVal tasa As Double, ByVal n As Integer) As Double
+    CuotaFija = capital / FactorAnualidad(tasa, n)
+End Function
+
+Function InteresDelMes(ByVal saldo As Double, ByVal tasa As Double) As Double
+    InteresDelMes = saldo * tasa
+End Function
+
+Function TotalIntereses(ByVal capital As Double, ByVal tasa As Double, ByVal n As Integer) As Double
+    Dim cuota As Double, saldo As Double, interes As Double, total As Double
+    Dim k As Integer
+
+    cuota = CuotaFija(capital, tasa, n)
+    saldo = capital
+    total = 0
+    For k = 1 To n
+        interes = InteresDelMes(saldo, tasa)
+        saldo = saldo - (cuota - interes)
+        total = total + interes
+    Next k
+    TotalIntereses = total
+End Function
+
+Sub Liquidar()
+    ' Double y no Currency, como en el plan de pagos del capítulo 5: la cuota
+    ' no se redondea, y así se compara con la de Python y la de R.
+    Dim capital As Double, tasa As Double
+    Dim n As Integer
+
+    capital = 10000000
+    tasa = 0.015
+    n = 12
+
+    Debug.Print "Cuota: " & Format(CuotaFija(capital, tasa, n), "0.00")
+    '> Cuota: 916799.93
+    Debug.Print "Intereses: " & Format(TotalIntereses(capital, tasa, n), "0.00")
+    '> Intereses: 1001599.15
+End Sub`,
+        };
+
+        // Las cinco cajas y las cinco llamadas de DESCOMPOSICION. Una arista por cada
+        // llamada escrita en el código: el programa llama a dos funciones,
+        // TotalIntereses a otras dos y CuotaFija a una.
+        const en4 = (pseudoYVba, pythonYR) => ({ pseudo: pseudoYVba, python: pythonYR, r: pythonYR, vba: pseudoYVba });
+        const DESCOMPOSICION_NODOS = [
+            {
+                id: 'principal', x: 76, y: 6, principal: true,
+                nombre: { pseudo: 'Programa principal', python: 'Programa principal', r: 'Programa principal', vba: 'Sub Liquidar' },
+                recibe: 'nada. Aquí están los datos del crédito: el capital, la tasa del mes y el número de cuotas.',
+                devuelve: 'nada. Escribe la cuota y el total de intereses.',
+            },
+            {
+                id: 'total', x: 4, y: 98,
+                nombre: en4('TotalIntereses', 'total_intereses'),
+                firma: en4('TotalIntereses(capital, tasa, n)', 'total_intereses(capital, tasa, n)'),
+                recibe: 'el capital, la tasa del mes y el número de cuotas.',
+                devuelve: 'la suma de los intereses de todos los meses.',
+                ejemplo: <>con 10&nbsp;000&nbsp;000, 0,015 y 12 devolvió 1&nbsp;001&nbsp;599,15.</>,
+            },
+            {
+                id: 'cuota', x: 148, y: 98,
+                nombre: en4('CuotaFija', 'cuota_fija'),
+                firma: en4('CuotaFija(capital, tasa, n)', 'cuota_fija(capital, tasa, n)'),
+                recibe: 'el capital, la tasa del mes y el número de cuotas.',
+                devuelve: 'la cuota fija de cada mes.',
+                ejemplo: <>con 10&nbsp;000&nbsp;000, 0,015 y 12 devolvió 916&nbsp;799,93. Está escrita una vez y la llaman desde dos sitios.</>,
+            },
+            {
+                id: 'interes', x: 4, y: 190,
+                nombre: en4('InteresDelMes', 'interes_del_mes'),
+                firma: en4('InteresDelMes(saldo, tasa)', 'interes_del_mes(saldo, tasa)'),
+                recibe: 'el saldo al empezar el mes y la tasa del mes.',
+                devuelve: 'el interés de ese mes, que es el saldo por la tasa.',
+            },
+            {
+                id: 'factor', x: 148, y: 190,
+                nombre: en4('FactorAnualidad', 'factor_anualidad'),
+                firma: en4('FactorAnualidad(tasa, n)', 'factor_anualidad(tasa, n)'),
+                recibe: 'la tasa del mes y el número de cuotas.',
+                devuelve: 'el número por el que se divide el capital para obtener la cuota.',
+            },
+        ];
+        const DESCOMPOSICION_ARISTAS = [
+            { de: 'principal', a: 'total' }, { de: 'principal', a: 'cuota' },
+            { de: 'total', a: 'cuota' }, { de: 'total', a: 'interes' },
+            { de: 'cuota', a: 'factor' },
+        ];
+
+        // Sección 3 · la misma deuda y el mismo plan, pasados a una rutina que los
+        // cambia. El recargo del 5 % y las tres cuotas son inventados. Los cuatro
+        // bloques no dicen lo mismo línea por línea: cada lenguaje permite lo suyo, y
+        // esa diferencia es el contenido de la sección.
+        const PASO_ARGUMENTOS = {
+            pseudo: `Funcion ConMora(saldo)
+    saldo <- saldo * 1.05
+    Retornar saldo
+FinFuncion
+
+Funcion ConMoraRef(Ref saldo)
+    saldo <- saldo * 1.05
+    Retornar saldo
+FinFuncion
+
+Procedimiento Condonar(Ref cuotas)
+    cuotas[1] <- 0
+FinProcedimiento
+
+Inicio
+    deuda <- 1000000
+    nuevo <- ConMora(deuda)
+    Escribir "Por valor: deuda ", deuda, ", nuevo ", nuevo
+    //> Por valor: deuda 1000000, nuevo 1050000
+
+    deuda <- 1000000
+    nuevo <- ConMoraRef(deuda)
+    Escribir "Con Ref: deuda ", deuda, ", nuevo ", nuevo
+    //> Con Ref: deuda 1050000, nuevo 1050000
+
+    plan <- [310000, 295000, 280000]
+    Llamar Condonar(plan)
+    Escribir "Arreglo: primera cuota ", plan[1]
+    //> Arreglo: primera cuota 0
+Fin`,
+            python: `def con_mora(saldo):
+    saldo = saldo * 1.05
+    return saldo
+
+def condonar(cuotas):
+    cuotas[0] = 0
+
+deuda = 1_000_000
+nuevo = con_mora(deuda)
+print(f"Dato suelto: deuda {deuda}, nuevo {nuevo:.0f}")
+#> Dato suelto: deuda 1000000, nuevo 1050000
+
+plan = [310_000, 295_000, 280_000]
+condonar(plan)
+print(f"Lista: primera cuota {plan[0]}")
+#> Lista: primera cuota 0`,
+            r: `con_mora <- function(saldo) {
+  saldo <- saldo * 1.05
+  saldo
+}
+
+condonar <- function(cuotas) {
+  cuotas[1] <- 0
+  cuotas
+}
+
+deuda <- 1000000
+nuevo <- con_mora(deuda)
+cat(sprintf("Dato suelto: deuda %.0f, nuevo %.0f\\n", deuda, nuevo))
+#> Dato suelto: deuda 1000000, nuevo 1050000
+
+plan     <- c(310000, 295000, 280000)
+devuelto <- condonar(plan)
+cat(sprintf("Vector: primera cuota de plan %.0f, de lo devuelto %.0f\\n", plan[1], devuelto[1]))
+#> Vector: primera cuota de plan 310000, de lo devuelto 0`,
+            vba: `Option Explicit
+
+Function ConMora(ByVal saldo As Currency) As Currency
+    saldo = saldo * 1.05
+    ConMora = saldo
+End Function
+
+Function ConMoraRef(ByRef saldo As Currency) As Currency
+    saldo = saldo * 1.05
+    ConMoraRef = saldo
+End Function
+
+Sub Condonar(ByRef cuotas() As Currency)
+    cuotas(1) = 0
+End Sub
+
+Sub ProbarElPaso()
+    Dim deuda As Currency, nuevo As Currency
+    Dim plan(1 To 3) As Currency
+
+    deuda = 1000000
+    nuevo = ConMora(deuda)
+    Debug.Print "ByVal: deuda " & deuda & ", nuevo " & nuevo
+    '> ByVal: deuda 1000000, nuevo 1050000
+
+    deuda = 1000000
+    nuevo = ConMoraRef(deuda)
+    Debug.Print "ByRef: deuda " & deuda & ", nuevo " & nuevo
+    '> ByRef: deuda 1050000, nuevo 1050000
+
+    plan(1) = 310000
+    plan(2) = 295000
+    plan(3) = 280000
+    Condonar plan
+    Debug.Print "Arreglo: primera cuota " & plan(1)
+    '> Arreglo: primera cuota 0
+End Sub`,
+        };
+
+        // Los cuatro momentos de cada llamada de PASO_ARGUMENTOS. Los valores se
+        // copian de su salida: 1000000 y 1050000 para la deuda, y 310000, 295000 y
+        // 280000 para el plan, con la primera cuota en 0 donde el bloque lo escribió.
+        const UN_MILLON = enMiles(1000000), CON_RECARGO = enMiles(1050000);
+        const PLAN_ANTES = [enMiles(310000), enMiles(295000), enMiles(280000)];
+        const PLAN_DESPUES = ['0', enMiles(295000), enMiles(280000)];
+        const ic = (t) => <span className="inline-code">{t}</span>;
+        const ANTES_DE_LLAMAR = 'Antes de la llamada solo existen las variables de quien llama.';
+
+        // Un dato suelto. `modo`: «copia» (la rutina tiene su caja), «misma» (usa la de
+        // quien llama) o «renombra» (empieza compartiendo y la asignación le da otra).
+        const pasosSuelto = ({ llamada, cambio, modo, textos }) => {
+            const comparteAlLlamar = modo !== 'copia';
+            const deudaFinal = modo === 'misma' ? CON_RECARGO : UN_MILLON;
+            const prestada = { n: 'saldo', modo: 'misma', de: 'deuda' };
+            return [
+                { linea: null, texto: ANTES_DE_LLAMAR, funcion: null,
+                  llama: [{ n: 'deuda', v: UN_MILLON }, { n: 'nuevo', v: '—' }] },
+                { linea: llamada, texto: textos[0],
+                  llama: [{ n: 'deuda', v: UN_MILLON, alias: comparteAlLlamar ? 'saldo' : undefined }, { n: 'nuevo', v: '—' }],
+                  funcion: [comparteAlLlamar ? prestada : { n: 'saldo', v: UN_MILLON }] },
+                { linea: cambio, texto: textos[1],
+                  llama: [modo === 'misma' ? { n: 'deuda', v: CON_RECARGO, alias: 'saldo', cambia: true } : { n: 'deuda', v: UN_MILLON }, { n: 'nuevo', v: '—' }],
+                  funcion: [modo === 'misma' ? prestada : { n: 'saldo', v: CON_RECARGO, cambia: true }] },
+                { linea: llamada, texto: textos[2], funcion: null,
+                  llama: [{ n: 'deuda', v: deudaFinal }, { n: 'nuevo', v: CON_RECARGO, cambia: true }] },
+            ];
+        };
+        // Un arreglo. Con `compartido`, la rutina trabaja sobre el de quien llama;
+        // sin él, sobre el suyo, y lo devuelve a la variable `devuelto`.
+        const pasosArreglo = ({ llamada, cambio, compartido, textos }) => {
+            const otra = (v) => (compartido ? [] : [{ n: 'devuelto', v }]);
+            const prestada = { n: 'cuotas', modo: 'misma', de: 'plan' };
+            return [
+                { linea: null, texto: ANTES_DE_LLAMAR, funcion: null,
+                  llama: [{ n: 'plan', v: PLAN_ANTES }, ...otra('—')] },
+                { linea: llamada, texto: textos[0],
+                  llama: [{ n: 'plan', v: PLAN_ANTES, alias: compartido ? 'cuotas' : undefined }, ...otra('—')],
+                  funcion: [compartido ? prestada : { n: 'cuotas', v: PLAN_ANTES }] },
+                { linea: cambio, texto: textos[1],
+                  llama: [compartido ? { n: 'plan', v: PLAN_DESPUES, alias: 'cuotas', cambiaEn: 1 } : { n: 'plan', v: PLAN_ANTES }, ...otra('—')],
+                  funcion: [compartido ? prestada : { n: 'cuotas', v: PLAN_DESPUES, cambiaEn: 1 }] },
+                { linea: llamada, texto: textos[2], funcion: null,
+                  llama: [{ n: 'plan', v: compartido ? PLAN_DESPUES : PLAN_ANTES }, ...(compartido ? [] : [{ n: 'devuelto', v: PLAN_DESPUES, cambia: true }])] },
+            ];
+        };
+
+        const T_COPIA = [
+            <>Al llamar, {ic('saldo')} recibe una copia del valor de {ic('deuda')}. Son dos cajas distintas.</>,
+            <>La función cambia {ic('saldo')}, que es su copia. La caja de {ic('deuda')} no se toca.</>,
+            <>La función devuelve {CON_RECARGO} y termina: su caja desaparece. {ic('deuda')} sigue en {UN_MILLON}.</>,
+        ];
+        const T_MISMA = [
+            <>Al llamar, {ic('saldo')} no recibe una caja nueva: es otro nombre para la caja de {ic('deuda')}.</>,
+            <>La función cambia {ic('saldo')}, y como esa es la caja de {ic('deuda')}, quien llama queda con {CON_RECARGO}.</>,
+            <>La función devuelve {CON_RECARGO} y termina. {ic('deuda')} ya no vale lo que valía antes de la llamada.</>,
+        ];
+        const T_ARREGLO = (cosa) => [
+            <>Al llamar, {ic('cuotas')} es otro nombre para {cosa} {ic('plan')}. No se copia ninguna casilla.</>,
+            <>La rutina cambia la primera casilla de {ic('cuotas')}, que es la primera casilla de {ic('plan')}.</>,
+            <>La rutina termina. Quien llama encuentra la primera cuota en 0, aunque nunca le asignó nada a {ic('plan')}.</>,
+        ];
+
+        const PASO_CASOS = {
+            pseudo: [
+                { id: 'suelto', rotulo: 'Dato suelto, por valor', nombre: 'ConMora', salida: 'Por valor: deuda 1000000, nuevo 1050000',
+                  pasos: pasosSuelto({ llamada: 'nuevo <- ConMora(deuda)', cambio: 'saldo <- saldo * 1.05', modo: 'copia', textos: T_COPIA }) },
+                { id: 'ref', rotulo: 'Dato suelto, con Ref', nombre: 'ConMoraRef', salida: 'Con Ref: deuda 1050000, nuevo 1050000',
+                  pasos: pasosSuelto({ llamada: 'nuevo <- ConMoraRef(deuda)', cambio: 'saldo <- saldo * 1.05', modo: 'misma', textos: T_MISMA }) },
+                { id: 'arreglo', rotulo: 'Arreglo, con Ref', nombre: 'Condonar', salida: 'Arreglo: primera cuota 0',
+                  pasos: pasosArreglo({ llamada: 'Llamar Condonar(plan)', cambio: 'cuotas[1] <- 0', compartido: true, textos: T_ARREGLO('el arreglo') }) },
+            ],
+            python: [
+                { id: 'suelto', rotulo: 'Dato suelto', nombre: 'con_mora', salida: 'Dato suelto: deuda 1000000, nuevo 1050000',
+                  pasos: pasosSuelto({
+                      llamada: 'nuevo = con_mora(deuda)', cambio: 'saldo = saldo * 1.05', modo: 'renombra',
+                      textos: [
+                          <>Al llamar, {ic('saldo')} nombra el mismo valor que {ic('deuda')}. Todavía no se ha copiado nada.</>,
+                          <>La asignación no cambia ese valor: hace que {ic('saldo')} nombre uno nuevo, {CON_RECARGO}. {ic('deuda')} sigue nombrando {UN_MILLON}.</>,
+                          <>La función devuelve {CON_RECARGO} y termina. {ic('deuda')} sigue en {UN_MILLON}.</>,
+                      ],
+                  }) },
+                { id: 'arreglo', rotulo: 'Lista', nombre: 'condonar', salida: 'Lista: primera cuota 0',
+                  pasos: pasosArreglo({ llamada: 'condonar(plan)', cambio: 'cuotas[0] = 0', compartido: true, textos: T_ARREGLO('la lista') }) },
+            ],
+            r: [
+                { id: 'suelto', rotulo: 'Dato suelto', nombre: 'con_mora', salida: 'Dato suelto: deuda 1000000, nuevo 1050000',
+                  pasos: pasosSuelto({
+                      llamada: 'nuevo <- con_mora(deuda)', cambio: 'saldo <- saldo * 1.05', modo: 'copia',
+                      textos: [
+                          <>Al llamar, {ic('saldo')} se comporta como una variable propia de la función, que empieza con el valor de {ic('deuda')}.</>,
+                          <>La función cambia {ic('saldo')}, que es suyo. El valor de {ic('deuda')} no se toca.</>,
+                          <>La función devuelve {CON_RECARGO} y termina. {ic('deuda')} sigue en {UN_MILLON}.</>,
+                      ],
+                  }) },
+                { id: 'arreglo', rotulo: 'Vector', nombre: 'condonar', salida: 'Vector: primera cuota de plan 310000, de lo devuelto 0',
+                  pasos: pasosArreglo({
+                      llamada: 'devuelto <- condonar(plan)', cambio: 'cuotas[1] <- 0', compartido: false,
+                      textos: [
+                          <>Al llamar, {ic('cuotas')} se comporta como una variable propia de la función, que empieza con los valores de {ic('plan')}.</>,
+                          <>La función cambia la primera casilla de {ic('cuotas')}. El vector {ic('plan')} no se toca.</>,
+                          <>La función devuelve su vector, y quien llama lo guarda en {ic('devuelto')}. {ic('plan')} conserva su primera cuota.</>,
+                      ],
+                  }) },
+            ],
+            vba: [
+                { id: 'suelto', rotulo: 'Dato suelto, ByVal', nombre: 'ConMora', salida: 'ByVal: deuda 1000000, nuevo 1050000',
+                  pasos: pasosSuelto({ llamada: 'nuevo = ConMora(deuda)', cambio: 'saldo = saldo * 1.05', modo: 'copia', textos: T_COPIA }) },
+                { id: 'ref', rotulo: 'Dato suelto, ByRef', nombre: 'ConMoraRef', salida: 'ByRef: deuda 1050000, nuevo 1050000',
+                  pasos: pasosSuelto({ llamada: 'nuevo = ConMoraRef(deuda)', cambio: 'saldo = saldo * 1.05', modo: 'misma', textos: T_MISMA }) },
+                { id: 'arreglo', rotulo: 'Arreglo, ByRef', nombre: 'Condonar', salida: 'Arreglo: primera cuota 0',
+                  pasos: pasosArreglo({ llamada: 'Condonar plan', cambio: 'cuotas(1) = 0', compartido: true, textos: T_ARREGLO('el arreglo') }) },
+            ],
+        };
+
+        // Sección 6 · una función propia llamada desde una celda. Solo VBA: es de
+        // Excel. Los cinco flujos son inventados. El primero es el de hoy y la
+        // función no lo descuenta: el exponente empieza en 0.
+        // El arnés le pone sufijo a `MiVPN` y no entra en la cadena de la fórmula:
+        // para ejecutarlo el 2026-12-08 el nombre se cambió a mano en el módulo
+        // pegado. Con el arnés tal cual, la celda da Error 2029 (README).
+        const UDF_HOJA = {
+            vba: `Option Explicit
+
+Function MiVPN(ByVal flujos As Range, ByVal tasa As Double) As Double
+    Dim k As Long, total As Double
+
+    total = 0
+    For k = 1 To flujos.Cells.Count
+        total = total + flujos.Cells(k).Value / (1 + tasa) ^ (k - 1)
+    Next k
+    MiVPN = total
+End Function
+
+Sub ProbarEnLaHoja()
+    Range("A1").Value = -10000000
+    Range("A2").Value = 3000000
+    Range("A3").Value = 4000000
+    Range("A4").Value = 4000000
+    Range("A5").Value = 3000000
+    Range("A7").Value = 0.1
+
+    ' La fórmula se escribe una sola vez. Después solo cambia la celda A7.
+    Range("C1").Formula = "=MiVPN(A1:A5,A7)"
+    Debug.Print "Con 0.1: " & Format(Range("C1").Value, "0.00")
+    '> Con 0.1: 1087357.42
+
+    Range("A7").Value = 0.12
+    Debug.Print "Con 0.12: " & Format(Range("C1").Value, "0.00")
+    '> Con 0.12: 621022.17
+
+    Range("A7").Value = 0.15
+    Debug.Print "Con 0.15: " & Format(Range("C1").Value, "0.00")
+    '> Con 0.15: -21405.01
+End Sub`,
+        };
+
+        // Copiado de la salida de UDF_HOJA en Excel. `celda` es lo que queda escrito
+        // en A7 y `resultado` lo que devolvió la función. Con la coma decimal que
+        // pone la configuración regional de este equipo.
+        const UDF_FLUJOS = ['-10000000', '3000000', '4000000', '4000000', '3000000'];
+        const UDF_TASAS = [
+            { celda: '0,1', resultado: '1087357,42' },
+            { celda: '0,12', resultado: '621022,17' },
+            { celda: '0,15', resultado: '-21405,01' },
+        ];
+        // Como la mostró la barra de fórmulas de este equipo (`FormulaLocal`), con «;»
+        // entre los argumentos. Desde VBA se escribe con «,» (`Formula`).
+        const UDF_FORMULA = '=MiVPN(A1:A5;A7)';
+
+        /* ============================================================
            ESQUELETO — fase 1 del plan de la Tarea 18 (2026-12-07)
            Las siete secciones del plan maestro, vacías. Cada una se escribe
            entera en su fase: motivación, texto con citas, código ejecutado
@@ -2812,8 +3717,17 @@
         const Cap1Section = () => (
             <div className="prose-lp">
                 <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
+                    Esta sección todavía no está escrita. Lo que sigue es su artefacto, puesto aquí en la
+                    fase 2 para poder probarlo, y el código que produjo sus cifras.
                 </Box>
+
+                <DescomposicionSVG
+                    titulo="La cuota de un crédito, partida en piezas"
+                    nodos={DESCOMPOSICION_NODOS}
+                    aristas={DESCOMPOSICION_ARISTAS}
+                    nota={<Fuente ilustrativo />}
+                />
+                <CodeTabs bloques={DESCOMPOSICION} titulo="Las mismas piezas, en código" />
             </div>
         );
 
@@ -2834,8 +3748,16 @@
         const Cap3Section = () => (
             <div className="prose-lp">
                 <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
+                    Esta sección todavía no está escrita. Lo que sigue es su artefacto, puesto aquí en la
+                    fase 2 para poder probarlo, y el código que produjo sus cifras.
                 </Box>
+
+                <ByValByRefVisualizer
+                    titulo="Qué se copia y qué se comparte en una llamada"
+                    casos={PASO_CASOS}
+                    nota={<Fuente ilustrativo />}
+                />
+                <CodeTabs bloques={PASO_ARGUMENTOS} titulo="Las mismas llamadas, en código" />
             </div>
         );
 
@@ -2867,8 +3789,17 @@
         const Cap6Section = () => (
             <div className="prose-lp">
                 <Box type="info" label="En construcción">
-                    Esta sección todavía no está escrita.
+                    Esta sección todavía no está escrita. Lo que sigue es su artefacto, puesto aquí en la
+                    fase 2 para poder probarlo, y el código que produjo sus cifras.
                 </Box>
+
+                <UDFEnAccion
+                    flujos={UDF_FLUJOS}
+                    tasas={UDF_TASAS}
+                    formula={UDF_FORMULA}
+                    nota={<Fuente ilustrativo />}
+                />
+                <CodeBlock lang="vba" plegable={false} code={UDF_HOJA.vba} />
             </div>
         );
 

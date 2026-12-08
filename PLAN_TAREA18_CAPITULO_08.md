@@ -2,9 +2,10 @@
 
 **Fecha:** 2026-12-07. **Estado:** aprobado por el docente el 2026-12-07 («Aprobado,
 fase 1»), con los tres ajustes que propuso la sesión del capítulo 7 (H8.6, la lectura por
-tandas de H4 y la decisión 6). Fase 1 hecha el mismo día; su resultado está en la §8 y
-espera el punto de control 1. Siguen sin respuesta suya: los libros (decisión 5), la
-fuente de VPN y TIR (decisión 6) y el permiso para escribir en el vault.
+tandas de H4 y la decisión 6). Fase 1 hecha el mismo día (§8). Punto de control 1
+aprobado el 2026-12-08 («Aprobado, fase 2»), con sus seis propuestas. Fase 2 hecha el
+2026-12-08; su resultado está en la §9 y espera el punto de control 2. Siguen sin
+respuesta suya: los libros (decisión 5) y la fuente de VPN y TIR (decisión 6).
 
 **Archivo:** `Material html/08_LPF_Funciones.html`. Esqueleto creado en la fase 1.
 
@@ -424,3 +425,96 @@ bloques de sonda, la salida de Excel y el prototipo del arnés),
 `cap08-fase1_para-el-vault/` (ficha y propuesta para Zotero) y la captura del error de
 compilación.
 
+## 9. Fase 2 — resultado (2026-12-08), para el punto de control 2
+
+Rama `claude/cap08-fase2`, sobre la de la fase 1. Sin fusionar.
+
+### Lo que se cerró del punto de control 1
+
+- **Arnés de VBA.** `ejecutar_vba.py` sube a la cabecera del módulo las declaraciones de
+  módulo de cada bloque, y `comparar` espera a Excel dos minutos (`--espera` lo cambia) y
+  manda a mirar la pantalla. Prueba negativa y explicación, en el README. Los siete
+  capítulos publicados producen el mismo arnés que antes, byte a byte (`565322daa1`).
+- **Zotero, tanda 16.** Las ocho páginas de Microsoft, en versión inglesa.
+  `referencias.json` pasó de 134 a 142 entradas; las ocho claves, una sola vez. Zotero
+  tenía seleccionada la colección de otro curso: se cambió y se comprobó el identificador
+  y el padre antes de enviar.
+- **Vault.** Ficha `Cap 08 Funciones`, la lectura del 2026-12-07, las medidas, las ocho
+  notas de fuente, el registro de la tanda y una nota en el hilo de la cuota fija, que
+  sigue abierto.
+- **Convención del pseudocódigo y regla de `ByVal` y `ByRef`:** aplicadas en los bloques
+  de esta fase.
+
+### Los tres artefactos
+
+Locales del capítulo; LP-CORE no se tocó. Ninguno calcula lo que muestra. Están puestos
+en las secciones 1, 3 y 6, todavía vacías, junto al código que produjo sus cifras.
+
+| Artefacto | Sección | Qué hace | De dónde salen sus datos |
+|---|---|---|---|
+| `DescomposicionSVG` | 1 | Cinco cajas y cinco flechas: el plan de pagos del capítulo 5 partido en cuatro funciones y un programa principal. Al elegir una caja dice qué recibe, qué devuelve, a quién llama y quién la llama | `DESCOMPOSICION`, cuatro lenguajes. Cuota 916 799,93 e intereses 1 001 599,15, los del capítulo 5 |
+| `ByValByRefVisualizer` | 3 | Dos paneles, quien llama y la rutina, y cuatro momentos por llamada. Diez casos: tres del pseudocódigo, tres de VBA, dos de Python y dos de R | `PASO_ARGUMENTOS`, cuatro lenguajes |
+| `UDFEnAccion` | 6 | Hoja simulada con una fórmula y tres tasas para elegir. Muestra qué rango llega a cada parámetro y lo que devolvió la función | `UDF_HOJA`, solo VBA |
+
+**`UDFEnAccion` cambió respecto del plan maestro** (decisión 3): no es una hoja donde se
+escribe la fórmula. La fórmula es una y la tasa se elige de una lista, porque una hoja
+libre tendría que calcular en el navegador.
+
+**Los cuatro bloques de `PASO_ARGUMENTOS` no dicen lo mismo:** el pseudocódigo y VBA
+tienen tres llamadas (por valor, por referencia, arreglo) y Python y R dos, porque no
+eligen cómo pasa un dato suelto. La regla 25, que coteja el pseudocódigo con Python,
+lleva este bloque en `COTEJO_DISTINTO`, con su prueba negativa.
+
+### Comprobado
+
+- **Python y R:** `ejecutar_salidas.py`, cuatro bloques, coinciden.
+- **VBA en Excel para Mac, arnés `efe2267a7d`:** los tres bloques del capítulo y dos de
+  sonda con variable de módulo, `Const` y `Type` coinciden. Solo cambia la coma decimal
+  regional. Excel quedó cerrado sin guardar.
+- **Medido en Excel para la sección 6:** la barra de fórmulas de este equipo separa los
+  argumentos con «;» (`FormulaLocal`) aunque desde VBA se escriba con «,»; con el cálculo
+  en automático la celda de la fórmula cambió sola al cambiar la tasa.
+- **Navegador, por DOM:** los 20 estados del grafo (cinco piezas por cuatro lenguajes) y
+  el teclado; los 40 momentos del visualizador; las tres tasas y las celdas de la hoja.
+  A 320 px, ningún estado de los tres se sale del ancho (con su prueba negativa) y los
+  botones del visualizador no cambian de sitio entre un momento y otro.
+- **Sondas** `file`, `320` y `375`: nueve lecciones, cero errores.
+- **Verificador:** los siete capítulos publicados en verde; el 8, con los mismos 12
+  fallos por vacío.
+
+### Huecos de las herramientas
+
+1. **Sigue abierto el de la fórmula** (hueco 2 de la fase 1). Para ejecutar `UDF_HOJA`
+   el nombre de la función se cambió a mano dentro de la cadena, en el módulo pegado.
+   Con el arnés tal cual, ese bloque da `Error 2029` y `comparar` lo marca como distinto.
+   Propuesta: que el guion ponga el sufijo también dentro de una cadena que empieza por
+   `"=`, y solo al nombre de una rutina del bloque seguido de paréntesis.
+2. **El ⌘V no llegó al editor de Visual Basic** ni con control de pantalla: escribió una
+   «v». Se pegó con el menú Edit › Paste. Queda dicho aquí para la próxima ejecución.
+3. **La solicitud de acceso a Zotero venció sin respuesta.** La colección se seleccionó
+   con el enlace propio de Zotero (`zotero://select/library/collections/…`), sin
+   controlar la ventana, y es más directo que el clic: queda en el registro de tandas
+   del vault.
+4. **La letra del grafo quedaba de 8 px a 320 px.** Se agrandó a unos 10 px. La sonda no
+   mide tamaños de letra dentro de un SVG.
+5. **`preparar` sigue pisando el portapapeles sin avisar** (hueco 4 de la fase 1). Se
+   guardó y se devolvió a mano; no se cambió el guion.
+
+### Provisional, para decidir con las secciones
+
+- En pseudocódigo, las rutinas van antes de `Inicio` y un procedimiento se llama con
+  `Llamar Nombre(argumentos)`.
+- Las frases del visualizador sobre qué se copia y qué se comparte en cada lenguaje
+  todavía no tienen nota de afirmación: se citan al escribir la sección 3, con los
+  pasajes leídos el 2026-12-07. Si un verificador sin contexto pide cambiar una, cambia
+  la frase del artefacto.
+- El nombre `FactorAnualidad` y el recargo del 5 % de `ConMora` son elecciones de esta
+  fase; se pueden cambiar sin tocar los componentes.
+
+### Lo que propongo cerrar en este punto de control
+
+1. **Los tres artefactos**, tal como están, para escribir sobre ellos las secciones.
+2. **El hueco de la fórmula:** hacer el cambio propuesto en `ejecutar_vba.py`, con su
+   prueba negativa, antes de la sección 6.
+3. **Seguir con la fase 3** (sección 1, «Partir el problema en piezas»), y parar tras la
+   fase 5, como dice la decisión 9.

@@ -1549,6 +1549,14 @@ COTEJO_DISTINTO = {
         ["512"],
         "el pseudocódigo escribe la potencia; Python muestra además lo que da "
         "`2 ^ 3 ^ 2`, que allí no es la potencia: 3"),
+    ("08_LPF_Funciones.html", "PASO_ARGUMENTOS"): (
+        ["Por valor: deuda 1000000, nuevo 1050000",
+         "Con Ref: deuda 1050000, nuevo 1050000",
+         "Arreglo: primera cuota 0"],
+        "el pseudocódigo elige cómo pasa un dato suelto, con `Ref` o sin él, como "
+        "VBA con `ByRef` y `ByVal`; Python no elige, y su bloque solo tiene dos "
+        "llamadas. Las tres salidas del pseudocódigo son las del VBA, que coteja "
+        "`ejecutar_vba.py` en Excel"),
 }
 
 

@@ -46,6 +46,12 @@ Qué cambia el arnés en cada bloque, y por qué eso no cambia lo que se mide:
   · Un bloque de instrucciones sueltas, sin procedimiento, se envuelve en un
     `Sub Fragmento_b<N>`: VBA no admite instrucciones fuera de un
     procedimiento, y uno solo así impedía compilar el proyecto entero.
+  · Las declaraciones de módulo de un bloque con procedimientos (`Private
+    llamadas As Long`, un `Const`, un `Type`) suben a la cabecera del módulo.
+    VBA las exige antes del primer procedimiento, y en el arnés el bloque va
+    detrás de los de la cabecera y de los bloques anteriores: dejadas en su
+    sitio, el proyecto no compila («Only comments may appear after End Sub…»).
+    Con el sufijo no chocan entre bloques.
   · Un error en tiempo de ejecución no detiene el arnés: queda escrito como
     `@@ERROR <número> <descripción>`, y se compara como cualquier salida.
 
@@ -60,6 +66,11 @@ Por omisión entran los bloques que declaran salida, como en
 (`--incluir EJ_CAJA=250000,-1` le da esas entradas a `InputBox`) o las líneas
 VBA de un `DetectaError`. Esos no declaran salida: se muestran, no se comparan.
 Un bloque que no termina deja a Excel colgado; no se incluye.
+
+`comparar` espera a Excel dos minutos (`--espera SEGUNDOS` lo cambia). Si el
+proyecto no compila, Excel muestra un aviso y no contesta hasta que alguien lo
+acepta: el guion lo dice y manda a mirar la pantalla, en vez de esperar sin
+límite.
 
 Devuelve 0 si todo cuadra, 1 si alguna salida no coincide y 2 si no se pudo
 ejecutar: Excel cerrado, un arnés de otra versión pegado, o macOS que no le dio
@@ -93,6 +104,7 @@ DEF_PROC = re.compile(r"^\s*(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?"
 FIN_PROC = re.compile(r"^\s*End\s+(Sub|Function|Property)\b", re.I)
 DECL_MODULO = re.compile(r"^\s*(?:(?:Public|Private|Global|Dim)\s+(?:Const\s+)?|Const\s+)(.*)$", re.I)
 DEF_TIPO = re.compile(r"^\s*(?:(?:Public|Private)\s+)?(?:Type|Enum)\s+(\w+)", re.I)
+FIN_TIPO = re.compile(r"^\s*End\s+(Type|Enum)\b", re.I)
 OPTION_EXPLICIT = re.compile(r"^\s*Option\s+Explicit\s*$", re.I)
 
 
@@ -214,7 +226,10 @@ def nombres_propios(lineas):
 
 
 def adaptar(bloque, n):
-    """(código del bloque listo para el arnés, procedimiento de entrada, explícito)."""
+    """(código listo para el arnés, procedimiento de entrada, explícito, declaraciones).
+
+    Las declaraciones son las líneas de nivel de módulo de un bloque con
+    procedimientos; `armar` las sube a la cabecera."""
     lineas = bloque["codigo"].split("\n")
     explicito = any(OPTION_EXPLICIT.match(solo_codigo(l)) for l in lineas)
     lineas = [l for l in lineas if not OPTION_EXPLICIT.match(solo_codigo(l))]
@@ -223,7 +238,8 @@ def adaptar(bloque, n):
     nombres = [p for p, _ in procs] + otros
     patron = re.compile(r"\b(" + "|".join(map(re.escape, nombres)) + r")\b", re.I) if nombres else None
 
-    fuera = []
+    fuera, declaraciones = [], []
+    dentro = en_tipo = sigue = False
     for linea in lineas:
         partes = []
         for tipo, t in trozos(linea):
@@ -232,7 +248,26 @@ def adaptar(bloque, n):
                 if patron:
                     t = patron.sub(lambda m: m.group(0) + sufijo, t)
             partes.append(t)
-        fuera.append("".join(partes))
+        adaptada = "".join(partes)
+        # Las declaraciones de módulo no pueden quedarse donde están: en el
+        # arnés caen después de los procedimientos de la cabecera y de los
+        # bloques anteriores, y VBA no compila. Se apartan y `armar` las sube.
+        # Sin procedimientos no se aparta nada: el bloque entero va dentro de
+        # un Sub y ahí un `Dim` es una variable local.
+        cod = solo_codigo(linea)
+        if procs and DEF_PROC.match(cod):
+            dentro = True
+        elif procs and FIN_PROC.match(cod):
+            dentro = False
+        elif procs and not dentro and (sigue or en_tipo or DEF_TIPO.match(cod) or DECL_MODULO.match(cod)):
+            declaraciones.append(adaptada)
+            if DEF_TIPO.match(cod):
+                en_tipo = True
+            elif FIN_TIPO.match(cod):
+                en_tipo = False
+            sigue = bool(re.search(r"\s_\s*$", cod))
+            continue
+        fuera.append(adaptada)
 
     # Un fragmento sin procedimientos —instrucciones sueltas, como las que se
     # escriben en la ventana Inmediato— no puede ir tal cual al módulo: VBA no
@@ -243,7 +278,7 @@ def adaptar(bloque, n):
     if not procs:
         envoltorio = f"Fragmento{sufijo}"
         cuerpo = [("    " + l) if l.strip() else l for l in fuera]
-        return "\n".join([f"Sub {envoltorio}()"] + cuerpo + ["End Sub"]), envoltorio, explicito
+        return "\n".join([f"Sub {envoltorio}()"] + cuerpo + ["End Sub"]), envoltorio, explicito, []
 
     # La entrada: un Sub sin parámetros al que no llame ningún otro procedimiento.
     cuerpo_codigo = [solo_codigo(l) for l in lineas]
@@ -258,7 +293,7 @@ def adaptar(bloque, n):
         if not llamado:
             candidatos.append(nombre)
     entrada = candidatos[-1] + sufijo if candidatos else None
-    return "\n".join(fuera), entrada, explicito
+    return "\n".join(fuera), entrada, explicito, declaraciones
 
 
 def vba_cadena(s):
@@ -269,8 +304,9 @@ def armar(bloques, ident):
     """(módulos [(título, texto)], bloques con su entrada y su módulo)."""
     adaptados = []
     for n, b in enumerate(bloques, 1):
-        codigo, entrada, explicito = adaptar(b, n)
-        adaptados.append(dict(b, n=n, entrada=entrada, explicito=explicito, adaptado=codigo))
+        codigo, entrada, explicito, declaraciones = adaptar(b, n)
+        adaptados.append(dict(b, n=n, entrada=entrada, explicito=explicito, adaptado=codigo,
+                              declaraciones=declaraciones))
 
     hay_explicitos = any(a["explicito"] for a in adaptados)
     hay_libres = any(not a["explicito"] for a in adaptados)
@@ -282,6 +318,7 @@ def armar(bloques, ident):
         "Public canalArnes As Integer",
         "Private colaArnes As Variant",
         "Private posArnes As Long",
+        "@@DECLARACIONES@@",
         "",
         "Public Function MsgBox(Prompt As Variant, Optional Buttons As Variant, Optional Title As Variant, _",
         "                       Optional HelpFile As Variant, Optional Context As Variant) As Long",
@@ -345,6 +382,17 @@ def armar(bloques, ident):
             a["adaptado"].strip("\n"),
         ]
 
+    # Las declaraciones de módulo de cada bloque, a la cabecera de su módulo.
+    def declaradas(explicito):
+        fuera = []
+        for a in adaptados:
+            if a["explicito"] == explicito and a["declaraciones"]:
+                fuera += [f"' Declaraciones de módulo del bloque {a['n']} · {a['nombre']}"] + a["declaraciones"]
+        return fuera
+
+    i = cabecera.index("@@DECLARACIONES@@")
+    cabecera[i:i + 1] = declaradas(hay_explicitos)
+
     modulos = []
     primero = (["Option Explicit", ""] if hay_explicitos else []) + cabecera
     for a in adaptados:
@@ -353,7 +401,7 @@ def armar(bloques, ident):
     modulos.append(("Módulo 1" + (" (con Option Explicit)" if hay_explicitos else ""),
                     "\n".join(primero) + "\n"))
     if hay_explicitos and hay_libres:
-        segundo = [f"' Arnés de ejecutar_vba.py · {ident} · segundo módulo, sin Option Explicit"]
+        segundo = [f"' Arnés de ejecutar_vba.py · {ident} · segundo módulo, sin Option Explicit"] + declaradas(False)
         for a in adaptados:
             if not a["explicito"]:
                 segundo += seccion(a)
@@ -435,14 +483,23 @@ def preparar(opciones):
 
 # ── La comparación ──────────────────────────────────────────────────────────
 
-def correr_en_excel():
-    guion = (f'with timeout of 600 seconds\n'
+def correr_en_excel(espera=120):
+    guion = (f'with timeout of {espera} seconds\n'
              f'tell application "Microsoft Excel" to run VB macro "{MACRO}"\n'
              f'end timeout')
+    # Con un error de compilación Excel muestra un aviso y no contesta hasta que
+    # alguien lo acepta. El 2026-12-07 el guion esperó así sin límite útil, y
+    # detenerlo a mano y restablecer el proyecto tumbó Excel.
+    colgado = (f"Excel no respondió en {espera} segundos. Mire la pantalla de Excel: si hay un "
+               f"aviso de error de compilación, acéptelo, lea la línea que marca el editor y "
+               f"cierre el libro de pruebas sin guardar antes de corregir. Si no hay aviso, es "
+               f"un bloque que no termina o uno largo: «comparar --espera SEGUNDOS» da más tiempo.")
     try:
-        p = subprocess.run(["osascript", "-e", guion], capture_output=True, text=True, timeout=660)
+        p = subprocess.run(["osascript", "-e", guion], capture_output=True, text=True, timeout=espera + 15)
     except subprocess.TimeoutExpired:
-        return None, "Excel no respondió en 11 minutos: ¿un bloque que no termina?"
+        return None, colgado
+    if p.returncode != 0 and ("-1712" in p.stderr or "timed out" in p.stderr):
+        return None, colgado
     if p.returncode != 0:
         return None, "AppleScript: " + (p.stderr.strip() or f"código {p.returncode}")
     return p.stdout, None
@@ -478,7 +535,7 @@ def comparar(opciones):
         print(f"{ROJO}No hay arnés preparado. Corra antes «ejecutar_vba.py preparar».{FIN}")
         return 2
     manifiesto = json.loads(MANIFIESTO.read_text(encoding="utf-8"))
-    salida, error = correr_en_excel()
+    salida, error = correr_en_excel(opciones.espera)
     if error:
         print(f"{ROJO}No se pudo ejecutar en Excel.{FIN} {error}")
         return 2
@@ -544,7 +601,9 @@ def main():
     pr = sub.add_parser("preparar", help="arma el módulo de arnés y lo copia al portapapeles")
     pr.add_argument("capitulos", nargs="*")
     pr.add_argument("--incluir", action="append", default=[], metavar="NOMBRE[=e1,e2,…]")
-    sub.add_parser("comparar", help="corre el arnés en Excel y compara")
+    co = sub.add_parser("comparar", help="corre el arnés en Excel y compara")
+    co.add_argument("--espera", type=int, default=120, metavar="SEGUNDOS",
+                    help="cuánto se espera a Excel antes de darlo por colgado (120)")
     opciones = p.parse_args()
     return preparar(opciones) if opciones.orden == "preparar" else comparar(opciones)
 

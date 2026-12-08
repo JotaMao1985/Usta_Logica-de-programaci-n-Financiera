@@ -211,6 +211,34 @@ diferencia que se perdona, y se informa, es el separador decimal: lo pone la
 configuración regional, y un Excel en español de Colombia escribe `916799,93`
 donde el material declara `916799.93`.
 
+**Un bloque puede declarar variables de módulo** (desde el 2026-12-08, por la
+sección de ámbito del capítulo 8). VBA exige las declaraciones de módulo antes del
+primer procedimiento, y en el arnés cada bloque va detrás de los procedimientos de
+la cabecera: dejadas en su sitio, el proyecto no compilaba («Only comments may
+appear after End Sub, End Function, or End Property»). El guion las aparta —un
+`Private x As Long`, un `Const`, un `Type` entero— y las sube a la cabecera del
+módulo, ya con el sufijo `_b<N>`, así que dos bloques pueden declarar el mismo
+nombre. Un bloque sin procedimientos no se toca: va entero dentro de un `Sub` y
+ahí un `Dim` es una variable local. Prueba negativa del 2026-12-08: con dos
+bloques que declaran `Private llamadas As Long`, un `Const` y un `Type`, el guion
+anterior dejaba cuatro declaraciones después de un procedimiento y el de ahora
+ninguna; en Excel, el módulo anterior no compiló (2026-12-07) y el nuevo corrió y
+coincidió (arnés `efe2267a7d`). Los siete capítulos publicados no traían ninguna:
+su arnés es idéntico, byte a byte, al de antes del cambio (`565322daa1`).
+
+**`comparar` espera a Excel dos minutos** y no más (`--espera SEGUNDOS` lo cambia).
+Con un error de compilación Excel muestra un aviso y no contesta hasta que alguien
+lo acepta; el 2026-12-07 el guion esperó así, y detenerlo a mano y restablecer el
+proyecto tumbó Excel. Ahora dice que se mire la pantalla. Si aparece el aviso, se
+acepta y se cierra el libro de pruebas sin guardar antes de corregir.
+
+**Lo que el arnés todavía no hace:** una fórmula escrita desde VBA que llama a una
+función del bloque (`Range("C1").Formula = "=MiVPN(A1:A5,A7)"`) queda apuntando a
+un nombre que ya no existe, porque el sufijo no entra en las cadenas, y la celda
+da `Error 2029`. El bloque `UDF_HOJA` del capítulo 8 se ejecutó el 2026-12-08
+cambiando el nombre a mano en el módulo pegado; hasta que se decida cómo cerrarlo,
+`comparar` da ese bloque por distinto.
+
 **Las salidas del pseudocódigo se cotejan con las de Python** (regla 25, desde el
 2026-11-02). Las `//>` no las ejecuta nada; las `#>` de Python del mismo bloque sí,
 con la regla 9. La regla compara las dos listas después de quitar tres

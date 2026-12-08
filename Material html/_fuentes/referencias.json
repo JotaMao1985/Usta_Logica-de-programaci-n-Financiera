@@ -581,6 +581,37 @@
     "language": "en"
   },
   {
+    "id": "microsoft2017arrayargument",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Array argument must be ByRef",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2017",
+          6,
+          8
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          7
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/array-argument-must-be-byref",
+    "language": "en"
+  },
+  {
     "id": "microsoft2017asignarmatriz",
     "type": "webpage",
     "author": [
@@ -610,6 +641,37 @@
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/can-t-assign-to-an-array",
     "language": "es"
+  },
+  {
+    "id": "microsoft2017byrefmismatch",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "ByRef argument type mismatch",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2017",
+          6,
+          8
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          7
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/byref-argument-type-mismatch",
+    "language": "en"
   },
   {
     "id": "microsoft2017demasiadas",
@@ -920,6 +982,37 @@
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/boolean-data-type",
     "language": "es"
+  },
+  {
+    "id": "microsoft2018call",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Call statement (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          3
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          7
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/call-statement",
+    "language": "en"
   },
   {
     "id": "microsoft2018codigo",
@@ -1261,6 +1354,37 @@
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/language/reference/user-interface-help/fornext-statement",
     "language": "es"
+  },
+  {
+    "id": "microsoft2018function",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Function statement (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          3
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          7
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/function-statement",
+    "language": "en"
   },
   {
     "id": "microsoft2018hex",
@@ -1666,6 +1790,37 @@
     "language": "es"
   },
   {
+    "id": "microsoft2018passingarguments",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Passing arguments efficiently (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          21
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          7
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently",
+    "language": "en"
+  },
+  {
     "id": "microsoft2018print",
     "type": "webpage",
     "author": [
@@ -2069,6 +2224,68 @@
     "language": "es"
   },
   {
+    "id": "microsoft2018writingfunction",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Writing a Function procedure (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          26
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          7
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-function-procedure",
+    "language": "en"
+  },
+  {
+    "id": "microsoft2018writingsub",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Writing a Sub procedure (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2018",
+          12,
+          26
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          7
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/writing-a-sub-procedure",
+    "language": "en"
+  },
+  {
     "id": "microsoft2019activesheet",
     "type": "webpage",
     "author": [
@@ -2129,6 +2346,37 @@
     },
     "URL": "https://learn.microsoft.com/es-es/office/vba/api/excel.application(object)",
     "language": "es"
+  },
+  {
+    "id": "microsoft2019callingprocedures",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "Calling Sub and Function procedures (VBA)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2019",
+          8,
+          14
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          7
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures",
+    "language": "en"
   },
   {
     "id": "microsoft2019cells",

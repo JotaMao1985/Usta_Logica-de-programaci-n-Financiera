@@ -5521,3 +5521,32 @@ Con la orden del docente de proceder con lo abierto. En la rama `claude/cap07-fa
   gramática del pseudocódigo. El vault no se escribió: la ficha y la lectura están
   preparadas fuera, a la espera del permiso.
 
+### Tarea 18 · Capítulo 8, fase 2: los tres artefactos, el arnés y la tanda 16 · 2026-12-08
+
+Rama `claude/cap08-fase2`, sobre la de la fase 1; sin fusionar. El punto de control 1 se
+aprobó el 2026-12-08 con sus seis propuestas.
+
+- **Artefactos:** `DescomposicionSVG`, `ByValByRefVisualizer` y `UDFEnAccion`, locales
+  del capítulo; LP-CORE no se tocó. Ninguno calcula lo que muestra: las cifras se copian
+  de `DESCOMPOSICION`, `PASO_ARGUMENTOS` y `UDF_HOJA`. Están en las secciones 1, 3 y 6,
+  todavía vacías.
+- **`UDFEnAccion` cambió respecto del plan maestro:** una sola fórmula y la tasa elegida
+  de una lista, en lugar de una hoja donde se escribe (decisión 3 del plan del capítulo).
+- **Convención del pseudocódigo, cerrada:** `Funcion … Retornar … FinFuncion`,
+  `Procedimiento … FinProcedimiento`, un dato suelto por valor salvo `Ref` y un arreglo
+  siempre con `Ref`. En VBA, `ByVal` o `ByRef` siempre escritos.
+- **Arnés de VBA:** las declaraciones de módulo de un bloque suben a la cabecera, y
+  `comparar` espera dos minutos y manda a mirar la pantalla. README con su prueba
+  negativa. El arnés de los siete capítulos publicados no cambió (`565322daa1`).
+- **Regla 25:** `PASO_ARGUMENTOS` entra en `COTEJO_DISTINTO`, porque el pseudocódigo
+  tiene tres llamadas y Python dos; probada en negativo.
+- **Zotero (tanda 16):** ocho páginas de Microsoft en versión inglesa.
+  `referencias.json` pasó de 134 a 142 entradas.
+- **Comprobado:** Python y R (regla 9, cuatro bloques); VBA en Excel, arnés
+  `efe2267a7d`, los tres bloques y dos de sonda con variable de módulo; los tres
+  artefactos conducidos por DOM en sus cuatro lenguajes; sondas `file`, `320` y `375`.
+  El verificador sigue en 12 fallos, todos por secciones sin escribir.
+- **Hueco abierto:** el arnés no pone el sufijo dentro de la cadena de una fórmula, y la
+  celda que llama a la función del bloque da `Error 2029`. `UDF_HOJA` se ejecutó
+  cambiando el nombre a mano en el módulo pegado; el cambio del guion se propone en el
+  punto de control 2.
