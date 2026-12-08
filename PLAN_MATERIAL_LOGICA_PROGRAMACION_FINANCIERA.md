@@ -5700,3 +5700,10 @@ con el código viejo la comprobación falló en Chrome —lección 4 abierta a 6
 --con-salidas --con-pandoc` en verde en los ocho, y la sonda en `file`, `375`, `320` y
 `sin-almacen` en verde en los ocho. README al día. **Sin comprobar en el iPhone**: el
 arreglo está en la rama `claude/cap08-fase2` y no se ha publicado.
+
+### Plantilla · Arreglo del cambio de lección, publicado · 2026-12-08
+
+Con el «Sí, publique» del docente: `main` avanzó sin commit de fusión hasta `c0df75e` y se
+subió. Despliegue de Pages correcto; los ocho capítulos publicados, descargados, son
+idénticos byte a byte a los del repositorio. Queda comprobar en el iPhone que la lección
+nueva se abre en su comienzo.
