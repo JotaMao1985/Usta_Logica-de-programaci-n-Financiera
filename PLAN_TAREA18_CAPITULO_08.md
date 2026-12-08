@@ -511,6 +511,35 @@ lleva este bloque en `COTEJO_DISTINTO`, con su prueba negativa.
 - El nombre `FactorAnualidad` y el recargo del 5 % de `ConMora` son elecciones de esta
   fase; se pueden cambiar sin tocar los componentes.
 
+### Observaciones de la sesión del capítulo 7
+
+Llegaron el 2026-12-08, enviadas a pedido del docente, cuando el punto de control 1 ya
+estaba aprobado y la fase 2 hecha. No son una aprobación ni la piden; quedan aquí,
+cotejadas con lo que se hizo, para decidir con el documento al día.
+
+1. **`UDFEnAccion` no cabía en la fase 2**, porque dependía del hueco de la fórmula y
+   del separador de argumentos sin medir. *Resuelto a medias.* El separador se midió en
+   esta fase («;», coma decimal, cálculo automático) y es el que muestra el artefacto. El
+   hueco de la fórmula sigue abierto: el bloque `UDF_HOJA` se ejecutó con el módulo
+   corregido a mano, así que `comparar` todavía no lo puede auditar solo. Es la
+   propuesta 2 de abajo, y por eso va antes de la sección 6.
+2. **La pestaña de R cuando la rutina modifica un arreglo con `Ref`.** *Vigente.* El
+   bloque `PASO_ARGUMENTOS` ya lo escribe de la única forma que funciona en R (la
+   función devuelve el vector y quien llama lo recibe en otra variable; ejecutado), pero
+   la convención del pseudocódigo no lo dice. Propuesta 4.
+3. **Un dato entre paréntesis propios no cambia aunque el parámetro sea `ByRef`.**
+   *Vigente.* Hoy solo está en la tabla de la medida 6; ni el visualizador ni el bloque
+   lo muestran. Propuesta 5.
+4. **Cuál espera quedó sin límite en `comparar`.** *Corrección a este plan.* Ninguna: la
+   llamada a `osascript` ya tenía 600 segundos de AppleScript y 660 del proceso. El
+   hueco 3 de la §8 decía «esperó sin límite» y no es exacto; lo detuve antes de los
+   diez minutos. El cambio de esta fase no añadió un límite: lo bajó a 120 segundos, lo
+   hizo configurable con `--espera` y puso el mensaje que manda a mirar la pantalla. El
+   `while True` de la línea 123 recorre texto, no espera a Excel.
+5. **Presentar la lista de las ocho páginas antes de importar.** *Ya ocurrió:* la lista
+   estaba en la propuesta 4 del punto de control 1, que el docente aprobó, y la tanda 16
+   se importó después. Las ocho claves están en la bitácora y en `referencias.json`.
+
 ### Lo que propongo cerrar en este punto de control
 
 1. **Los tres artefactos**, tal como están, para escribir sobre ellos las secciones.
@@ -518,3 +547,9 @@ lleva este bloque en `COTEJO_DISTINTO`, con su prueba negativa.
    prueba negativa, antes de la sección 6.
 3. **Seguir con la fase 3** (sección 1, «Partir el problema en piezas»), y parar tras la
    fase 5, como dice la decisión 9.
+4. **Añadir a la convención del pseudocódigo** la traducción a R de un arreglo `Ref`
+   que la rutina modifica: en R la función devuelve el arreglo y quien llama asigna lo
+   devuelto. La sección 3 lo muestra con el bloque que ya existe.
+5. **Los paréntesis propios frente a `ByRef`, en la sección 3:** un bloque ejecutado en
+   Excel y un párrafo, solo si alguna de las páginas ya leídas lo dice; si no, se lee la
+   fuente antes de escribirlo o queda como resultado ejecutado, sin cita.
