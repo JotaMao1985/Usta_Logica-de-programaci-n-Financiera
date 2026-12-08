@@ -2751,6 +2751,37 @@
     "language": "es"
   },
   {
+    "id": "microsoft2019pv",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Microsoft"
+      }
+    ],
+    "title": "WorksheetFunction.Pv method (Excel)",
+    "container-title": "Microsoft Learn",
+    "issued": {
+      "date-parts": [
+        [
+          "2019",
+          5,
+          24
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          "2026",
+          12,
+          8
+        ]
+      ]
+    },
+    "URL": "https://learn.microsoft.com/en-us/office/vba/api/excel.worksheetfunction.pv",
+    "language": "en"
+  },
+  {
     "id": "microsoft2019range",
     "type": "webpage",
     "author": [

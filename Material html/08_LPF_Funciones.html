@@ -4039,7 +4039,7 @@ cat(sprintf("Plan original: %.0f\\n", plan[1] + plan[2] + plan[3]))
 #> Plan original: 1000000`,
             vba: `Option Explicit
 
-Function TotalConDescuento(ByRef cuotas() As Currency, ByVal n As Long) As Currency
+Function TotalConDescuento(ByRef cuotas() As Currency, ByVal n As Integer) As Currency
     Dim total As Currency, i As Long
     cuotas(1) = cuotas(1) * 0.5
     total = 0
@@ -4101,7 +4101,7 @@ cat(sprintf("A 24 cuotas: %.2f\\n", cuota_fija(10000000, 0.015, n = 24)))
             vba: `Option Explicit
 
 Function CuotaFija(ByVal capital As Currency, ByVal tasa As Double, _
-                   Optional ByVal n As Long = 12) As Double
+                   Optional ByVal n As Integer = 12) As Double
     CuotaFija = capital * tasa / (1 - (1 + tasa) ^ (-n))
 End Function
 
@@ -6145,7 +6145,7 @@ End Sub`,
                         </tbody>
                     </table>
                 </div>
-                <Fuente ilustrativo />
+                <Fuente ilustrativo>Los resultados son los que escribieron, al ejecutarse, las rutinas de esta sección.</Fuente>
 
                 <p>
                     <strong>El valor presente.</strong> Para la función de Excel, los valores tienen que ocurrir al
@@ -6169,8 +6169,13 @@ End Sub`,
                     <strong>La cuota.</strong> El pago que devuelve la función de Excel incluye capital e intereses,
                     pero no impuestos, pagos de reserva ni cargos que a veces se asocian a los
                     préstamos <Cita k="microsoft2026pmt" loc="Remarks" />. En eso coincide con la propia. El signo
-                    contrario es lo que devolvió Excel en este equipo; la página de ayuda, en lo que se leyó, no lo
-                    comenta, y este material no lo explica.
+                    contrario tiene una convención detrás, que no está en la página de PMT sino en la del
+                    método {ic('Pv')}. Esa página pone a PMT en la lista de las funciones que se aplican a
+                    anualidades <Cita k="microsoft2019pv" loc="Remarks" />, y dice que en esas funciones el dinero
+                    que se paga se representa con un número negativo y el que se recibe con uno
+                    positivo <Cita k="microsoft2019pv" loc="Remarks" />. Con esa convención, este material lee el
+                    resultado así: la rutina le dio a {ic('Pmt')} el préstamo como un número positivo, dinero que
+                    se recibe, y la cuota volvió negativa, dinero que se paga.
                 </p>
                 <p>
                     <strong>La tasa efectiva.</strong> La función de Excel devuelve la tasa de interés efectiva anual a
@@ -6218,7 +6223,7 @@ End Sub`,
                         </tbody>
                     </table>
                 </div>
-                <Fuente ilustrativo />
+                <Fuente ilustrativo>Los resultados son los que escribió, al ejecutarse, el programa «La TIR llama al valor presente».</Fuente>
 
                 <Ejercicio tipo="E7"><MCQ
                     pregunta={<>Con la tabla a la vista, un analista concluye: «A es mejor en todo, porque su TIR es más alta». ¿Qué muestran los cuatro números?</>}
@@ -6268,7 +6273,7 @@ End Sub`,
                 'global consultas', 'def total_abonos(*abonos):', 'condonar(plan)'],
             r: ['saldo * tasa', 'escribir_encabezado()', 'tasa <- tasa_vigente()', 'cuota_fija <- function(capital, tasa, n = 12) {',
                 'consultas <<- consultas + 1', 'total_abonos <- function(...) {', 'plan <- condonar(plan)'],
-            vba: ['InteresDelMes = saldo * tasa', 'EscribirEncabezado', 'tasa = TasaVigente()', 'Optional ByVal n As Long = 12',
+            vba: ['InteresDelMes = saldo * tasa', 'EscribirEncabezado', 'tasa = TasaVigente()', 'Optional ByVal n As Integer = 12',
                 'Private consultas As Long', 'Function TotalAbonos(ParamArray abonos() As Variant) As Currency', 'Condonar plan'],
         };
 
@@ -6734,8 +6739,8 @@ End Sub`,
     <script type="application/json" id="lp-referencias">
 {
   "v": 2,
-  "huella": "6aed643b8fde1429c995d9f840dadfa8779c08cbcf7ce6393a94faf21bfee7c4",
-  "sello": "d7a3b908b52caed34b576f4e2713cf14cca6d47e6128ca6b4ac7732802d05e10",
+  "huella": "ff67c0131d8739323ca32e9191ce0fd5381aededadcff94466fb596959a3e128",
+  "sello": "37daff69f9709b9281bd06715da64f753e53f97d07757312ff4972dd4a04656c",
   "orden": [
     "microsoft2017arrayargument",
     "microsoft2017byrefmismatch",
@@ -6750,6 +6755,7 @@ End Sub`,
     "microsoft2018writingsub",
     "microsoft2019scope",
     "microsoft2019volatile",
+    "microsoft2019pv",
     "microsoft2019callingprocedures",
     "microsoft2025funcionespersonalizadas",
     "microsoft2026npv",
@@ -6839,11 +6845,17 @@ End Sub`,
       "html": "Microsoft. (2019b, abril 5). \u003cem>Application.Volatile method (Excel)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/api/excel.application.volatile\">https://learn.microsoft.com/en-us/office/vba/api/excel.application.volatile\u003c/a>",
       "plano": "Microsoft. (2019b, abril 5). Application.Volatile method (Excel). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/api/excel.application.volatile"
     },
-    "microsoft2019callingprocedures": {
+    "microsoft2019pv": {
       "autor": "Microsoft",
       "anio": "2019c",
-      "html": "Microsoft. (2019c, agosto 14). \u003cem>Calling Sub and Function procedures (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\u003c/a>",
-      "plano": "Microsoft. (2019c, agosto 14). Calling Sub and Function procedures (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures"
+      "html": "Microsoft. (2019c, mayo 24). \u003cem>WorksheetFunction.Pv method (Excel)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/api/excel.worksheetfunction.pv\">https://learn.microsoft.com/en-us/office/vba/api/excel.worksheetfunction.pv\u003c/a>",
+      "plano": "Microsoft. (2019c, mayo 24). WorksheetFunction.Pv method (Excel). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/api/excel.worksheetfunction.pv"
+    },
+    "microsoft2019callingprocedures": {
+      "autor": "Microsoft",
+      "anio": "2019d",
+      "html": "Microsoft. (2019d, agosto 14). \u003cem>Calling Sub and Function procedures (VBA)\u003c/em>. Microsoft Learn. \u003ca href=\"https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\">https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures\u003c/a>",
+      "plano": "Microsoft. (2019d, agosto 14). Calling Sub and Function procedures (VBA). Microsoft Learn. https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures"
     },
     "microsoft2025funcionespersonalizadas": {
       "autor": "Microsoft",

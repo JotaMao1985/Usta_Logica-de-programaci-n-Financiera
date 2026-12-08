@@ -8,7 +8,8 @@
      PRUEBA_SE_INTERRUMPE pide una casilla que no existe: la rutina se detiene y
      el arnés tiene que escribir el error 9. PRUEBA_TERMINA_CON_ERR maneja su
      propio error y llega al final con Err.Number en 11: el arnés no tiene que
-     escribir nada. -->
+     escribir nada. PRUEBA_SALE_POR_EXIT_SUB sale antes del final con Exit Sub,
+     sin error: tampoco tiene que escribir nada. -->
 <script type="text/babel">
         const PRUEBA_SE_INTERRUMPE = {
             vba: `Option Explicit
@@ -33,6 +34,19 @@ Sub ProbarErrSobrante()
     x = 1 / cero
     Debug.Print "Termina con Err.Number en " & Err.Number
     '> Termina con Err.Number en 11
+End Sub`,
+        };
+
+        const PRUEBA_SALE_POR_EXIT_SUB = {
+            vba: `Option Explicit
+
+Sub ProbarSalidaTemprana()
+    Dim saldo As Currency
+    saldo = 0
+    Debug.Print "Antes de salir"
+    '> Antes de salir
+    If saldo = 0 Then Exit Sub
+    Debug.Print "Esta linea no se escribe"
 End Sub`,
         };
 </script>

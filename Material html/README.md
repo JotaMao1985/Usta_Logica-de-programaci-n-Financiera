@@ -261,8 +261,10 @@ levanta una marca cuando la rutina vuelve; un error sin manejar salta ese `Sub`,
 cae en el `On Error Resume Next` del arnés con la marca abajo, y solo entonces se
 escribe `@@ERROR`. Prueba negativa, en Excel, con
 `_plantilla/pruebas_vba/arnes_interrupcion.html`: un bloque que pide una casilla
-que no existe sigue dando `@@ERROR 9 Subscript out of range`, y uno que maneja su
-propio error y termina con `Err.Number` en 11 no escribe ninguno. El mismo día
+que no existe sigue dando `@@ERROR 9 Subscript out of range`, uno que maneja su
+propio error y termina con `Err.Number` en 11 no escribe ninguno, y uno que sale
+antes del final por `Exit Sub`, sin error, tampoco (este tercero se añadió y corrió
+el mismo día, con el capítulo 8: arnés `fac2f21461`, 29 de 29). El mismo día
 corrieron con el arnés nuevo esos dos bloques y los de los capítulos 6, 7 y 8
 (arnés `24ae51cfb5`, 75 bloques): 74 coinciden, `UDF_NO_ACTUA` entre ellos. El
 capítulo 7 solo, en un libro nuevo, da 26 de 26 (arnés `7d683291da`). El cambio
