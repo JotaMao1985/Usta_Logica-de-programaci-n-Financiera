@@ -5715,3 +5715,23 @@ el final de la portada, «Siguiente» abrió la sección 1 en su comienzo; desde
 sección 1, el menú abrió la sección 2 en su comienzo. Eran dos de los cambios que antes
 fallaban. Solo se probó el capítulo 8; los otros siete llevan el mismo `App` y los cubre la
 sonda.
+
+### Arnés de VBA · Capítulos 1 a 5 con el arnés nuevo, y banco del capítulo 8 · 2026-12-08
+
+Con el encargo del docente («Procedamos con lo que falta»; eligió las cuatro tareas).
+
+- **Capítulos 1 a 5 en Excel.** El arnés que solo informa un error si la rutina se
+  interrumpió no se había corrido con ellos. Corrieron juntos, en un libro nuevo (arnés
+  `e0b9651f09`, dos módulos: 46 bloques de los cinco capítulos y 12 variantes de
+  `valor_por_omision`): **58 de 58 coinciden**; doce, salvo el separador decimal de ese
+  Excel. Excel se cerró sin guardar. Pegar los módulos volvió a pedir control de pantalla:
+  en segundo plano, `Editar › Pegar` se niega y ⌘V escribió una «v».
+- **Banco del capítulo 8.** Los ocho cloze y sus nueve reglas pasaron del vault a `Banco
+  Moodle/` (commit local `39f1e23`, sin push). `valor_por_omision` declara ahora `meses As
+  Integer`, como el capítulo; sus doce parejas de llamadas son las doce variantes de la
+  corrida anterior. `verificar_cloze.R --reps 1000`, el banco entero: 0 fallos.
+  `compilar_banco.R --cap 08`: 8 válidos, `cap08.xml` con 9 variantes por ejercicio. Nada
+  se importó a Moodle. Los borradores del vault conservan `Long`.
+- **Las observaciones al commit `3d7cd6a`** ya estaban aplicadas desde la fase 11 (§14 del
+  plan del capítulo 8). Siguen para decisión del docente las dos frases de la §15, las
+  tres convenciones de pseudocódigo y las del banco.

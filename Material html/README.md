@@ -279,8 +279,10 @@ el mismo día, con el capítulo 8: arnés `fac2f21461`, 29 de 29). El mismo día
 corrieron con el arnés nuevo esos dos bloques y los de los capítulos 6, 7 y 8
 (arnés `24ae51cfb5`, 75 bloques): 74 coinciden, `UDF_NO_ACTUA` entre ellos. El
 capítulo 7 solo, en un libro nuevo, da 26 de 26 (arnés `7d683291da`). El cambio
-mueve los bytes del arnés de todos los capítulos: los capítulos 1 a 5 no se han
-vuelto a correr con él.
+mueve los bytes del arnés de todos los capítulos. Los capítulos 1 a 5 corrieron con
+él el 2026-12-08, juntos en un libro nuevo porque ninguno de sus bloques usa la hoja
+(arnés `e0b9651f09`, dos módulos, 58 bloques contando doce variantes de una pregunta
+del banco): las 58 salidas coinciden, doce de ellas salvo la coma decimal de ese Excel.
 
 **Los bloques de un arnés comparten la hoja.** El bloque que no coincidió en la
 corrida conjunta fue `INTERESES_EN_BLOQUE`, del capítulo 7: cuenta las filas de su
