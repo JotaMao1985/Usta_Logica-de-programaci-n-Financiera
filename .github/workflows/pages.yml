@@ -21,17 +21,27 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Dos trabajos, y no uno. `deploy-pages` busca el artefacto una sola vez, sin
+# reintento; en el mismo trabajo lo hacía medio segundo después de la subida y
+# a veces la lista de artefactos aún no lo mostraba («No artifacts named
+# "github-pages"», 5 de 14 intentos desde el 2026-12-03; actions/deploy-pages
+# #451 y #458). El segundo trabajo arranca en otra máquina, segundos después.
 jobs:
-  desplegar:
+  empaquetar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .
+
+  desplegar:
+    needs: empaquetar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
       - id: despliegue
         uses: actions/deploy-pages@v5

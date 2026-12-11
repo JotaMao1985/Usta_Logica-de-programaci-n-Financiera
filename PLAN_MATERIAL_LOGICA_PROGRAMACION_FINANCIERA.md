@@ -5768,3 +5768,21 @@ nueva, y la regla 31 pasa.
 Siguen abiertas: las decisiones del banco (para cuando se publique), los libros impresos,
 la fuente de VPN y TIR, y Moodle de los capítulos 7 y 8.
 
+### Pages · El flujo se separa en dos trabajos · 2026-12-11
+
+**Causa del fallo intermitente.** Desde el 2026-12-03 el despliegue abortaba a veces con
+«No artifacts named "github-pages"»: 5 de 14 intentos, y ninguno de los 20 anteriores.
+`deploy-pages` pide la lista de artefactos una sola vez, sin reintento, entre 0,3 y 0,5 s
+después de que la subida termina, y a veces la lista aún no muestra el paquete. Falló con
+las acciones viejas y con las nuevas, con el mismo tamaño de paquete, y un intento con
+0,24 s de espera pasó mientras otro con 0,26 s falló: es del servicio de GitHub, no del
+flujo ni del contenido. Hay dos reportes abiertos con el mismo registro
+(actions/deploy-pages #451 y #458), sin respuesta de GitHub cuando se leyeron.
+
+**Cambio.** `.github/workflows/pages.yml` sube el paquete en un trabajo (`empaquetar`) y
+lo despliega en otro (`desplegar`), que arranca en otra máquina segundos después. Los
+permisos y la concurrencia no cambian.
+
+**Lo que no está probado.** El fallo es intermitente: un despliegue bueno no demuestra
+nada. Se da por cerrado tras varias publicaciones seguidas sin fallo; si vuelve, la
+espera entre trabajos no bastó y habrá que reintentar el despliegue dentro del flujo.
