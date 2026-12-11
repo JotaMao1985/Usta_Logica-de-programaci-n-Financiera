@@ -1158,3 +1158,12 @@ se armó por toque y la tabla «El curso, de un vistazo» no se llegó a ver en 
 **Arreglo del cambio de lección (2026-12-08).** Aprobado por el docente («Sí, arréglelo»)
 y hecho en la plantilla: ver la bitácora del plan maestro, «La lección nueva se abre en su
 comienzo». En la rama, sin publicar y sin comprobar todavía en el iPhone.
+
+### Decisiones del docente (2026-12-11)
+
+Las dos frases «para su decisión»: la cita del tutorial queda y lleva detrás una
+aclaración ejecutada (asignar sin `global` crea una local); el E3 de la sección 5 queda
+aceptando solo la asignación. Las tres convenciones de pseudocódigo quedan aprobadas. El
+detalle está en la bitácora del plan maestro, «Decisiones del docente y hueco de
+`verificar_cloze.R`».
+

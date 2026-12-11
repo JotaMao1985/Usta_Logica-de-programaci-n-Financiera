@@ -5358,7 +5358,9 @@ End Sub`,
                     libre, y asignarle pide decirlo. En Python, a una variable global no se le puede asignar
                     directamente un valor dentro de una función, a menos que se la nombre en una
                     sentencia {ic('global')}, aunque sí se la puede
-                    leer <Cita k="psf2026controlflujo" loc="4.8. Definir funciones" />. En R, para una asignación
+                    leer <Cita k="psf2026controlflujo" loc="4.8. Definir funciones" />. Asignarle sin esa sentencia
+                    no produce un error: Python crea una variable local con el mismo nombre y la global queda
+                    como estaba, que es lo que le pasa a {ic('interes')} en el bloque de arriba. En R, para una asignación
                     global y permanente dentro de una función se puede usar el operador de
                     superasignación, {ic('<<-')} <Cita k="rcoreteam2026introduccion" loc="10.5 Assignments within functions" />.
                     En el pseudocódigo del curso, una variable global se declara antes de las rutinas con la

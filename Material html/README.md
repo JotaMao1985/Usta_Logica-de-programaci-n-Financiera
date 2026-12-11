@@ -766,8 +766,7 @@ Usar el ayudante `ins(pseudo, python, r, vba)` para las instrucciones cortas:
   que se llama con `Llamar Nombre(a, b)`. Un dato suelto se pasa por valor salvo
   que el parámetro lleve `Ref`; un arreglo entero lleva siempre `Ref`. Las
   rutinas van escritas antes de `Inicio`. Tres más, que aparecieron al escribir
-  las secciones 4 y 5, se propusieron en los puntos de control 4 y 5 y el docente
-  no las objetó:
+  las secciones 4 y 5 y que el docente aprobó el 2026-12-11:
   - el valor por omisión se escribe en la lista de parámetros, con la flecha:
     `Funcion CuotaFija(capital, tasa, n <- 12)`. Los parámetros con valor por
     omisión van al final;

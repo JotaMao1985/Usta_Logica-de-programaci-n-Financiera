@@ -5735,3 +5735,36 @@ Con el encargo del docente («Procedamos con lo que falta»; eligió las cuatro 
 - **Las observaciones al commit `3d7cd6a`** ya estaban aplicadas desde la fase 11 (§14 del
   plan del capítulo 8). Siguen para decisión del docente las dos frases de la §15, las
   tres convenciones de pseudocódigo y las del banco.
+
+### Capítulo 8 · Decisiones del docente y hueco de `verificar_cloze.R` · 2026-12-11
+
+El docente dijo que los bancos aún no se publican y decidió, en un cuestionario, las cuatro
+cosas que esperaban:
+
+- **La cita del tutorial de Python (sección 5) queda, con una aclaración.** Después de la
+  cita, en oración aparte: asignarle a una global sin la sentencia `global` no produce un
+  error; Python crea una local con el mismo nombre y la global queda como estaba, que es lo
+  que le pasa a `interes` en `AMBITO_LOCAL`. Ejecutado en Python antes de escribirlo. No
+  es una cita nueva: el registro de afirmaciones no cambia.
+- **El E3 de la sección 5 queda como está**: en Python acepta solo la línea de la
+  asignación.
+- **Las tres convenciones del pseudocódigo de rutinas, aprobadas.** Ya estaban en el
+  README como «no objetadas»; ahora dice que el docente las aprobó.
+- **El vault se puso al día con el banco**: `valor_por_omision` y su regla con `Integer`,
+  y la nota del banco con el estado.
+
+Comprobaciones: `verificar.py --con-salidas --con-pandoc`, verde en los ocho; sonda del
+capítulo 8 en `file`, `320` y `375`, de a una, verde en las nueve lecciones.
+
+**Hueco cerrado.** `verificar_cloze.R` cargaba todo `reglas/*.R`; con
+`pruebas_negativas.R` en esa carpeta lo ejecutaba. Ahora salta `pruebas_negativas*.R` y
+avisa (banco, commit local `d1cbf59`). Prueba negativa, con el archivo puesto en
+`reglas/`: el guion anterior se detiene con error; el nuevo avisa y termina con 0 fallos.
+
+**Tropiezo.** `registrar_afirmaciones.py` no terminó en más de dos minutos desde un
+worktree y se detuvo a mano; no se investigó. No hacía falta correrlo, porque no hay cita
+nueva, y la regla 31 pasa.
+
+Siguen abiertas: las decisiones del banco (para cuando se publique), los libros impresos,
+la fuente de VPN y TIR, y Moodle de los capítulos 7 y 8.
+
