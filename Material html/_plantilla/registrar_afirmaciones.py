@@ -88,6 +88,22 @@ def carpeta_de_notas(vault=None):
     return carpeta
 
 
+SIN_DATOS = 0x40000000          # SF_DATALESS de macOS: el contenido no está en el disco
+SEGUNDOS_POR_NOTA = 1.3         # lo que tardó en bajar cada una (medido el 2026-12-11)
+
+
+def sin_datos_locales(carpeta):
+    """Las notas que iCloud desalojó del disco: leerlas las descarga, una por una.
+
+    Con «Optimizar almacenamiento» activo, iCloud deja el nombre y quita el
+    contenido de lo que lleva tiempo sin abrirse. El guion no falla, pero tarda
+    más de un segundo por nota sin imprimir nada, y parece colgado (pasó el
+    2026-12-11, con 437 de 1 079). Fuera de macOS no hay `st_flags` y da [].
+    """
+    return [r for r in sorted(carpeta.glob("*.md"))
+            if getattr(r.lstat(), "st_flags", 0) & SIN_DATOS]
+
+
 def valor_yaml(texto):
     """El valor de una propiedad escalar del frontmatter de Obsidian."""
     v = texto.strip()
@@ -229,7 +245,14 @@ def main():
     print(f"{GRIS}Notas: {carpeta} · {len(list(carpeta.glob('*.md')))} archivos · solo lectura{FIN}")
     if dry_run:
         print(f"{AMAR}--dry-run: no se escribe nada.{FIN}")
-    print()
+    desalojadas = sin_datos_locales(carpeta)
+    if desalojadas:
+        minutos = max(1, round(len(desalojadas) * SEGUNDOS_POR_NOTA / 60))
+        print(f"{AMAR}AVISO{FIN}: {len(desalojadas)} notas no están en el disco (iCloud las "
+              f"desalojó) y se descargan al leerlas:\n       unos {minutos} min sin más "
+              f"salida. No está colgado. Para que no vuelva a pasar, en Finder:\n       "
+              f"clic derecho sobre la carpeta del curso › «Mantener descargado».")
+    print(flush=True)
 
     fallos = 0
     for nn in numeros:

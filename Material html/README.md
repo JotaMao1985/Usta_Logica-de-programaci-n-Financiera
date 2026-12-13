@@ -467,6 +467,13 @@ nunca**: es de una obra ajena y el repositorio es público. Sale con 2 si no
 alcanza el vault, y con 1, sin escribir ese capítulo, si una nota verificada
 está incompleta. El archivo no se edita a mano.
 
+Si tarda minutos sin imprimir nada, no está colgado. La carpeta del curso está
+en iCloud Drive, y con «Optimizar almacenamiento» iCloud quita del disco el
+contenido de las notas que llevan tiempo sin abrirse; cada lectura las descarga
+en algo más de un segundo. El guion las cuenta antes de empezar y avisa de
+cuántas son y cuánto va a tardar. Se ven con
+`find Vault/Afirmaciones -type f -flags +dataless`.
+
 En el capítulo:
 
 ```jsx

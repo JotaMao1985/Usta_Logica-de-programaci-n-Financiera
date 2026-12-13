@@ -5786,3 +5786,29 @@ permisos y la concurrencia no cambian.
 **Lo que no está probado.** El fallo es intermitente: un despliegue bueno no demuestra
 nada. Se da por cerrado tras varias publicaciones seguidas sin fallo; si vuelve, la
 espera entre trabajos no bastó y habrá que reintentar el despliegue dentro del flujo.
+
+### Fuentes · `registrar_afirmaciones.py` no se colgaba: iCloud · 2026-12-13
+
+**Causa.** La carpeta del curso está en iCloud Drive con «Optimizar almacenamiento»
+activo, y iCloud había quitado del disco el contenido de 437 de las 1 079 notas de
+`Vault/Afirmaciones` (capítulos 3 a 8; las de los capítulos 1 y 2 estaban todas). Cada
+lectura las descarga en 1,1 a 1,6 s y el guion no imprime nada mientras tanto. Se
+comprobó con un volcado de pila a los 25 s: detenido en `read_text`, con 0,04 s de
+procesador. No era un defecto del guion.
+
+**Cambio.** El guion cuenta antes de empezar las notas sin datos locales (la marca
+`SF_DATALESS` de `st_flags`) y avisa de cuántas son, cuánto va a tardar y cómo evitarlo.
+Fuera de macOS no hay `st_flags` y no avisa. README actualizado.
+
+**Prueba, con el caso real.** Primera pasada (`--dry-run`): avisó de 433 notas y «unos
+9 min», y tardó 489 s. Segunda pasada: ninguna nota sin datos, ningún aviso, y el
+registro de los ocho capítulos sin cambios. No hay prueba automática, porque la marca
+solo la pone el sistema.
+
+**Queda abierto, y es del docente.** El desalojo no se limita a las notas: había unos
+500 archivos más del vault sin datos, 81 de 220 en el `.git` del repositorio, 126 en el
+del vault, 140 en el del banco y 316 en los worktrees. Tener repositorios de git en una
+carpeta que iCloud desaloja es un riesgo. La salida es marcar la carpeta «Mantener
+descargado» en Finder o sacar el curso de iCloud; iCloud puede volver a desalojar las
+notas mientras no se haga.
+
