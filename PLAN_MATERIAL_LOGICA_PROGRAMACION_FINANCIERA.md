@@ -5812,3 +5812,29 @@ carpeta que iCloud desaloja es un riesgo. La salida es marcar la carpeta «Mante
 descargado» en Finder o sacar el curso de iCloud; iCloud puede volver a desalojar las
 notas mientras no se haga.
 
+### Capítulo 7 · Recorrido en el iPhone · 2026-12-16
+
+**Cómo.** iPhone 15 Pro del docente, por iPhone Mirroring. Del sitio publicado solo se
+miró la portada; el resto se recorrió en una copia temporal servida por la red local,
+idéntica a lo publicado (`cmp`) salvo el ancho fijado en 320 px y un botón para saltar de
+pieza en pieza. El propio Safari del teléfono ejecutó las medidas de la sonda en las nueve
+lecciones y los cuatro lenguajes, y se vieron capturas de las piezas principales (código,
+tablas, trazas, comparadores, preguntas, la matriz y el glosario).
+
+**Bien.** Nada se sale de la pantalla (prueba negativa con un `div` de 600 px: lo ve),
+cada lección abre en su comienzo, ninguna palabra pegada, ningún error. La matriz de
+covarianzas y una pregunta de opción múltiple responden al toque. No se probó escribir en
+las casillas de una traza: iPhone Mirroring no recibe texto en segundo plano.
+
+**Dos observaciones, sin corregir.**
+1. `Comparador` (LP-CORE): el panel lleva `min-w-[260px]` y a 320 px el bloque de código
+   sobresale unos 10 px del borde derecho de su tarjeta, sin salirse de la pantalla. Por
+   eso la sonda no lo ve. A 393 px no pasa. Está en los ocho capítulos. Arreglo propuesto:
+   `min-w-[min(260px,100%)]`, reestampar, y que la sonda compare el bloque con su tarjeta.
+2. Glosario: la columna de términos no parte línea (`nowrap`) y ocupa 206 px; la de
+   definiciones queda en 142 y hay que desplazar la tabla de lado para leerla. A 320 px se
+   ven 264 de 348; a 393, 337 de 348. La misma fila está en los capítulos 4 a 8. Arreglo
+   propuesto: dejar que el término parta línea.
+
+**Cambio en el teléfono.** El sitio publicado ya no se ve a 320 px, sino más ancho: el
+zoom de página de Safari parece haber vuelto al normal.
