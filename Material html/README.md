@@ -90,6 +90,10 @@ ventana y recorre todas sus lecciones. Tiene seis modos:
   hasta que se despliega, y **no son un fallo**. Lo que se sale fuera de un
   bloque plegado sí lo es, y sale con ✗ (hasta el 2026-11-16 decía «N
   recortados», y se leyó como defecto durante seis fases del capítulo 3);
+  En `375` y `320` mira también **lo que sobresale de su tarjeta** sin salirse de la
+  pantalla: un ancho mínimo fijo dentro de una tarjeta con relleno lo provoca (visto
+  en un iPhone el 2026-12-16, en el `Comparador`). Un mínimo se escribe
+  `min-w-[min(260px,100%)]`, no `min-w-[260px]`.
   En `375` y `320` mira también **las gráficas entrando por la barra lateral**. La
   sonda avanza con «Siguiente», y así nunca veía lo que pasa en un teléfono: la
   barra comprime el contenido mientras está abierta, y una gráfica dibujada con

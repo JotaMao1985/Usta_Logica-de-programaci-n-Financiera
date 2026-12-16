@@ -1862,7 +1862,7 @@
             const [langActivo, cambiarLang] = useLenguajeActivo(disponibles, lang);
 
             const panel = (v, acento) => (
-                <div className="flex-1 min-w-[260px]">
+                <div className="flex-1 min-w-[min(260px,100%)]">
                     <div className="text-xs font-bold uppercase tracking-wider mb-1 px-1" style={{ color: acento }}>
                         <i className="fas fa-code-branch mr-1"></i>{v.etiqueta}
                     </div>
@@ -1989,7 +1989,7 @@
                                     <button key={i} onClick={() => agregar(i)} disabled={comprobado}
                                         className="w-full text-left px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 hover:border-secondary hover:bg-amber-50 text-[0.88rem] text-gray-700 font-mono transition-all flex items-center gap-2">
                                         <i className="fas fa-plus text-secondary text-xs flex-shrink-0"></i>
-                                        <span className="flex-1 whitespace-pre-wrap">{pasosAct[i]}</span>
+                                        <span className="flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{pasosAct[i]}</span>
                                     </button>
                                 ))}
                                 {!disponibles.length && <p className="text-xs text-gray-500 italic text-center py-3" style={{ margin: 0 }}>Todos los pasos están en la secuencia</p>}
@@ -2008,7 +2008,7 @@
                                         <button key={pos} onClick={() => quitar(pos)} disabled={comprobado}
                                             className={`w-full text-left px-3 py-2 rounded-lg border text-[0.88rem] text-gray-700 font-mono transition-all flex items-center gap-2 ${cls}`}>
                                             <span className="flex-shrink-0 w-5 h-5 rounded-full lp-gradient text-white flex items-center justify-center text-[0.7rem] font-bold">{pos + 1}</span>
-                                            <span className="flex-1 whitespace-pre-wrap">{pasosAct[i]}</span>
+                                            <span className="flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{pasosAct[i]}</span>
                                             {comprobado
                                                 ? <i className={`fas ${posOk(pos) ? 'fa-check text-green-600' : 'fa-xmark text-red-500'} text-xs flex-shrink-0`}></i>
                                                 : <i className="fas fa-xmark text-gray-300 text-xs flex-shrink-0"></i>}
@@ -6464,7 +6464,7 @@ End Sub`,
                         </thead>
                         <tbody>
                             {GLOSARIO_CAP08.map(([t, d], i) => (
-                                <tr key={i}><th style={{ whiteSpace: 'nowrap' }}>{t}</th><td>{d}</td></tr>
+                                <tr key={i}><th className="sm:whitespace-nowrap">{t}</th><td>{d}</td></tr>
                             ))}
                         </tbody>
                     </table>

@@ -156,6 +156,36 @@ const MEDIR = `(() => {
     }
     return { vw, sw: document.documentElement.scrollWidth, fuera, recortados };
 })()`;
+// Lo que se sale de su tarjeta sin salirse de la pantalla. MEDIR no lo ve,
+// porque compara con el ancho de la pantalla: en un iPhone, el 2026-12-16, los
+// dos bloques del `Comparador` pasaban unos 10 px del borde derecho de su
+// tarjeta a 320 px, por un ancho mínimo fijo. Tarjeta es todo elemento con
+// borde a los dos lados y esquinas redondeadas. No cuentan las tarjetas que
+// desplazan o recortan ellas mismas, lo que está dentro de algo que lo hace,
+// ni lo colocado a propósito (`absolute`).
+// Prueba negativa: un div que pasa 12 px del borde de la primera tarjeta.
+const ES_TARJETA = `(e => { const c = getComputedStyle(e);
+    return parseFloat(c.borderLeftWidth) >= 1 && parseFloat(c.borderRightWidth) >= 1 && parseFloat(c.borderTopLeftRadius) >= 8 && e.getBoundingClientRect().width > 150; })`;
+const DE_TARJETA = `(() => {
+    const es = ${ES_TARJETA}, out = [];
+    for (const t of [...document.querySelectorAll('.max-w-4xl *')].filter(e => !e.closest('svg') && es(e) && getComputedStyle(e).overflowX === 'visible')) {
+        const b = t.getBoundingClientRect(); let peor = null;
+        for (const el of t.querySelectorAll('*')) {
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height || (r.right <= b.right + 1 && r.left >= b.left - 1)) continue;
+            let a = el, suelto = true;
+            while (a && a !== t) {
+                const c = getComputedStyle(a);
+                if (c.position === 'absolute' || c.position === 'fixed' || (a !== el && c.overflowX !== 'visible')) { suelto = false; break; }
+                a = a.parentElement;
+            }
+            const d = Math.round(Math.max(r.right - b.right, b.left - r.left));
+            if (suelto && (!peor || d > peor.d)) peor = { d, q: el.tagName.toLowerCase() + '.' + String(el.className).slice(0, 40) };
+        }
+        if (peor) out.push(peor.q + ' pasa ' + peor.d + ' px del borde de su tarjeta');
+    }
+    return out;
+})()`;
 // El botón del menú no puede quedar encima de lo que se desplaza: taparía la
 // línea que pase por debajo. Por debajo de `lg` vive sobre `#barra-movil`, que
 // no se desplaza; si su rectángulo toca el de `#contenido-scroll`, tapa texto.
@@ -256,6 +286,14 @@ for (const ruta of rutas) {
         const n = await evaluar(`(() => { const d = document.createElement('div'); d.style.cssText = 'width:600px;height:10px';
             document.querySelector('.max-w-4xl').appendChild(d); const r = ${MEDIR}; d.remove(); return r.fuera.length; })()`);
         if (!n) { console.log('✗ la prueba negativa no detectó un div de 600 px: la medida no sirve'); await cerrar(); process.exit(1); }
+        const tj = await evaluar(`(() => { const es = ${ES_TARJETA};
+            const c = [...document.querySelectorAll('.max-w-4xl *')].find(e => !e.closest('svg') && es(e) && getComputedStyle(e).overflowX === 'visible');
+            if (!c) return 0;
+            const antes = ${DE_TARJETA}.length, d = document.createElement('div');
+            c.appendChild(d); d.style.cssText = 'height:10px';
+            d.style.width = (c.getBoundingClientRect().right - d.getBoundingClientRect().left + 12) + 'px';
+            d.style.flexShrink = 0; const r = ${DE_TARJETA}.length; d.remove(); return r - antes; })()`);
+        if (tj < 1) { console.log('✗ la prueba negativa no vio un div 12 px fuera de su tarjeta: la medida no sirve'); await cerrar(); process.exit(1); }
         const t = await evaluar(`(() => { const b = document.getElementById('barra-movil'); b.style.display = 'none';
             const t = ${TAPA}; b.style.display = ''; return t.length; })()`);
         if (!t) { console.log('✗ la prueba negativa no vio el botón del menú sobre el contenido al quitar la barra: la medida no sirve'); await cerrar(); process.exit(1); }
@@ -284,9 +322,10 @@ for (const ruta of rutas) {
         if (ancho) {
             const m = await evaluar(MEDIR);
             const tapa = await evaluar(TAPA);
-            const bien = m.sw === m.vw && !m.fuera.length && !tapa.length;
+            const tarjeta = await evaluar(DE_TARJETA);
+            const bien = m.sw === m.vw && !m.fuera.length && !tapa.length && !tarjeta.length;
             if (!bien) leccionesMal++;
-            const mal = [...m.fuera.slice(0, 2), ...(tapa.length ? [`el botón del menú tapa «${tapa.join('», «')}»`] : [])];
+            const mal = [...m.fuera.slice(0, 2), ...tarjeta.slice(0, 3), ...(tapa.length ? [`el botón del menú tapa «${tapa.join('», «')}»`] : [])];
             lecciones.push(bien ? `${n}${m.recortados ? `(${m.recortados} en bloques plegados)` : ''}` : `${n}: ✗ ${mal.join(' | ')}`);
         } else lecciones.push(String(n));
         if (n === t) break;

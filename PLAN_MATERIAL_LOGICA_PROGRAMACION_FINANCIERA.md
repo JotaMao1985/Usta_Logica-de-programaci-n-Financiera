@@ -5838,3 +5838,25 @@ las casillas de una traza: iPhone Mirroring no recibe texto en segundo plano.
 
 **Cambio en el teléfono.** El sitio publicado ya no se ve a 320 px, sino más ancho: el
 zoom de página de Safari parece haber vuelto al normal.
+
+### Plantilla · Lo que sobresale de su tarjeta en pantallas angostas · 2026-12-16
+
+Con la aprobación del docente, los dos arreglos que dejó el recorrido del capítulo 7, y un
+tercero del mismo tipo que encontró la regla nueva.
+
+- **`Comparador`** (LP-CORE, ocho capítulos): `min-w-[min(260px,100%)]` en lugar de
+  `min-w-[260px]`.
+- **Glosario** (capítulos 4 a 8): el término parte línea por debajo de 640 px
+  (`sm:whitespace-nowrap`); en pantalla ancha sigue en una sola. En el capítulo 7, a 320 px,
+  la tabla pasa de 348 a 280 px, con 264 visibles: la definición se lee sin desplazar.
+- **`OrdenaPasos`** (LP-CORE, ocho capítulos): un paso con código largo sin espacios
+  ensanchaba la columna (capítulo 8, lección 5, 9 px a 320 px). Los pasos llevan
+  `[overflow-wrap:anywhere]`.
+
+**Hueco cerrado.** La sonda comparaba con el ancho de la pantalla y no veía lo que se sale
+de su tarjeta. Ahora, en los modos de ancho, compara cada tarjeta con lo que lleva dentro.
+Pruebas negativas: un `div` que pasa 12 px del borde, en cada corrida; y el defecto real:
+antes del arreglo falló en las lecciones 4 y 7 del capítulo 7. Su primera versión daba
+falsos avisos en tarjetas que desplazan ellas mismas; se excluyen.
+
+**Límite.** Los arreglos se midieron en Chrome, no otra vez en el iPhone.
