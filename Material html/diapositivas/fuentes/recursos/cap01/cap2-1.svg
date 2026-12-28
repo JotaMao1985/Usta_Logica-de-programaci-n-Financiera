@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 340" class="w-full" style="min-width:560px" role="img" aria-label="Diagrama de la arquitectura de Von Neumann">
+                        <title>Arquitectura de Von Neumann: la CPU —con la ALU, la unidad de control, los registros y la caché—, la memoria principal, la entrada, la salida y el almacenamiento, conectados por buses de doble sentido</title>
+                        <defs>
+                            <marker id="vnFin" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#64748B"/></marker>
+                            <marker id="vnIni" markerWidth="8" markerHeight="8" refX="0" refY="3" orient="auto"><path d="M6,0 L0,3 L6,6 Z" fill="#64748B"/></marker>
+                        </defs>
+
+                        
+                        <line x1="46" y1="290" x2="654" y2="290" stroke="#64748B" stroke-width="3" marker-start="url(#vnIni)" marker-end="url(#vnFin)"/>
+                        <text x="350" y="308" text-anchor="middle" font-size="10" fill="#475569">Buses de datos, de direcciones y de control</text>
+
+                        
+                        <rect x="225" y="15" width="250" height="160" rx="12" fill="#F5F0FA" stroke="#3D008D" stroke-width="2.5"/>
+                        <text x="350" y="38" text-anchor="middle" font-size="15" fill="#3D008D" font-weight="bold">CPU</text>
+                        <rect x="240" y="50" width="105" height="62" rx="8" fill="#fff" stroke="#0E7490" stroke-width="1.5"/>
+                        <text x="292" y="76" text-anchor="middle" font-size="12" fill="#0E7490" font-weight="bold">ALU</text>
+                        <text x="292" y="94" text-anchor="middle" font-size="9" fill="#475569">Aritmético-lógica</text>
+                        <rect x="355" y="50" width="105" height="62" rx="8" fill="#fff" stroke="#0E7490" stroke-width="1.5"/>
+                        <text x="407" y="76" text-anchor="middle" font-size="12" fill="#0E7490" font-weight="bold">UC</text>
+                        <text x="407" y="94" text-anchor="middle" font-size="9" fill="#475569">Unidad de control</text>
+                        <rect x="240" y="122" width="220" height="40" rx="8" fill="#fff" stroke="#0E7490" stroke-width="1.5"/>
+                        <text x="350" y="147" text-anchor="middle" font-size="11" fill="#0E7490" font-weight="bold">Registros · Caché</text>
+
+                        
+                        <rect x="225" y="190" width="250" height="62" rx="12" fill="#FDF2F8" stroke="#ED1E79" stroke-width="2.5"/>
+                        <text x="350" y="215" text-anchor="middle" font-size="14" fill="#001A4D" font-weight="bold">MEMORIA PRINCIPAL (RAM)</text>
+                        <text x="350" y="236" text-anchor="middle" font-size="10" fill="#475569">Guarda datos e instrucciones</text>
+
+                        
+                        <rect x="30" y="45" width="140" height="80" rx="12" fill="#F8FAFC" stroke="#001A4D" stroke-width="2"/>
+                        <text x="100" y="75" text-anchor="middle" font-size="14" fill="#001A4D" font-weight="bold">ENTRADA</text>
+                        <text x="100" y="98" text-anchor="middle" font-size="10" fill="#475569">Teclado · Ratón</text>
+                        <text x="100" y="113" text-anchor="middle" font-size="10" fill="#475569">Lector de tarjetas</text>
+
+                        
+                        <rect x="530" y="45" width="140" height="80" rx="12" fill="#F8FAFC" stroke="#001A4D" stroke-width="2"/>
+                        <text x="600" y="75" text-anchor="middle" font-size="14" fill="#001A4D" font-weight="bold">SALIDA</text>
+                        <text x="600" y="98" text-anchor="middle" font-size="10" fill="#475569">Monitor · Altavoces</text>
+                        <text x="600" y="113" text-anchor="middle" font-size="10" fill="#475569">Impresora</text>
+
+                        
+                        <rect x="530" y="150" width="140" height="74" rx="12" fill="#F8FAFC" stroke="#001A4D" stroke-width="2" stroke-dasharray="6,3"/>
+                        <text x="600" y="176" text-anchor="middle" font-size="12" fill="#001A4D" font-weight="bold">ALMACENAMIENTO</text>
+                        <text x="600" y="195" text-anchor="middle" font-size="10" fill="#475569">Disco (HDD · SSD)</text>
+                        <text x="600" y="210" text-anchor="middle" font-size="10" fill="#475569">Entrada y salida a la vez</text>
+
+                        
+                        <polyline points="170,85 185,85 185,290" fill="none" stroke="#64748B" stroke-width="1.5"/>
+                        <polyline points="225,95 205,95 205,290" fill="none" stroke="#64748B" stroke-width="1.5"/>
+                        <polyline points="475,221 495,221 495,290" fill="none" stroke="#64748B" stroke-width="1.5"/>
+                        <polyline points="530,85 515,85 515,290" fill="none" stroke="#64748B" stroke-width="1.5"/>
+                        <line x1="600" y1="224" x2="600" y2="290" stroke="#64748B" stroke-width="1.5"/>
+
+                        
+                        <text x="350" y="330" text-anchor="middle" font-size="11" fill="#475569" font-style="italic">
+                            Ciclo de instrucción: captar → decodificar → ejecutar → almacenar
+                        </text>
+                    </svg>
