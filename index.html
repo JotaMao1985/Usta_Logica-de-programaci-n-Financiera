@@ -133,6 +133,23 @@
 
         .cap.pendiente .meta { color: #94A3B8; }
 
+        /* Enlace a las diapositivas de clase: va debajo de la tarjeta de su capítulo,
+           porque la tarjeta entera ya es un enlace y no admite otro dentro. */
+        .diapo {
+            justify-self: end;
+            margin: -.25rem .4rem .3rem 0;
+            padding: .4rem .85rem;
+            border-radius: 999px;
+            font-size: .72rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: rgba(61, 0, 141, .07);
+            text-decoration: none;
+            transition: background .2s ease;
+        }
+
+        .diapo:hover, .diapo:focus-visible { background: rgba(61, 0, 141, .15); }
+
         footer {
             border-top: 1px solid #E2E8F0;
             margin-top: 3rem;
@@ -185,6 +202,7 @@
                 </span>
                 <span class="meta">4 horas</span>
             </a>
+            <a class="diapo" href="Material%20html/diapositivas/01_LPF_Introduccion.html">Diapositivas de clase del capítulo 01 →</a>
 
             <a class="cap" href="Material%20html/02_LPF_Algoritmos.html">
                 <span class="num">02</span>
@@ -194,6 +212,7 @@
                 </span>
                 <span class="meta">4 horas</span>
             </a>
+            <a class="diapo" href="Material%20html/diapositivas/02_LPF_Algoritmos.html">Diapositivas de clase del capítulo 02 →</a>
         </div>
 
         <h2>Unidad 2 · Estructuras de control</h2>
@@ -206,6 +225,7 @@
                 </span>
                 <span class="meta">6 horas</span>
             </a>
+            <a class="diapo" href="Material%20html/diapositivas/03_LPF_Control_Secuencial.html">Diapositivas de clase del capítulo 03 →</a>
             <a class="cap" href="Material%20html/04_LPF_Control_Selectivo.html">
                 <span class="num">04</span>
                 <span class="cap-cuerpo">
