@@ -163,12 +163,12 @@ End Sub`,
                 <div className="overflow-x-auto">
                     <table>
                         <tbody>
-                            <tr><th>Asignatura</th><td>{CONFIG.asignatura}</td></tr>
-                            <tr><th>Capítulo</th><td>{CONFIG.numero} — {CONFIG.titulo}</td></tr>
-                            <tr><th>Contenido del syllabus</th><td>{CONFIG.contenidoSyllabus}</td></tr>
-                            <tr><th>Resultado de aprendizaje</th><td>{CONFIG.ra}</td></tr>
-                            <tr><th>Tiempo estimado</th><td>{CONFIG.horas} horas</td></tr>
-                            <tr><th>Naturaleza</th><td>Teórico-práctico</td></tr>
+                            <tr><th scope="row">Asignatura</th><td>{CONFIG.asignatura}</td></tr>
+                            <tr><th scope="row">Capítulo</th><td>{CONFIG.numero} — {CONFIG.titulo}</td></tr>
+                            <tr><th scope="row">Contenido del syllabus</th><td>{CONFIG.contenidoSyllabus}</td></tr>
+                            <tr><th scope="row">Resultado de aprendizaje</th><td>{CONFIG.ra}</td></tr>
+                            <tr><th scope="row">Tiempo estimado</th><td>{CONFIG.horas} horas</td></tr>
+                            <tr><th scope="row">Naturaleza</th><td>Teórico-práctico</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -654,7 +654,7 @@ Debug.Print saldo`,
                 <h3>Tablas</h3>
                 <div className="overflow-x-auto">
                     <table>
-                        <thead><tr><th>Tipo</th><th>Nombre</th><th>Componente</th><th>Obligatorio</th></tr></thead>
+                        <thead><tr><th scope="col">Tipo</th><th scope="col">Nombre</th><th scope="col">Componente</th><th scope="col">Obligatorio</th></tr></thead>
                         <tbody>
                             <tr><td>E1</td><td>Prueba de escritorio</td><td><span className="inline-code">TablaTraza</span></td><td>Sí</td></tr>
                             <tr><td>E2</td><td>Predice la salida</td><td><span className="inline-code">MCQ</span></td><td>No</td></tr>
@@ -689,7 +689,7 @@ Debug.Print saldo`,
                 </p>
                 <div className="overflow-x-auto">
                     <table>
-                        <thead><tr><th>Producto</th><th>Tasa efectiva anual</th></tr></thead>
+                        <thead><tr><th scope="col">Producto</th><th scope="col">Tasa efectiva anual</th></tr></thead>
                         <tbody>
                             <tr><td>Crédito de consumo</td><td>26,82 %</td></tr>
                             <tr><td>Ahorro programado</td><td>11,35 %</td></tr>
@@ -877,9 +877,41 @@ Debug.Print saldo`,
                 return () => window.removeEventListener('lp:ir-a', alIr);
             }, []);
 
+            // Por debajo de `lg` la barra es un cajón sobre el contenido.
+            const [esMovil, setEsMovil] = useState(() => window.innerWidth < 1024);
+            useEffect(() => {
+                const mq = window.matchMedia('(max-width: 1023.98px)');
+                const al = () => setEsMovil(mq.matches);
+                mq.addEventListener('change', al);
+                return () => mq.removeEventListener('change', al);
+            }, []);
+
+            const barraRef = useRef(null);
+            const principalRef = useRef(null);
+            const botonMenuRef = useRef(null);
+            const cerrarCajon = () => {
+                setSidebarOpen(false);
+                if (botonMenuRef.current) botonMenuRef.current.focus();
+            };
+
+            // `inert` por propiedad: React 18 no conoce el atributo. Cerrada, la
+            // barra tiene ancho cero y sus botones seguirían recibiendo el foco;
+            // abierta en móvil, lo que queda detrás no debe recibirlo.
+            useEffect(() => {
+                barraRef.current.inert = !sidebarOpen;
+                principalRef.current.inert = sidebarOpen && esMovil;
+            }, [sidebarOpen, esMovil]);
+
+            useEffect(() => {
+                if (!(sidebarOpen && esMovil)) return;
+                const alPulsar = (e) => { if (e.key === 'Escape') cerrarCajon(); };
+                document.addEventListener('keydown', alPulsar);
+                return () => document.removeEventListener('keydown', alPulsar);
+            }, [sidebarOpen, esMovil]);
+
             const irA = (idx) => {
                 setActiveLessonIndex(idx);
-                if (window.innerWidth < 1024) setSidebarOpen(false);
+                if (window.innerWidth < 1024) cerrarCajon();
             };
 
             // `100dvh`, no `100vh`: en Safari de iPhone `100vh` mide la pantalla sin
@@ -890,15 +922,16 @@ Debug.Print saldo`,
             // se ignora y manda `h-screen`.
             return (
                 <div className="flex h-screen overflow-hidden relative" style={{ height: '100dvh' }}>
-                    <button onClick={() => setSidebarOpen(p => !p)}
+                    <button ref={botonMenuRef} onClick={() => setSidebarOpen(p => !p)}
+                        aria-expanded={sidebarOpen} aria-controls="barra-lateral"
                         className="fixed top-2 lg:top-4 left-4 z-50 p-2.5 rounded-full shadow-lg text-white transition-all hover:scale-110 lp-gradient"
                         title={sidebarOpen ? 'Ocultar menú' : 'Mostrar menú'} aria-label={sidebarOpen ? 'Ocultar menú' : 'Mostrar menú'}>
                         <i className={`fas ${sidebarOpen ? 'fa-times' : 'fa-bars'} text-sm`}></i>
                     </button>
 
-                    {sidebarOpen && <div className="fixed inset-0 bg-black/20 z-30 lg:hidden" onClick={() => setSidebarOpen(false)} />}
+                    {sidebarOpen && <div className="fixed inset-0 bg-black/20 z-30 lg:hidden" onClick={cerrarCajon} />}
 
-                    <aside className="flex-shrink-0 overflow-y-auto z-40 flex flex-col lp-header"
+                    <aside id="barra-lateral" ref={barraRef} className="flex-shrink-0 overflow-y-auto z-40 flex flex-col lp-header"
                         style={{
                             width: sidebarOpen ? '18rem' : '0', minWidth: sidebarOpen ? '18rem' : '0',
                             opacity: sidebarOpen ? 1 : 0, transition: 'width 0.3s ease, min-width 0.3s ease, opacity 0.25s ease',
@@ -915,9 +948,9 @@ Debug.Print saldo`,
                             </p>
                         </div>
 
-                        <nav className="p-4 space-y-2 flex-1">
+                        <nav className="p-4 space-y-2 flex-1" aria-label="Lecciones">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg lp-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>
@@ -931,7 +964,7 @@ Debug.Print saldo`,
                         </div>
                     </aside>
 
-                    <main className="flex-1 flex flex-col overflow-hidden bg-bg">
+                    <main ref={principalRef} className="flex-1 flex flex-col overflow-hidden bg-bg">
                         <div className="h-1.5 bg-gray-200 flex-shrink-0">
                             <div className="h-full lp-gradient transition-all duration-500" style={{ width: `${progreso}%` }}></div>
                         </div>

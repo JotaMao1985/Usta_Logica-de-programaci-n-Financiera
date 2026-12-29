@@ -249,6 +249,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const id = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -267,12 +268,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={(e) => moverEnPestanas(e)}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} type="button" role="tab" id={`${id}-${l}`} aria-selected={esActivo}
+                                    tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`lp-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -284,7 +287,7 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} role="tabpanel" aria-labelledby={`${id}-${activo}`} className="animate-fade-in">
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -332,15 +335,29 @@
             return [lang, cambiar];
         };
 
-        const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
+        // `panel` es el id de lo que el selector cambia; quien lo use envuelve
+        // eso en <PanelLenguaje id={...}>.
+        const PanelLenguaje = ({ id, activo, disponibles, children }) => {
+            const conPestanas = disponibles && disponibles.length > 1;
+            return (
+                <div id={id} role={conPestanas ? 'tabpanel' : undefined}
+                    aria-labelledby={conPestanas ? `${id}-${activo}` : undefined}>
+                    {children}
+                </div>
+            );
+        };
+
+        const SelectorLenguaje = ({ disponibles, activo, onCambiar, panel }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={(e) => moverEnPestanas(e)}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="tab" id={`${panel}-${l}`} aria-selected={act}
+                                tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white lp-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -555,6 +572,7 @@
             const idiomas = lenguajesDe(codigo);
             const disponibles = idiomas.length ? idiomas : [lang];
             const [langActivo, cambiarLang] = useLenguajeActivo(disponibles, lang);
+            const idPanel = React.useId();
 
             const editables = [];
             filas.forEach((f, i) => columnas.forEach(c => { if (ocultas.includes(c.clave)) editables.push(`${i}|${c.clave}`); }));
@@ -592,7 +610,8 @@
                         <EtiquetaTipo texto="E1 · Traza" className="ml-auto text-[0.65rem] uppercase tracking-wider font-bold text-white bg-primary/80 rounded px-2 py-0.5" />
                     </div>
                     {enunciado && <div className="text-[0.95rem] text-gray-700 mb-3">{enunciado}</div>}
-                    <SelectorLenguaje disponibles={disponibles} activo={langActivo} onCambiar={cambiarLang} />
+                    <SelectorLenguaje disponibles={disponibles} activo={langActivo} onCambiar={cambiarLang} panel={idPanel} />
+                    <PanelLenguaje id={idPanel} activo={langActivo} disponibles={disponibles}>
                     {codigo && <CodeBlock code={porLenguaje(codigo, langActivo)} lang={langActivo} title="Algoritmo a trazar" plegable={false} />}
 
                     <p className="text-xs text-gray-500 mb-2">
@@ -605,7 +624,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold whitespace-nowrap">
+                                        <th scope="col" key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -614,14 +633,19 @@
                             <tbody>
                                 {filas.map((f, i) => (
                                     <tr key={i} className={i % 2 ? 'bg-gray-50/60' : ''}>
-                                        {columnas.map(c => {
+                                        {columnas.map((c, j) => {
                                             const editable = ocultas.includes(c.clave);
                                             if (!editable) {
-                                                return <td key={c.clave} className="px-3 py-1.5 border border-gray-200 text-gray-700 align-top">
+                                                // La primera columna nombra la fila.
+                                                const Celda = j === 0 ? 'th' : 'td';
+                                                return <Celda key={c.clave} scope={j === 0 ? 'row' : undefined}
+                                                    // En línea: `.prose-lp th` pesa más que las clases y la teñiría.
+                                                    style={j === 0 ? { background: 'transparent', color: '#374151' } : undefined}
+                                                    className="px-3 py-1.5 border border-gray-200 text-gray-700 align-top text-left font-normal">
                                                     {c.clave === 'instruccion'
                                                         ? <span className="font-mono text-[0.82rem]">{porLenguaje(f[c.clave], langActivo)}</span>
                                                         : f[c.clave]}
-                                                </td>;
+                                                </Celda>;
                                             }
                                             const k = `${i}|${c.clave}`;
                                             const ok = esCorrecta(i, c.clave);
@@ -646,6 +670,7 @@
                             </tbody>
                         </table>
                     </div>
+                    </PanelLenguaje>
 
                     <div className="mt-3 flex items-center gap-3 flex-wrap">
                         {!comprobado
@@ -704,6 +729,7 @@
             const idiomas = lenguajesDe(lineas);
             const disponibles = idiomas.length ? idiomas : [lang];
             const [langActivo, cambiarLang] = useLenguajeActivo(disponibles, lang);
+            const idPanel = React.useId();
             const lineasAct = porLenguaje(lineas, langActivo);
             const correctaAct = porLenguaje(lineaCorrecta, langActivo);
             const enunciadoAct = porLenguaje(enunciado, langActivo);
@@ -790,7 +816,8 @@
                     {enunciadoAct && <div className="text-[0.95rem] text-gray-700 mb-3">{enunciadoAct}</div>}
 
                     <p className="text-xs font-semibold text-gray-600 mb-1"><span className="text-red-700">Paso 1.</span> Señale la línea que contiene el error:</p>
-                    <SelectorLenguaje disponibles={disponibles} activo={langActivo} onCambiar={cambiarLang} />
+                    <SelectorLenguaje disponibles={disponibles} activo={langActivo} onCambiar={cambiarLang} panel={idPanel} />
+                    <PanelLenguaje id={idPanel} activo={langActivo} disponibles={disponibles}>
                     <div className="rounded-xl overflow-hidden border border-gray-700 bg-gray-900 mb-4">
                         {lineasAct.map((l, i) => {
                             const n = i + 1;
@@ -812,6 +839,7 @@
                             );
                         })}
                     </div>
+                    </PanelLenguaje>
 
                     <p className="text-xs font-semibold text-gray-600 mb-1"><span className="text-red-700">Paso 2.</span> Clasifique el tipo de error:</p>
                     {opcionesDe(tipos, tipo, setTipo, tipoCorrecto)}
@@ -861,6 +889,7 @@
             const idiomas = lenguajesDe(a.codigo);
             const disponibles = idiomas.length ? idiomas : [lang];
             const [langActivo, cambiarLang] = useLenguajeActivo(disponibles, lang);
+            const idPanel = React.useId();
 
             const panel = (v, acento) => (
                 <div className="flex-1 min-w-[min(260px,100%)]">
@@ -879,11 +908,13 @@
                         <EtiquetaTipo texto="E4 · Equivalencia" className="ml-auto text-[0.65rem] uppercase tracking-wider font-bold text-white rounded px-2 py-0.5" style={{ background: '#0E7490' }} />
                     </div>
                     {enunciado && <div className="text-[0.95rem] text-gray-700 mb-3">{enunciado}</div>}
-                    <SelectorLenguaje disponibles={disponibles} activo={langActivo} onCambiar={cambiarLang} />
+                    <SelectorLenguaje disponibles={disponibles} activo={langActivo} onCambiar={cambiarLang} panel={idPanel} />
+                    <PanelLenguaje id={idPanel} activo={langActivo} disponibles={disponibles}>
                     <div className="flex flex-wrap gap-4">
                         {panel(a, '#3D008D')}
                         {panel(b, '#D81B6A')}
                     </div>
+                    </PanelLenguaje>
                     {pregunta && <MCQ pregunta={pregunta} opciones={opciones} multiple={multiple} />}
                 </div>
             );
@@ -937,6 +968,7 @@
             const idiomas = lenguajesDe(pasos);
             const langs = idiomas.length ? idiomas : [lang];
             const [langActivo, cambiarLang] = useLenguajeActivo(langs, lang);
+            const idPanel = React.useId();
             const pasosAct = porLenguaje(pasos, langActivo);
 
             const orden = (mezcla && mezcla.length === pasosAct.length) ? mezcla : mezclaPorDefecto(pasosAct);
@@ -979,7 +1011,8 @@
                     </div>
                     {enunciado && <div className="text-[0.95rem] text-gray-700 mb-3">{enunciado}</div>}
 
-                    <SelectorLenguaje disponibles={langs} activo={langActivo} onCambiar={cambiarLang} />
+                    <SelectorLenguaje disponibles={langs} activo={langActivo} onCambiar={cambiarLang} panel={idPanel} />
+                    <PanelLenguaje id={idPanel} activo={langActivo} disponibles={langs}>
                     <div className="grid md:grid-cols-2 gap-4">
                         <div>
                             <div className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">
@@ -1020,6 +1053,7 @@
                             </div>
                         </div>
                     </div>
+                    </PanelLenguaje>
 
                     <div className="mt-3 flex items-center gap-3 flex-wrap">
                         {!comprobado
@@ -1070,6 +1104,7 @@
             const idiomas = lenguajesDe(izquierda);
             const langs = idiomas.length ? idiomas : [lang];
             const [langActivo, cambiarLang] = useLenguajeActivo(langs, lang);
+            const idPanel = React.useId();
             const izqAct = porLenguaje(izquierda, langActivo);
 
             const [pares, setPares] = useState({});
@@ -1108,7 +1143,8 @@
                         <EtiquetaTipo texto="E6 · Emparejar" className="ml-auto text-[0.65rem] uppercase tracking-wider font-bold text-white bg-primary/80 rounded px-2 py-0.5" />
                     </div>
                     {enunciado && <div className="text-[0.95rem] text-gray-700 mb-2">{enunciado}</div>}
-                    <SelectorLenguaje disponibles={langs} activo={langActivo} onCambiar={cambiarLang} />
+                    <SelectorLenguaje disponibles={langs} activo={langActivo} onCambiar={cambiarLang} panel={idPanel} />
+                    <PanelLenguaje id={idPanel} activo={langActivo} disponibles={langs}>
                     <p className="text-xs text-gray-500 mb-3">
                         <i className="fas fa-hand-pointer mr-1"></i>
                         Haga clic en un elemento de la primera lista y luego en su pareja de la segunda. Para deshacer, haga clic sobre cualquiera de los dos.
@@ -1166,6 +1202,7 @@
                             </div>
                         </div>
                     </div>
+                    </PanelLenguaje>
 
                     <div className="mt-3 flex items-center gap-3 flex-wrap">
                         {!comprobado
@@ -1236,6 +1273,7 @@
             const idiomas = lenguajesDe(codigo);
             const disponibles = idiomas.length ? idiomas : [lang];
             const [langActivo, cambiarLang] = useLenguajeActivo(disponibles, lang);
+            const idPanel = React.useId();
 
             // Cuántas instrucciones se han ejecutado, de 0 a n. El 0 no es un
             // caso degenerado: «antes de empezar, ninguna variable tiene valor»
@@ -1299,12 +1337,13 @@
                     </div>
                     {enunciado && <div className="text-[0.95rem] text-gray-700 mb-3">{enunciado}</div>}
 
-                    <SelectorLenguaje disponibles={disponibles} activo={langActivo} onCambiar={cambiarLang} />
+                    <SelectorLenguaje disponibles={disponibles} activo={langActivo} onCambiar={cambiarLang} panel={idPanel} />
 
                     {/* La región entera es un solo destino de tabulación: dentro
                         hay hasta doce saltos directos, y hacer que el tabulador
                         los recorra uno a uno para llegar al final del bloque
                         convierte la navegación por teclado en un castigo. */}
+                    <PanelLenguaje id={idPanel} activo={langActivo} disponibles={disponibles}>
                     <div tabIndex={0} onKeyDown={teclado} role="group"
                         aria-label={`${titulo}. Use las flechas izquierda y derecha para avanzar y retroceder.`}
                         className="rounded-xl outline-none focus:ring-2 focus:ring-secondary/60">
@@ -1388,14 +1427,14 @@
                             <table className="w-full text-sm border-collapse">
                                 <thead>
                                     <tr>
-                                        <th className="bg-primary/10 text-primary text-left px-2 py-2 border border-gray-200 font-semibold w-8">#</th>
-                                        <th className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold">Instrucción</th>
+                                        <th scope="col" className="bg-primary/10 text-primary text-left px-2 py-2 border border-gray-200 font-semibold w-8">#</th>
+                                        <th scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold">Instrucción</th>
                                         {variables.map(v => (
-                                            <th key={v.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold whitespace-nowrap">
+                                            <th scope="col" key={v.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold whitespace-nowrap">
                                                 {v.titulo || v.clave}
                                             </th>
                                         ))}
-                                        {conSalida && <th className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold">Salida</th>}
+                                        {conSalida && <th scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold">Salida</th>}
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1409,7 +1448,8 @@
                                     )}
                                     {pasos.slice(0, hechos).map((p, i) => (
                                         <tr key={i} className={i === hechos - 1 ? 'bg-amber-50' : i % 2 ? 'bg-gray-50/60' : ''}>
-                                            <td className="px-2 py-1.5 border border-gray-200 text-gray-500 text-center">{i + 1}</td>
+                                            <th scope="row" style={{ background: 'transparent', color: '#6B7280', textAlign: 'center' }}
+                                                className="px-2 py-1.5 border border-gray-200 text-gray-500 text-center font-normal">{i + 1}</th>
                                             <td className="px-3 py-1.5 border border-gray-200 text-gray-700 font-mono text-[0.8rem]">{instruccionDe(p)}</td>
                                             {variables.map(v => {
                                                 const cambio = cambiadas[i].includes(v.clave);
@@ -1434,6 +1474,7 @@
                             </table>
                         </div>
                     </div>
+                    </PanelLenguaje>
 
                     {nota && <p className="text-xs text-gray-500 italic mt-3 mb-0">{nota}</p>}
                 </div>

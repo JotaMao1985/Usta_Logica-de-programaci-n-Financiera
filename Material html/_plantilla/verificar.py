@@ -3,7 +3,7 @@
 Verificador estructural de los capítulos de Lógica de Programación Financiera.
 
 Comprueba dos cosas una sola vez —la 13 sobre la plantilla y la 29 sobre
-`_fuentes/referencias.json`— y treinta y una sobre cada archivo HTML de capítulo:
+`_fuentes/referencias.json`— y treinta y dos sobre cada archivo HTML de capítulo:
 
   1. DERIVA — que el bloque LP-CORE (la librería de componentes) sea
      byte a byte idéntico al de `_plantilla/lp-base.html`.
@@ -174,6 +174,8 @@ fallar: no es lo mismo «está mal» que «no se pudo comprobar».
 
 Devuelve 0 si todo pasa, 1 si algo falla y 2 si se le pasó una opción que no
 existe: una opción mal escrita no puede darse por atendida.
+ 34. TH SIN SCOPE — que cada `<th>` diga si es encabezado de columna o de
+     fila.
 """
 
 import hashlib
@@ -2256,6 +2258,20 @@ def cifras_partibles(ruta):
              if len(lineas) > 8 else [])), []
 
 
+# ------------------------------------------------------ 34 · th con su scope
+# El 2026-12-29 ningún encabezado de los capítulos 1, 2, 3, 5 y 6 decía si era
+# de columna o de fila: el lector de pantalla tiene que adivinarlo, y en las
+# filas suele no acertar. Se mira el archivo entero, librería incluida. No ve un
+# encabezado escrito como `td`, ni una tabla sin ningún `th`.
+# Prueba negativa del 2026-12-29: sobre una copia del capítulo 1, quitar un
+# `scope` falla; con `<thead>` intacto, no dice nada.
+def th_sin_scope(texto):
+    limpio = re.sub(r"/\*.*?\*/", lambda c: re.sub(r"[^\n]", " ", c.group(0)), texto, flags=re.S)
+    return [f"línea {linea_de(texto, m.start())}: `<th>` sin `scope`; ponga "
+            f'scope="col" en los de columna y scope="row" en los de fila'
+            for m in re.finditer(r"<th(?=[\s>/])(?![^>]*\bscope=)", limpio)]
+
+
 def verificar(ruta, hash_base, revisar_cuota=True, con_salidas=False, fnt=None, con_pandoc=False):
     texto = ruta.read_text(encoding="utf-8")
     fnt = fnt or Fuentes()
@@ -2406,6 +2422,10 @@ def verificar(ruta, hash_base, revisar_cuota=True, con_salidas=False, fnt=None, 
     # 33 · el código de una traza o de un comparador no trae su salida (aviso)
     for f in ejercicio_con_su_salida(texto, cuerpo, desplazamiento):
         avisos.append(f"salida a la vista — {f}")
+
+    # 34 · todo encabezado de tabla dice si es de columna o de fila
+    for f in th_sin_scope(texto):
+        problemas.append(f"tabla — {f}")
 
     # 30 y 32 · figuras sin fuente, y entidades o normas sin cita (avisos)
     avisos += fuentes_sin_declarar(ruta)

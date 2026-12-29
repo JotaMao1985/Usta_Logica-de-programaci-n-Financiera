@@ -5860,3 +5860,26 @@ antes del arreglo falló en las lecciones 4 y 7 del capítulo 7. Su primera vers
 falsos avisos en tarjetas que desplazan ellas mismas; se excluyen.
 
 **Límite.** Los arreglos se midieron en Chrome, no otra vez en el iPhone.
+
+### Plantilla · Accesibilidad, hallazgos altos y medios · 2026-12-29
+
+Con la aprobación del docente tras el diagnóstico de los ocho capítulos. En la rama
+`claude/accesibilidad-altos-medios`; no está en `main`.
+
+- **Definiciones:** Escape, clic fuera o salir con Tab las cierran; `aria-expanded` y una
+  región `role="status"` para el lector de pantalla.
+- **Pestañas:** flechas, Inicio y Fin; una sola parada de Tab por grupo; panel asociado. Las
+  de lenguaje se eligen con Enter o Espacio, porque elegir guarda la preferencia. `Tabs` y
+  `Accordion` (capítulo 1) con su estado.
+- **Barra lateral:** `inert` cerrada; en móvil, `inert` en el contenido bajo el cajón, Escape,
+  y el foco vuelve al botón del menú. La lección actual con `aria-current`.
+- **Deslizadores:** anillo de foco (`head`, ocho capítulos).
+- **Tablas:** `scope` en todos los `th`; en las trazas, la primera columna es encabezado de fila.
+
+**Hueco cerrado.** Regla 34 (`th` sin `scope`). Prueba negativa: quitar uno en una copia del
+capítulo 1 la hace fallar. Lo de teclado se midió con una sonda temporal; `sonda_navegador.mjs`
+todavía no lo vigila.
+
+**Quedó fuera (bajos):** movimiento reducido, anillo tenue de la traza guiada, `aria-pressed`
+en los botones de valores del capítulo 1 y de lenguaje de `AsignacionPasoAPaso`.
+**Sin probar:** lector de pantalla, Safari, Firefox, iPhone.

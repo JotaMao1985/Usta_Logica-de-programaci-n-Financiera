@@ -578,6 +578,19 @@ Las vigilan siete reglas:
     nombre —no «la ley de Moore»— y la UVT: el capítulo 4 atribuía a «la norma» algo
     que ninguna decía, y daba por vigente una base «de 4 UVT» que había cambiado.
 
+### Accesibilidad (desde el 2026-12-29)
+
+- **Tablas.** Todo `<th>` lleva `scope="col"` o `scope="row"`, y la celda que
+  nombra la fila es `<th>`, no `<td>`. La regla 34 falla si falta el `scope`; no
+  ve un encabezado escrito como `td`.
+- **Pestañas.** Un grupo de pestañas nuevo lleva `role="tablist"`, `role="tab"`
+  con `aria-selected` y `tabIndex` 0 solo en la elegida, su panel
+  (`role="tabpanel"`) y `moverEnPestanas`. Las de lenguaje no eligen al mover la
+  flecha, porque elegir guarda la preferencia.
+- **Botones que quedan elegidos** fuera de unas pestañas llevan `aria-pressed`.
+- **Barra lateral y cajón.** Los lleva el `App`: la lección con `aria-current`,
+  `inert` en la barra cerrada y en el contenido bajo el cajón, y Escape.
+
 ### La salida no va en el código de una traza ni de un comparador (regla 33)
 
 El código que reciben `TablaTraza` (`codigo`) y `Comparador` (`a.codigo`,
