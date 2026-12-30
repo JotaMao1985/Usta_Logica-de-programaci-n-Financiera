@@ -186,7 +186,7 @@
                                 <button className="lp-code-btn" onClick={() => setPlegado(p => !p)}
                                     aria-expanded={!plegado} title={plegado ? 'Mostrar todo el código' : 'Plegar el código'}>
                                     <span>{plegado ? 'Mostrar' : 'Ocultar'}</span>
-                                    <i className={`fas fa-chevron-down transition-transform duration-200 ${plegado ? '' : 'rotate-180'}`}></i>
+                                    <i className={`fas fa-chevron-down transition-transform duration-200 motion-reduce:transition-none ${plegado ? '' : 'rotate-180'}`}></i>
                                 </button>
                             )}
                         </span>
@@ -1346,7 +1346,7 @@
                     <PanelLenguaje id={idPanel} activo={langActivo} disponibles={disponibles}>
                     <div tabIndex={0} onKeyDown={teclado} role="group"
                         aria-label={`${titulo}. Use las flechas izquierda y derecha para avanzar y retroceder.`}
-                        className="rounded-xl outline-none focus:ring-2 focus:ring-secondary/60">
+                        className="rounded-xl outline-none focus:ring-2 focus:ring-secondary">
 
                     {/* Un solo desplazamiento horizontal para TODO el bloque, no
                         uno por línea: con `overflow-x` en cada línea, un móvil
@@ -1399,7 +1399,7 @@
                         </div>
 
                         <div className="mt-2 h-1 rounded-full bg-gray-100 overflow-hidden">
-                            <div className="h-full lp-gradient transition-all duration-200"
+                            <div className="h-full lp-gradient transition-all duration-200 motion-reduce:transition-none"
                                 style={{ width: `${total ? (hechos / total) * 100 : 0}%` }}></div>
                         </div>
 

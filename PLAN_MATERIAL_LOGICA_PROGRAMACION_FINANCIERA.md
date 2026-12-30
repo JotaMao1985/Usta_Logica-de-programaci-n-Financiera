@@ -5883,3 +5883,17 @@ todavía no lo vigila.
 **Quedó fuera (bajos):** movimiento reducido, anillo tenue de la traza guiada, `aria-pressed`
 en los botones de valores del capítulo 1 y de lenguaje de `AsignacionPasoAPaso`.
 **Sin probar:** lector de pantalla, Safari, Firefox, iPhone.
+
+### Plantilla · Accesibilidad, hallazgos bajos · 2026-12-29
+
+- Movimiento reducido: entrada de lección solo con fundido; sin deslizamiento en
+  barras de progreso y lateral; sin elevación de `.lp-card`, agrandado del botón
+  del menú ni giro animado de las flechas. Color y sombra se conservan.
+- Anillo de foco de la traza guiada y de los visualizadores (caps. 3–8), y de la
+  calculadora de tasas del 3: de 2,58:1 a 4,15:1.
+- `aria-pressed` en los valores predefinidos del cap. 1 y en los botones de
+  lenguaje de `AsignacionPasoAPaso` (cap. 2).
+- Sin cubrir: el despliegue de los bloques de código (`max-height`) y el
+  agrandado de las casillas de `AsignacionPasoAPaso` siguen animados; no estaban
+  en el hallazgo. Ninguna regla de `verificar.py` vigila el movimiento ni el
+  contraste del foco. Sin probar en Safari, Firefox, iPhone ni lector de pantalla.

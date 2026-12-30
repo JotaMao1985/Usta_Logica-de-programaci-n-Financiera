@@ -924,17 +924,17 @@ Debug.Print saldo`,
                 <div className="flex h-screen overflow-hidden relative" style={{ height: '100dvh' }}>
                     <button ref={botonMenuRef} onClick={() => setSidebarOpen(p => !p)}
                         aria-expanded={sidebarOpen} aria-controls="barra-lateral"
-                        className="fixed top-2 lg:top-4 left-4 z-50 p-2.5 rounded-full shadow-lg text-white transition-all hover:scale-110 lp-gradient"
+                        className="fixed top-2 lg:top-4 left-4 z-50 p-2.5 rounded-full shadow-lg text-white transition-all motion-safe:hover:scale-110 lp-gradient"
                         title={sidebarOpen ? 'Ocultar menú' : 'Mostrar menú'} aria-label={sidebarOpen ? 'Ocultar menú' : 'Mostrar menú'}>
                         <i className={`fas ${sidebarOpen ? 'fa-times' : 'fa-bars'} text-sm`}></i>
                     </button>
 
                     {sidebarOpen && <div className="fixed inset-0 bg-black/20 z-30 lg:hidden" onClick={cerrarCajon} />}
 
-                    <aside id="barra-lateral" ref={barraRef} className="flex-shrink-0 overflow-y-auto z-40 flex flex-col lp-header"
+                    <aside id="barra-lateral" ref={barraRef} className="lp-barra flex-shrink-0 overflow-y-auto z-40 flex flex-col lp-header"
                         style={{
                             width: sidebarOpen ? '18rem' : '0', minWidth: sidebarOpen ? '18rem' : '0',
-                            opacity: sidebarOpen ? 1 : 0, transition: 'width 0.3s ease, min-width 0.3s ease, opacity 0.25s ease',
+                            opacity: sidebarOpen ? 1 : 0,
                             overflow: sidebarOpen ? 'visible auto' : 'hidden'
                         }}>
                         <div className="p-6 pt-16 border-b border-white/10">
@@ -966,7 +966,7 @@ Debug.Print saldo`,
 
                     <main ref={principalRef} className="flex-1 flex flex-col overflow-hidden bg-bg">
                         <div className="h-1.5 bg-gray-200 flex-shrink-0">
-                            <div className="h-full lp-gradient transition-all duration-500" style={{ width: `${progreso}%` }}></div>
+                            <div className="h-full lp-gradient transition-all duration-500 motion-reduce:transition-none" style={{ width: `${progreso}%` }}></div>
                         </div>
 
                         {/* Por debajo de `lg` el botón del menú, fijo arriba a la

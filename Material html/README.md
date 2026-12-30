@@ -590,6 +590,13 @@ Las vigilan siete reglas:
 - **Botones que quedan elegidos** fuera de unas pestañas llevan `aria-pressed`.
 - **Barra lateral y cajón.** Los lleva el `App`: la lección con `aria-current`,
   `inert` en la barra cerrada y en el contenido bajo el cajón, y Escape.
+- **Movimiento reducido.** Con `prefers-reduced-motion: reduce` la lección entra
+  solo con fundido, las barras de progreso y la lateral no se deslizan, la
+  tarjeta no se eleva, el botón del menú no crece y las flechas no giran
+  animadas. Los cambios de color y sombra se conservan. Un movimiento nuevo
+  lleva `motion-safe:`/`motion-reduce:` o su `@media` en el `head`.
+- **Foco.** El anillo propio va en `focus:ring-secondary` pleno: al 60 % medía
+  2,58:1 sobre blanco y pleno mide 4,15:1.
 
 ### La salida no va en el código de una traza ni de un comparador (regla 33)
 
